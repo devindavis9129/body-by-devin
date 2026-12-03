@@ -5,6 +5,8 @@ import type {
   Feeling,
   FollowUpKey,
   GoalPrefsRecord,
+  WaterDay,
+  WaterSettingsRecord,
   Level,
   QuoteDayRecord,
   QuoteFavoriteRecord,
@@ -16,7 +18,7 @@ import type {
 } from './types';
 
 /** Bump this when the shape of stored records changes, and add a migration. */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 /** The only user for now. Replaced by a real account id once logins exist. */
 export const LOCAL_USER_ID = 'local-user';
@@ -278,4 +280,95 @@ export function normalizeGoalPrefs(raw: Record<string, unknown>, userId: string)
     updatedAt: asString(raw.updatedAt) || now,
     goals: stringList(raw.goals),
   };
+}
+
+// ---------- Water ----------
+
+/** mL in one US fluid ounce (same number as src/features/water/water.ts). */
+export const ML_PER_OZ = 29.5735;
+/** The old daily-log water counter used 8 oz cups. */
+const OLD_CUP_ML = 8 * ML_PER_OZ;
+
+export function waterSettingsId(userId: string): string {
+  return `waterSettings:${userId}`;
+}
+
+export function waterDayId(userId: string, date: string): string {
+  return `${userId}:${date}`;
+}
+
+/** Clean up imported water settings. Returns null if it can't be used. */
+export function normalizeWaterSettings(
+  raw: Record<string, unknown>,
+  userId: string,
+): WaterSettingsRecord | null {
+  const unit = raw.unit === 'ml' ? 'ml' : raw.unit === 'oz' ? 'oz' : null;
+  const cupSize = asNumberOrNull(raw.cupSize);
+  const goalCups = asNumberOrNull(raw.goalCups);
+  if (!unit || !cupSize || cupSize <= 0 || !goalCups || goalCups <= 0) return null;
+  const now = new Date().toISOString();
+  return {
+    id: waterSettingsId(userId),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    unit,
+    cupSize,
+    goalCups,
+  };
+}
+
+/** Clean up an imported water day. Returns null if it can't be used. */
+export function normalizeWaterDay(raw: Record<string, unknown>, userId: string): WaterDay | null {
+  const date = asString(raw.date);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const entries = (Array.isArray(raw.entries) ? raw.entries : []).flatMap((e) => {
+    if (!isRecord(e)) return [];
+    const amountMl = asNumberOrNull(e.amountMl);
+    const at = asString(e.at);
+    return amountMl && amountMl > 0 && at ? [{ at, amountMl }] : [];
+  });
+  const now = new Date().toISOString();
+  return {
+    id: waterDayId(userId, date),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    date,
+    entries,
+  };
+}
+
+/**
+ * Turn the old daily-log water counter (whole cups) into water days.
+ * The old counter didn't record times, so each cup gets the time the log
+ * was last saved. Cups were 8 oz.
+ */
+export function waterDayFromOldLog(log: {
+  userId: string;
+  date: string;
+  waterCups?: unknown;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}): WaterDay | null {
+  const cups = Math.round(asNumberOrNull(log.waterCups) ?? 0);
+  if (cups <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(log.date)) return null;
+  const now = new Date().toISOString();
+  const at = asString(log.updatedAt) || now;
+  return {
+    id: waterDayId(log.userId, log.date),
+    userId: log.userId,
+    createdAt: asString(log.createdAt) || now,
+    updatedAt: now,
+    date: log.date,
+    entries: Array.from({ length: cups }, () => ({ at, amountMl: OLD_CUP_ML })),
+  };
+}
+
+/** Water settings carried over from the old "Daily water goal" setting (8 oz cups). */
+export function waterSettingsFromOld(userId: string, waterGoalCups: unknown): WaterSettingsRecord | null {
+  const goal = asNumberOrNull(waterGoalCups);
+  if (!goal || goal <= 0) return null;
+  const now = new Date().toISOString();
+  return { id: waterSettingsId(userId), userId, createdAt: now, updatedAt: now, unit: 'oz', cupSize: 8, goalCups: goal };
 }

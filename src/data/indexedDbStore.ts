@@ -10,6 +10,9 @@ import type {
   DailyLogFields,
   SettingsPatch,
   GoalPrefsRecord,
+  WaterDay,
+  WaterEntry,
+  WaterSettingsRecord,
   ISODate,
   QuoteDayRecord,
   QuoteFavoriteRecord,
@@ -35,6 +38,12 @@ import {
   quotePrefsId,
   goalPrefsId,
   normalizeGoalPrefs,
+  normalizeWaterDay,
+  normalizeWaterSettings,
+  waterDayFromOldLog,
+  waterDayId,
+  waterSettingsFromOld,
+  waterSettingsId,
 } from './defaults';
 import { isValidISODate } from '../lib/dates';
 
@@ -49,6 +58,8 @@ class BodyByDevinDB extends Dexie {
   quoteDays!: Table<QuoteDayRecord, string>;
   quoteFavorites!: Table<QuoteFavoriteRecord, string>;
   goalPrefs!: Table<GoalPrefsRecord, string>;
+  waterSettings!: Table<WaterSettingsRecord, string>;
+  waterDays!: Table<WaterDay, string>;
 
   constructor(name: string) {
     super(name);
@@ -77,6 +88,24 @@ class BodyByDevinDB extends Dexie {
     this.version(5).stores({
       goalPrefs: 'id, userId',
     });
+    // Version 6: Water tracker. Moves the old daily-log water counter
+    // (whole 8 oz cups) and the old "Daily water goal" into the new tables,
+    // so no past water days are lost. The old fields are left in place.
+    this.version(6)
+      .stores({
+        waterSettings: 'id, userId',
+        waterDays: 'id, userId, [userId+date]',
+      })
+      .upgrade(async (tx) => {
+        const logs = (await tx.table('dailyLogs').toArray()) as DailyLog[];
+        const days = logs.map(waterDayFromOldLog).filter((d): d is WaterDay => d !== null);
+        await tx.table('waterDays').bulkPut(days);
+        const settings = (await tx.table('settings').toArray()) as UserSettings[];
+        const water = settings
+          .map((s) => waterSettingsFromOld(s.userId, s.waterGoalCups))
+          .filter((w): w is WaterSettingsRecord => w !== null);
+        await tx.table('waterSettings').bulkPut(water);
+      });
   }
 }
 
@@ -347,11 +376,76 @@ export class IndexedDbStore implements DataStore {
     return saved;
   }
 
+  // ---------- Water ----------
+
+  async getWaterSettings(): Promise<WaterSettingsRecord | undefined> {
+    return this.db.waterSettings.get(waterSettingsId(this.userId));
+  }
+
+  async saveWaterSettings(
+    s: Pick<WaterSettingsRecord, 'unit' | 'cupSize' | 'goalCups'>,
+  ): Promise<WaterSettingsRecord> {
+    if (!(s.cupSize > 0) || !(s.goalCups > 0)) throw new Error('Cup size and goal must be above 0.');
+    const saved = await this.db.transaction('rw', this.db.waterSettings, async () => {
+      const now = new Date().toISOString();
+      const existing = await this.getWaterSettings();
+      const record: WaterSettingsRecord = {
+        id: waterSettingsId(this.userId),
+        userId: this.userId,
+        createdAt: existing?.createdAt ?? now,
+        updatedAt: now,
+        unit: s.unit,
+        cupSize: s.cupSize,
+        goalCups: s.goalCups,
+      };
+      await this.db.waterSettings.put(record);
+      return record;
+    });
+    this.emit('waterSettings');
+    return saved;
+  }
+
+  async getWaterDay(date: ISODate): Promise<WaterDay | undefined> {
+    return this.db.waterDays.get(waterDayId(this.userId, date));
+  }
+
+  async saveWaterDay(date: ISODate, entries: WaterEntry[]): Promise<WaterDay> {
+    if (!isValidISODate(date)) throw new Error(`Invalid date: ${date}`);
+    const id = waterDayId(this.userId, date);
+    const saved = await this.db.transaction('rw', this.db.waterDays, async () => {
+      const now = new Date().toISOString();
+      const existing = await this.db.waterDays.get(id);
+      const record: WaterDay = {
+        id,
+        userId: this.userId,
+        createdAt: existing?.createdAt ?? now,
+        updatedAt: now,
+        date,
+        entries: entries.map((e) => ({ at: e.at, amountMl: e.amountMl })),
+      };
+      await this.db.waterDays.put(record);
+      return record;
+    });
+    this.emit('waterDays');
+    return saved;
+  }
+
   // ---------- Backup ----------
 
   async exportAll(): Promise<BackupFile> {
     const mine = <T,>(t: Table<T, string>) => t.where('userId').equals(this.userId).toArray();
-    const [dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites, goalPrefs] =
+    const [
+      dailyLogs,
+      settings,
+      bodyCheckIns,
+      workouts,
+      quotePrefs,
+      quoteDays,
+      quoteFavorites,
+      goalPrefs,
+      waterSettings,
+      waterDays,
+    ] =
       await Promise.all([
         this.listDailyLogs(),
         mine(this.db.settings),
@@ -361,13 +455,15 @@ export class IndexedDbStore implements DataStore {
         mine(this.db.quoteDays),
         mine(this.db.quoteFavorites),
         mine(this.db.goalPrefs),
+        mine(this.db.waterSettings),
+        mine(this.db.waterDays),
       ]);
     return {
       app: 'body-by-devin',
       backupVersion: 1,
       schemaVersion: SCHEMA_VERSION,
       exportedAt: new Date().toISOString(),
-      data: { dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites, goalPrefs },
+      data: { dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites, goalPrefs, waterSettings, waterDays },
     };
   }
 
@@ -414,6 +510,25 @@ export class IndexedDbStore implements DataStore {
     const goalPrefsRaw = parsed.data.goalPrefs[0];
     const goalPrefs = goalPrefsRaw ? normalizeGoalPrefs(goalPrefsRaw, this.userId) : null;
 
+    // Water. Backups from before the water tracker (schema 4 and older)
+    // get their water days from the old daily-log counter instead.
+    const waterSettingsRaw = parsed.data.waterSettings[0];
+    const waterSettings = parsed.hasWater
+      ? waterSettingsRaw
+        ? normalizeWaterSettings(waterSettingsRaw, this.userId)
+        : null
+      : settings
+        ? waterSettingsFromOld(this.userId, settings.waterGoalCups)
+        : null;
+    const waterDays = new Map(
+      (parsed.hasWater
+        ? parsed.data.waterDays.map((r) => normalizeWaterDay(r, this.userId))
+        : [...byDate.values()].map(waterDayFromOldLog)
+      )
+        .filter((d): d is WaterDay => d !== null)
+        .map((d) => [d.id, d]),
+    );
+
     const tables = [
       this.db.dailyLogs,
       this.db.settings,
@@ -423,6 +538,8 @@ export class IndexedDbStore implements DataStore {
       this.db.quoteDays,
       this.db.quoteFavorites,
       this.db.goalPrefs,
+      this.db.waterSettings,
+      this.db.waterDays,
     ];
     await this.db.transaction('rw', tables, async () => {
       await this.db.dailyLogs.where('userId').equals(this.userId).delete();
@@ -442,6 +559,9 @@ export class IndexedDbStore implements DataStore {
         await this.db.quoteFavorites.bulkPut([...quoteFavorites.values()]);
       }
       if (goalPrefs) await this.db.goalPrefs.put(goalPrefs);
+      if (waterSettings) await this.db.waterSettings.put(waterSettings);
+      await this.db.waterDays.where('userId').equals(this.userId).delete();
+      await this.db.waterDays.bulkPut([...waterDays.values()]);
     });
     (
       [
@@ -453,6 +573,8 @@ export class IndexedDbStore implements DataStore {
         'quoteDays',
         'quoteFavorites',
         'goalPrefs',
+        'waterSettings',
+        'waterDays',
       ] as const
     ).forEach((c) => this.emit(c));
     return {
@@ -462,6 +584,7 @@ export class IndexedDbStore implements DataStore {
       quoteDays: hasQuotes ? quoteDays.size : 0,
       quoteFavorites: hasQuotes ? quoteFavorites.size : 0,
       goals: goalPrefs ? goalPrefs.goals.length : 0,
+      waterDays: waterDays.size,
     };
   }
 
@@ -475,6 +598,8 @@ type Rows = Record<string, unknown>[];
 interface RawBackup {
   /** False for backups made before Daily Quote existed. */
   hasQuotes: boolean;
+  /** False for backups made before the water tracker existed. */
+  hasWater: boolean;
   data: {
     dailyLogs: Rows;
     settings: Rows;
@@ -484,6 +609,8 @@ interface RawBackup {
     quoteDays: Rows;
     quoteFavorites: Rows;
     goalPrefs: Rows;
+    waterSettings: Rows;
+    waterDays: Rows;
   };
 }
 
@@ -499,13 +626,24 @@ function parseBackup(file: unknown): RawBackup {
   if (typeof file.schemaVersion === 'number' && file.schemaVersion > SCHEMA_VERSION) {
     throw new Error('That backup came from a newer version of the app. Update the app first.');
   }
-  const { dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites, goalPrefs } =
-    file.data;
+  const {
+    dailyLogs,
+    settings,
+    bodyCheckIns,
+    workouts,
+    quotePrefs,
+    quoteDays,
+    quoteFavorites,
+    goalPrefs,
+    waterSettings,
+    waterDays,
+  } = file.data;
   const rows = (v: unknown): Rows => (Array.isArray(v) ? v.filter(isObject) : []);
   if (!Array.isArray(dailyLogs)) {
     throw new Error('That backup is missing its daily logs.');
   }
   return {
+    hasWater: Array.isArray(waterDays),
     hasQuotes: Array.isArray(quotePrefs) || Array.isArray(quoteDays) || Array.isArray(quoteFavorites),
     data: {
       dailyLogs: rows(dailyLogs),
@@ -516,6 +654,8 @@ function parseBackup(file: unknown): RawBackup {
       quoteDays: rows(quoteDays),
       quoteFavorites: rows(quoteFavorites),
       goalPrefs: rows(goalPrefs),
+      waterSettings: rows(waterSettings),
+      waterDays: rows(waterDays),
     },
   };
 }

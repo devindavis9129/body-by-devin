@@ -79,7 +79,7 @@ describe('backup', () => {
 
     const b = makeStore();
     await b.saveDailyLog('2025-01-01', { notes: 'will be replaced' });
-    expect(await b.importAll(file)).toEqual({ dailyLogs: 1, bodyCheckIns: 0, workouts: 0, quoteDays: 0, quoteFavorites: 0, goals: 0 });
+    expect(await b.importAll(file)).toEqual({ dailyLogs: 1, bodyCheckIns: 0, workouts: 0, quoteDays: 0, quoteFavorites: 0, goals: 0, waterDays: 0 });
     const logs = await b.listDailyLogs();
     expect(logs).toHaveLength(1);
     expect(logs[0]).toMatchObject({ date: '2026-12-01', sleepHours: 6.5, cpapHours: 5, bloat: 2, focus: 'Walk' });
@@ -138,6 +138,8 @@ describe('upgrades', () => {
       'quoteFavorites',
       'quotePrefs',
       'settings',
+      'waterDays',
+      'waterSettings',
       'workouts',
     ]);
     await s.clearCache('wger');
@@ -180,13 +182,13 @@ describe('body map', () => {
     const a = makeStore();
     await a.saveBodyCheckIn(entry('neck', { feel: { pain: 'moderate' }, followUps: { kind: 1 } }));
     const file = JSON.parse(JSON.stringify(await a.exportAll()));
-    expect(file.schemaVersion).toBe(4);
+    expect(file.schemaVersion).toBe(5);
     file.data.workouts = [
       { id: 'w1', userId: 'x', date: '2026-12-01', zones: ['hips', 'not-a-zone'], source: 'manual' },
       { id: 'w2', date: 'bad', zones: ['hips'] },
     ];
     const b = makeStore();
-    expect(await b.importAll(file)).toEqual({ dailyLogs: 0, bodyCheckIns: 1, workouts: 1, quoteDays: 0, quoteFavorites: 0, goals: 0 });
+    expect(await b.importAll(file)).toEqual({ dailyLogs: 0, bodyCheckIns: 1, workouts: 1, quoteDays: 0, quoteFavorites: 0, goals: 0, waterDays: 0 });
     expect((await b.getBodyCheckIns('2026-12-03'))[0]).toMatchObject({ feel: { pain: 'moderate' }, followUps: { kind: 1 } });
     expect(await b.listWorkouts('2026-11-01')).toEqual([
       expect.objectContaining({ id: 'w1', userId: 'local-user', zones: ['hips'] }),
@@ -197,7 +199,7 @@ describe('body map', () => {
     const s = makeStore();
     await s.saveBodyCheckIn(entry('neck'));
     const old = { app: 'body-by-devin', backupVersion: 1, schemaVersion: 1, data: { dailyLogs: [], settings: [] } };
-    expect(await s.importAll(old)).toEqual({ dailyLogs: 0, bodyCheckIns: 0, workouts: 0, quoteDays: 0, quoteFavorites: 0, goals: 0 });
+    expect(await s.importAll(old)).toEqual({ dailyLogs: 0, bodyCheckIns: 0, workouts: 0, quoteDays: 0, quoteFavorites: 0, goals: 0, waterDays: 0 });
   });
 });
 
@@ -259,7 +261,7 @@ describe('daily quote', () => {
     await s.saveQuoteDay({ date: '2026-12-01', quoteId: 'a', skips: 2 });
     await s.setQuoteFavorite('a', true);
     const backup = await s.exportAll();
-    expect(backup.schemaVersion).toBe(4);
+    expect(backup.schemaVersion).toBe(5);
 
     const t = makeStore('new-user');
     const counts = await t.importAll(backup);
@@ -289,5 +291,66 @@ describe('your goals', () => {
     // An older backup without goals keeps the picks already on the device.
     await t.importAll({ app: 'body-by-devin', schemaVersion: 3, data: { dailyLogs: [] } });
     expect((await t.getGoalPrefs())?.goals).toEqual(['water', 'sleep']);
+  });
+});
+
+describe('water', () => {
+  it('saves settings and one record of cups per day', async () => {
+    const s = makeStore();
+    expect(await s.getWaterSettings()).toBeUndefined();
+    await s.saveWaterSettings({ unit: 'ml', cupSize: 250, goalCups: 6 });
+    expect(await s.getWaterSettings()).toMatchObject({ userId: 'local-user', unit: 'ml', cupSize: 250, goalCups: 6 });
+    await s.saveWaterDay('2026-12-03', [{ at: '2026-12-03T15:00:00.000Z', amountMl: 250 }]);
+    const day = await s.saveWaterDay('2026-12-03', [
+      { at: '2026-12-03T15:00:00.000Z', amountMl: 250 },
+      { at: '2026-12-03T16:00:00.000Z', amountMl: 250 },
+    ]);
+    expect(day).toMatchObject({ userId: 'local-user', date: '2026-12-03' });
+    expect((await s.getWaterDay('2026-12-03'))?.entries).toHaveLength(2);
+    await expect(s.saveWaterSettings({ unit: 'oz', cupSize: 0, goalCups: 8 })).rejects.toThrow();
+  });
+
+  it('moves old water cups and the old water goal over when the app updates', async () => {
+    const name = `test-db-${n++}`;
+    const { default: Dexie } = await import('dexie');
+    const old = new Dexie(name);
+    old.version(5).stores({
+      dailyLogs: 'id, userId, &[userId+date], updatedAt',
+      settings: 'id, userId',
+    });
+    await old.table('dailyLogs').bulkPut([
+      { id: 'a', userId: 'local-user', date: '2026-12-01', waterCups: 5, createdAt: 'c', updatedAt: '2026-12-01T20:00:00.000Z' },
+      { id: 'b', userId: 'local-user', date: '2026-12-02', waterCups: 0, createdAt: 'c', updatedAt: 'u' },
+    ]);
+    await old.table('settings').put({ id: 'settings:local-user', userId: 'local-user', waterGoalCups: 10 });
+    old.close();
+
+    const s = new IndexedDbStore('local-user', name);
+    stores.push(s);
+    const day = await s.getWaterDay('2026-12-01');
+    expect(day?.entries).toHaveLength(5);
+    expect(day?.entries[0]).toEqual({ at: '2026-12-01T20:00:00.000Z', amountMl: 8 * 29.5735 });
+    expect(await s.getWaterDay('2026-12-02')).toBeUndefined();
+    expect(await s.getWaterSettings()).toMatchObject({ unit: 'oz', cupSize: 8, goalCups: 10 });
+  });
+
+  it('backs up water, and older backups get water from the old daily counter', async () => {
+    const s = makeStore();
+    await s.saveWaterSettings({ unit: 'oz', cupSize: 12, goalCups: 5 });
+    await s.saveWaterDay('2026-12-03', [{ at: 't', amountMl: 300 }]);
+    const t = makeStore('new-user');
+    expect(await t.importAll(await s.exportAll())).toMatchObject({ waterDays: 1 });
+    expect(await t.getWaterSettings()).toMatchObject({ userId: 'new-user', cupSize: 12, goalCups: 5 });
+    expect(await t.getWaterDay('2026-12-03')).toMatchObject({ userId: 'new-user', entries: [{ at: 't', amountMl: 300 }] });
+
+    const old = {
+      app: 'body-by-devin',
+      schemaVersion: 4,
+      data: { dailyLogs: [{ date: '2026-11-30', waterCups: 3 }], settings: [{ waterGoalCups: 9 }] },
+    };
+    const u = makeStore();
+    expect(await u.importAll(old)).toMatchObject({ waterDays: 1 });
+    expect((await u.getWaterDay('2026-11-30'))?.entries).toHaveLength(3);
+    expect(await u.getWaterSettings()).toMatchObject({ goalCups: 9, cupSize: 8, unit: 'oz' });
   });
 });

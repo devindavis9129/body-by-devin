@@ -8,6 +8,9 @@ import type {
   DailyLogFields,
   SettingsPatch,
   GoalPrefsRecord,
+  WaterDay,
+  WaterEntry,
+  WaterSettingsRecord,
   ISODate,
   QuoteDayRecord,
   QuotePrefsRecord,
@@ -22,6 +25,7 @@ export interface ImportCounts {
   quoteDays: number;
   quoteFavorites: number;
   goals: number;
+  waterDays: number;
 }
 
 /**
@@ -76,6 +80,14 @@ export interface DataStore {
   /** Goal picks, or undefined if they haven't picked yet. */
   getGoalPrefs(): Promise<GoalPrefsRecord | undefined>;
   saveGoalPrefs(goals: string[]): Promise<GoalPrefsRecord>;
+
+  // Water
+  /** Water settings, or undefined if never set. */
+  getWaterSettings(): Promise<WaterSettingsRecord | undefined>;
+  saveWaterSettings(s: Pick<WaterSettingsRecord, 'unit' | 'cupSize' | 'goalCups'>): Promise<WaterSettingsRecord>;
+  getWaterDay(date: ISODate): Promise<WaterDay | undefined>;
+  /** Save (or replace) the cups logged on a day. */
+  saveWaterDay(date: ISODate, entries: WaterEntry[]): Promise<WaterDay>;
 
   // Cache for outside sources (used by src/services, never by screens)
   getCached<T>(key: string): Promise<CachedRecord<T> | undefined>;

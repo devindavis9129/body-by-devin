@@ -133,6 +133,30 @@ export interface GoalPrefsRecord extends BaseRecord {
   goals: string[];
 }
 
+/** Water: how this person measures water. One per user (id `waterSettings:<userId>`). */
+export interface WaterSettingsRecord extends BaseRecord {
+  /** How amounts are shown. */
+  unit: 'oz' | 'ml';
+  /** One cup, in `unit` (8 = 8 oz). */
+  cupSize: number;
+  /** Cups per day. */
+  goalCups: number;
+}
+
+/** Water: one cup logged. */
+export interface WaterEntry {
+  /** ISO time it was logged. */
+  at: string;
+  /** Stored in mL so totals stay right if units or cup size change. */
+  amountMl: number;
+}
+
+/** Water: the cups logged on one local day (id `<userId>:<date>`). */
+export interface WaterDay extends BaseRecord {
+  date: ISODate;
+  entries: WaterEntry[];
+}
+
 /** The shape of an exported backup file. */
 export interface BackupFile {
   app: 'body-by-devin';
@@ -153,6 +177,9 @@ export interface BackupFile {
     quoteFavorites: QuoteFavoriteRecord[];
     /** Added in schema version 4. */
     goalPrefs: GoalPrefsRecord[];
+    /** Added in schema version 5. Older backups get water days from dailyLogs.waterCups. */
+    waterSettings: WaterSettingsRecord[];
+    waterDays: WaterDay[];
   };
 }
 
@@ -182,4 +209,6 @@ export type CollectionName =
   | 'quotePrefs'
   | 'quoteDays'
   | 'quoteFavorites'
-  | 'goalPrefs';
+  | 'goalPrefs'
+  | 'waterSettings'
+  | 'waterDays';
