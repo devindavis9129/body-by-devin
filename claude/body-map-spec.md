@@ -5,7 +5,7 @@ Sits at the top of the app. Purpose: show which areas were worked lately, which 
 Preview artifact: "Body Map Preview" (slug ebd1c4ce-cc17-4e90-8d3b-64cfad1d3b87). Look approved Dec 3.
 
 ## Figure
-- Smooth, rounded mannequin with light muscle detail lines (male/female option, no "body type" labels like ectomorph/endomorph)
+- Smooth, rounded mannequin with light muscle detail lines (one neutral outline, no male/female switch and no "body type" labels like ectomorph/endomorph)
 - Front/back toggle
 - 11 big zones: neck, shoulders, chest, arms, back, core, hips, glutes, quads, hamstrings, calves (head, hands, knees, feet stay near-white)
 - Original art only

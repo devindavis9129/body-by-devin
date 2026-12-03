@@ -5,7 +5,7 @@ import { geometry } from './geometry';
 import { BACK, FRONT, STATUS_INFO, ZONES } from './logic';
 import { useBodyMap } from './useBodyMap';
 import type { BodyMapStore } from './data';
-import type { BodyCheckIn, Build, SpotCheckIn, SpotId, View, ZoneId, ZoneStatus } from './types';
+import type { BodyCheckIn, SpotCheckIn, SpotId, View, ZoneId, ZoneStatus } from './types';
 import './bodymap.css';
 
 interface Props {
@@ -14,21 +14,14 @@ interface Props {
   sample?: boolean;
   /** Defaults to the app's shared data layer. Pass a fake one in tests. */
   store?: BodyMapStore;
-  defaultBuild?: Build;
-  /** Controlled outline: pass this plus onBuildChange to remember the choice. */
-  build?: Build;
-  onBuildChange?: (build: Build) => void;
 }
 
-export function BodyMap({ userId, sample = false, store, defaultBuild = 'm', build: buildProp, onBuildChange }: Props) {
+export function BodyMap({ userId, sample = false, store }: Props) {
   const bm = useBodyMap(userId, { store, sample });
   const [view, setView] = useState<View>('front');
-  const [ownBuild, setOwnBuild] = useState<Build>(defaultBuild);
-  const build = buildProp ?? ownBuild;
-  const setBuild = (b: Build) => { setOwnBuild(b); onBuildChange?.(b); };
   const [open, setOpen] = useState<ZoneId | null>(null);
   const [openSpot, setOpenSpot] = useState<SpotId | null>(null);
-  const g = useMemo(() => geometry(build), [build]);
+  const g = useMemo(() => geometry(), []);
   const list = view === 'front' ? FRONT : BACK;
 
 
@@ -41,7 +34,6 @@ export function BodyMap({ userId, sample = false, store, defaultBuild = 'm', bui
       <section className="bm-card bm-map" aria-label="Body map">
         <div className="bm-bar">
           <Seg label="Side" value={view} onChange={setView} options={[['front', 'Front'], ['back', 'Back']]} />
-          <Seg label="Body outline" value={build} onChange={setBuild} options={[['m', 'Male'], ['f', 'Female']]} />
         </div>
         <div className="bm-fig">
           <svg viewBox="0 0 200 400" role="group" aria-label="Body map, tap an area to check in">

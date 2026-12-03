@@ -1,13 +1,11 @@
 // Mannequin drawing. All shapes are fixed SVG markup built here (no user data),
 // sized in a 200 x 400 viewBox.
-import type { Build, View, ZoneId } from './types';
+import type { View, ZoneId } from './types';
 
 type Pt = [number, number];
 const c = 100;
-const BUILDS: Record<Build, { sh: number; wa: number; hp: number }> = {
-  m: { sh: 36, wa: 26, hp: 28 },
-  f: { sh: 31, wa: 22, hp: 32 },
-};
+// One neutral outline: shoulder, waist and hip half-widths.
+const SHAPE = { sh: 34, wa: 24, hp: 30 };
 
 const mx = (p: Pt): Pt => [2 * c - p[0], p[1]];
 const P = (p: Pt) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
@@ -40,8 +38,8 @@ export interface Geometry {
   detail: Record<View, { on: string; dots: string; off: string }>;
 }
 
-export function geometry(build: Build): Geometry {
-  const { sh, wa, hp } = BUILDS[build];
+export function geometry(): Geometry {
+  const { sh, wa, hp } = SHAPE;
   const torso = sym([c - 9, 58], [
     [[c - 18, 60], [c - sh + 2, 64], [c - sh - 8, 72]],
     [[c - sh - 17, 77], [c - sh - 19, 90], [c - sh - 14, 100]],

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { PageHeader } from '../../ui/PageHeader';
 import { HistoryIcon, SettingsIcon } from '../../ui/icons';
 import { formatLongDate, todayISO } from '../../lib/dates';
-import { data, useSettings } from '../../data';
+import { data } from '../../data';
 import { BodyMap } from '../bodymap';
 import { QuoteCard, quoteStore, useDailyQuotePrefs } from '../daily-quote';
 import { isGoalOn, PLANNED_GOAL_IDS, useGoals } from '../goals';
@@ -39,7 +39,6 @@ function useToday() {
 export function TodayScreen() {
   const today = useToday();
   const [status, setStatus] = useState<SaveStatus>('idle');
-  const settings = useSettings();
   const quotePrefs = useDailyQuotePrefs();
   const goals = useGoals() ?? null;
   const nudge = NUDGES[Number(today.replaceAll('-', '')) % NUDGES.length];
@@ -62,12 +61,7 @@ export function TodayScreen() {
       />
       {/* `sample` shows fake training colors until the workout check-in feature exists. */}
       <div className="today-bodymap">
-        <BodyMap
-          userId={data.getUserId()}
-          sample
-          build={settings?.bodyMapBuild}
-          onBuildChange={(bodyMapBuild) => data.updateSettings({ bodyMapBuild })}
-        />
+        <BodyMap userId={data.getUserId()} sample />
       </div>
       {quotePrefs && (
         <div className="today-quote">

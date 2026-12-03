@@ -14,5 +14,4 @@ export type {
 
 export type TrainStatus = 'none' | 'rest' | 'ready' | 'heads' | 'neg';
 export type ZoneStatus = TrainStatus | 'hurt';
-export type Build = 'm' | 'f';
 export type View = 'front' | 'back';
