@@ -1,4 +1,4 @@
-// Daily Quote feature: sample library (draft v0, pending Devin's sign-off).
+// Daily Quote feature: quote library (signed off by Devin).
 // No author = original line written for the app (shown with no credit).
 import type { InterestId, FaithId } from "./interests";
 
@@ -175,7 +175,7 @@ export const QUOTES: Quote[] = [
   },
   {
     "id": "mental-health-04",
-    "text": "Breathe out longer than you breathe in. Then do it again.",
+    "text": "Slow breath in. Slow breath out. You've got a second to spare.",
     "interests": [
       "mental-health"
     ]
@@ -531,7 +531,7 @@ export const QUOTES: Quote[] = [
   },
   {
     "id": "rest-02",
-    "text": "Recovery days build the strength. Training just asks for it.",
+    "text": "Rest days are part of the plan, not a break from it.",
     "interests": [
       "rest"
     ]
@@ -545,7 +545,7 @@ export const QUOTES: Quote[] = [
   },
   {
     "id": "rest-04",
-    "text": "Sleep is a performance tool. Use it.",
+    "text": "Turn in a little early tonight. Tomorrow you will say thanks.",
     "interests": [
       "rest"
     ]
@@ -713,7 +713,7 @@ export const QUOTES: Quote[] = [
   },
   {
     "id": "humor-08",
-    "text": "'I had a granola bar' is not a meal plan. Get some protein in.",
+    "text": "'I had a granola bar' is not a meal plan. Go eat something real.",
     "interests": [
       "humor"
     ]
