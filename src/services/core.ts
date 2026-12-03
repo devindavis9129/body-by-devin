@@ -16,6 +16,8 @@ export interface ServiceDeps {
   fetch: typeof fetch;
   /** Swappable clock for tests. */
   now?: () => number;
+  /** Pause before retrying a busy server (default 1.5 s). Tests set this to 0. */
+  retryDelayMs?: number;
 }
 
 export type ServiceErrorKind =
@@ -34,6 +36,9 @@ export class ServiceError extends Error {
     this.kind = kind;
   }
 }
+
+const BUSY = new Set([502, 503, 504]);
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export const HOUR = 60 * 60 * 1000;
 export const DAY = 24 * HOUR;
@@ -123,9 +128,16 @@ export async function cachedFetch<T>(opts: {
     }
   }
 
+  const request = () =>
+    deps.fetch(url, { ...opts.init, headers: { Accept: 'application/json', ...opts.init?.headers } });
   let response: Response;
   try {
-    response = await deps.fetch(url, { ...opts.init, headers: { Accept: 'application/json', ...opts.init?.headers } });
+    response = await request();
+    // Busy servers (502/503/504) often answer on a second try. Open Food Facts' search does this a lot.
+    if (BUSY.has(response.status)) {
+      await sleep(deps.retryDelayMs ?? 1500);
+      response = await request();
+    }
   } catch {
     if (cached) return cached.payload;
     throw new ServiceError('offline', `Couldn't reach ${source.shortName}. Check your connection and try again.`);
@@ -133,6 +145,9 @@ export async function cachedFetch<T>(opts: {
 
   if (!response.ok) {
     if (cached) return cached.payload;
+    if (BUSY.has(response.status)) {
+      throw new ServiceError('bad-response', `${source.shortName} is busy right now. Try again in a minute.`);
+    }
     if (response.status === 404) {
       throw new ServiceError('not-found', `${source.shortName} doesn't have that one.`);
     }

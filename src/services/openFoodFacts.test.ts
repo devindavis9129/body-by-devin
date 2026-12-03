@@ -87,3 +87,19 @@ describe('Open Food Facts service', () => {
     await expect(off.searchProducts('one more')).rejects.toMatchObject({ kind: 'rate-limited' });
   });
 });
+
+describe('busy servers', () => {
+  it('tries once more when Open Food Facts is busy', async () => {
+    const { httpError } = await import('../test/helpers');
+    const fetch = mockFetch(httpError(503), { products: [PRODUCT_REPLY.product] });
+    const off = createOpenFoodFactsService({ store: store(), fetch, retryDelayMs: 0 });
+    expect(await off.searchProducts('yogurt')).toHaveLength(1);
+    expect(fetch.count()).toBe(2);
+  });
+
+  it('says it is busy, in plain words, if the retry fails too', async () => {
+    const { httpError } = await import('../test/helpers');
+    const off = createOpenFoodFactsService({ store: store(), fetch: mockFetch(httpError(503), httpError(503)), retryDelayMs: 0 });
+    await expect(off.searchProducts('yogurt')).rejects.toThrow(/busy right now/);
+  });
+});

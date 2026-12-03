@@ -183,6 +183,8 @@ Add [Capacitor](https://capacitorjs.com): `npm i @capacitor/core @capacitor/cli 
 - Screens call `fdc`, `openFoodFacts`, or `wger` from `src/services/`. Never call `fetch()` from a screen.
 - Services save results through the data layer's cache, so they work offline and fall back to older saved copies when the network fails.
 - Errors are `ServiceError`s with a `kind` (`offline`, `not-found`, `rate-limited`, `missing-key`, `bad-response`) and a plain message you can show as-is.
+- If a server says it's busy (502/503/504), the service waits 1.5 seconds and tries once more. Open Food Facts' name search is often busy.
+- All three were checked against the real services in Dec 2026 (wger's old search address had been removed; search now uses `exerciseinfo?name__search=`).
 - USDA stops at 900 requests/hour (their limit is 1,000). Open Food Facts stays under 100 lookups and 10 searches per minute.
 - Results already carry their `sourceIds`, `sourceUrl`, and `attribution`, so pass them straight to `ContentCard`. For wger images, show each image's `credit` under it.
 - Open Food Facts uses the ODbL share-alike license: **review before any public launch** (see the comment in `openFoodFacts.ts`).

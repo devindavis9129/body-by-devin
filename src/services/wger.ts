@@ -58,13 +58,6 @@ export interface WgerExercise extends Citation {
   license: WgerLicense | null;
 }
 
-/** A lighter result from search. Call getExercise(id) for the full details. */
-export interface WgerSearchHit extends Citation {
-  id: number;
-  name: string;
-  category: string;
-}
-
 function parseLicense(raw: unknown, fallbackTitle = ''): WgerLicense | null {
   if (isObj(raw)) {
     const name = str(raw.full_name) || str(raw.short_name);
@@ -194,37 +187,28 @@ export function createWgerService(deps: ServiceDeps) {
       });
     },
 
-    /** Search exercises by name, e.g. "hip bridge". */
-    async searchExercises(term: string): Promise<WgerSearchHit[]> {
+    /** Search exercises by name, e.g. "hip bridge". Returns full details with credits. */
+    async searchExercises(term: string, opts: { limit?: number } = {}): Promise<WgerExercise[]> {
       const q = term.trim().toLowerCase();
       if (q.length < 2) return [];
-      const url = new URL(`${BASE}/api/v2/exercise/search/`);
-      url.searchParams.set('term', q);
-      url.searchParams.set('language', 'en');
+      // wger's old /exercise/search/ endpoint was removed (404, checked Dec 2026);
+      // name search now lives on /exerciseinfo/.
+      const url = new URL(`${BASE}/api/v2/exerciseinfo/`);
+      url.searchParams.set('name__search', q);
+      url.searchParams.set('language', String(ENGLISH));
+      url.searchParams.set('limit', String(Math.min(50, Math.max(1, opts.limit ?? 20))));
       return cachedFetch({
         deps,
         sourceId: SOURCE_ID,
-        key: `wger:search:${q}`,
+        key: `wger:search:${url.search}`,
         url: url.toString(),
         ttlMs: 7 * DAY,
         limiters: [politeness],
         parse: (json) => {
           if (!isObj(json)) throw new Error('bad shape');
-          return arr(json.suggestions).flatMap((s): WgerSearchHit[] => {
-            if (!isObj(s) || !isObj(s.data)) return [];
-            const id = num(s.data.base_id) ?? num(s.data.id);
-            const name = str(s.data.name) || str(s.value);
-            if (id === null || !name) return [];
-            return [
-              {
-                id,
-                name,
-                category: str(s.data.category),
-                sourceIds: [SOURCE_ID],
-                sourceUrl: exerciseUrl(id),
-              },
-            ];
-          });
+          return arr(json.results)
+            .map(parseExercise)
+            .filter((e): e is WgerExercise => e !== null);
         },
       });
     },

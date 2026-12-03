@@ -108,15 +108,16 @@ describe('wger service', () => {
     expect(url.searchParams.get('language')).toBe('2');
   });
 
-  it('searches by name', async () => {
-    const fetch = mockFetch({
-      suggestions: [{ value: 'Glute Bridge', data: { id: 900, base_id: 42, name: 'Glute Bridge', category: 'Legs' } }],
-    });
+  it('searches by name, with full credits on each result', async () => {
+    const fetch = mockFetch({ count: 1, results: [EXERCISE] });
     const wger = createWgerService({ store: store(), fetch });
-    const hits = await wger.searchExercises('bridge');
+    const hits = await wger.searchExercises('  Bridge ');
     expect(hits).toEqual([
-      expect.objectContaining({ id: 42, name: 'Glute Bridge', sourceIds: ['wger'] }),
+      expect.objectContaining({ id: 42, name: 'Glute Bridge', sourceIds: ['wger'], attribution: expect.stringContaining('Text Author') }),
     ]);
+    const url = new URL(fetch.urls()[0]);
+    expect(url.pathname).toBe('/api/v2/exerciseinfo/');
+    expect(url.searchParams.get('name__search')).toBe('bridge');
   });
 
   it('turns server trouble into a plain message', async () => {
