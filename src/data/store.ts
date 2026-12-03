@@ -119,7 +119,10 @@ export interface DataStore {
   deleteMovementEntry(id: string): Promise<void>;
   /** Movement settings, or undefined if never saved. */
   getMovementPrefs(): Promise<MovementPrefsRecord | undefined>;
-  saveMovementPrefs(p: Pick<MovementPrefsRecord, 'customCardio'>): Promise<MovementPrefsRecord>;
+  /** Change some movement settings; the rest stay as they are. */
+  saveMovementPrefs(
+    p: Partial<Pick<MovementPrefsRecord, 'customCardio' | 'routineSwaps' | 'dayLevel'>>,
+  ): Promise<MovementPrefsRecord>;
 
   // Cache for outside sources (used by src/services, never by screens)
   getCached<T>(key: string): Promise<CachedRecord<T> | undefined>;

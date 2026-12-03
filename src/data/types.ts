@@ -205,10 +205,20 @@ export interface MovementEntry extends BaseRecord {
   moveId?: string;
 }
 
+/** Move tab day levels: 0 = floor (home yoga), 1 = middle (short home session), 2 = ceiling (gym). */
+export type DayLevel = 0 | 1 | 2;
+
 /** Movement settings. One per user (id `movementPrefs:<userId>`). */
 export interface MovementPrefsRecord extends BaseRecord {
   /** Cardio picks added through Other, oldest first. */
   customCardio: string[];
+  /**
+   * Swaps kept for next time in Move tab routines.
+   * Key `<routineId>:<level>:<step index>`, value: the move id used instead.
+   */
+  routineSwaps: Record<string, string>;
+  /** The day level picked on the Move tab, for one date. null = use the suggestion. */
+  dayLevel: { date: ISODate; level: DayLevel } | null;
 }
 
 /** The shape of an exported backup file. */

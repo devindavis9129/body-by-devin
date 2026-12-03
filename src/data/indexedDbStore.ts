@@ -576,12 +576,14 @@ export class IndexedDbStore implements DataStore {
     return this.db.movementPrefs.get(movementPrefsId(this.userId));
   }
 
-  async saveMovementPrefs(p: Pick<MovementPrefsRecord, 'customCardio'>): Promise<MovementPrefsRecord> {
+  async saveMovementPrefs(
+    p: Partial<Pick<MovementPrefsRecord, 'customCardio' | 'routineSwaps' | 'dayLevel'>>,
+  ): Promise<MovementPrefsRecord> {
     const saved = await this.db.transaction('rw', this.db.movementPrefs, async () => {
       const now = new Date().toISOString();
       const existing = await this.getMovementPrefs();
       const record = normalizeMovementPrefs(
-        { customCardio: p.customCardio, createdAt: existing?.createdAt ?? now, updatedAt: now },
+        { ...existing, ...p, createdAt: existing?.createdAt ?? now, updatedAt: now },
         this.userId,
       )!;
       await this.db.movementPrefs.put(record);

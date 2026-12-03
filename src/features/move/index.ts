@@ -5,3 +5,5 @@ export { MovementCard } from './MovementCard';
 export { logMovement, removeMovement, addCustomCardio, type NewMovement } from './data';
 export { BODY_PART_GROUPS, BODY_PART_LABELS, BODY_PART_ZONE } from './bodyParts';
 export * from './movement';
+export { MOVES, ROUTINES, getMove, getRoutine } from './library';
+export { suggest } from './suggest';

@@ -18,6 +18,7 @@ import {
   type Draft,
 } from './movement';
 import { addCustomCardio, logMovement, removeMovement } from './data';
+import { getRoutine } from './library';
 import './MovementCard.css';
 
 const TYPES: MovementType[] = ['cardio', 'weights', 'stretch'];
@@ -94,9 +95,9 @@ export function MovementCard({ date }: { date: string }) {
             <li key={e.id} className="movement__entry">
               <div className="movement__entry-text">
                 <span className="movement__entry-title">
-                  {entryTitle(e)}
+                  {(e.moveId && getRoutine(e.moveId)?.name) || entryTitle(e)}
                   <span className="movement__entry-sub">
-                    {e.type === 'cardio' ? ' · Cardio' : ''} · {e.minutes} min
+                    {e.type === 'cardio' ? ' · Cardio' : e.moveId && getRoutine(e.moveId) ? ` · ${entryTitle(e)}` : ''} · {e.minutes} min
                   </span>
                 </span>
                 {e.bodyParts.length > 0 && (

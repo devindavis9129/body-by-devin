@@ -65,3 +65,31 @@ export function addCustomCardio(name: string): Promise<void> {
     if (next !== current) await data.saveMovementPrefs({ customCardio: next });
   });
 }
+
+// ---------- Move tab ----------
+
+/** Remember the day level picked on the Move tab for one date. */
+export function saveDayLevel(date: string, level: import('../../data').DayLevel): Promise<void> {
+  return inOrder(async () => {
+    await data.saveMovementPrefs({ dayLevel: { date, level } });
+  });
+}
+
+/** Keep a routine swap for next time (moveId), or go back to the original (null). */
+export function saveSwap(key: string, moveId: string | null): Promise<void> {
+  return inOrder(async () => {
+    const swaps = { ...((await data.getMovementPrefs())?.routineSwaps ?? {}) };
+    if (moveId) swaps[key] = moveId;
+    else delete swaps[key];
+    await data.saveMovementPrefs({ routineSwaps: swaps });
+  });
+}
+
+/** Drop the original routine (all its saved swaps for one level). */
+export function resetSwaps(prefix: string): Promise<void> {
+  return inOrder(async () => {
+    const swaps = { ...((await data.getMovementPrefs())?.routineSwaps ?? {}) };
+    for (const k of Object.keys(swaps)) if (k.startsWith(prefix)) delete swaps[k];
+    await data.saveMovementPrefs({ routineSwaps: swaps });
+  });
+}

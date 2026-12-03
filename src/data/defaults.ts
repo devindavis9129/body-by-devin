@@ -11,6 +11,7 @@ import type {
   BodyPartId,
   MovementEntry,
   MovementPrefsRecord,
+  DayLevel,
   QuoteDayRecord,
   QuoteFavoriteRecord,
   QuotePrefsRecord,
@@ -453,13 +454,25 @@ export function normalizeMovementEntry(raw: Record<string, unknown>, userId: str
 
 /** Clean up imported movement settings. Returns null if it can't be used. */
 export function normalizeMovementPrefs(raw: Record<string, unknown>, userId: string): MovementPrefsRecord | null {
-  if (!Array.isArray(raw.customCardio)) return null;
+  if (!isRecord(raw)) return null;
   const now = new Date().toISOString();
+  const customCardio = Array.isArray(raw.customCardio) ? raw.customCardio : [];
+  const routineSwaps: Record<string, string> = {};
+  if (isRecord(raw.routineSwaps)) {
+    for (const [k, v] of Object.entries(raw.routineSwaps)) if (typeof v === 'string' && v) routineSwaps[k] = v;
+  }
+  const dl = raw.dayLevel;
+  const dayLevel =
+    isRecord(dl) && /^\d{4}-\d{2}-\d{2}$/.test(asString(dl.date)) && (dl.level === 0 || dl.level === 1 || dl.level === 2)
+      ? { date: asString(dl.date), level: dl.level as DayLevel }
+      : null;
   return {
     id: movementPrefsId(userId),
     userId,
     createdAt: asString(raw.createdAt) || now,
     updatedAt: asString(raw.updatedAt) || now,
-    customCardio: stringList(raw.customCardio.map((x) => (typeof x === 'string' ? x.trim() : x))),
+    customCardio: stringList(customCardio.map((x) => (typeof x === 'string' ? x.trim() : x))),
+    routineSwaps,
+    dayLevel,
   };
 }
