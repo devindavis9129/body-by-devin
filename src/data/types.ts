@@ -102,6 +102,29 @@ export interface WorkoutRecord extends BaseRecord {
   source: string;
 }
 
+/**
+ * Daily Quote: which kinds of quotes this person wants. One per user.
+ * interests/faiths hold the ids from src/features/daily-quote/interests.ts.
+ */
+export interface QuotePrefsRecord extends BaseRecord {
+  interests: string[];
+  faiths: string[];
+  rotation: 'even';
+}
+
+/** Daily Quote: the quote shown on one local day. id is `${userId}:${date}`. */
+export interface QuoteDayRecord extends BaseRecord {
+  date: ISODate;
+  quoteId: string;
+  /** How many times "New one" was tapped that day. */
+  skips: number;
+}
+
+/** Daily Quote: a saved favorite. id is `${userId}:${quoteId}`. */
+export interface QuoteFavoriteRecord extends BaseRecord {
+  quoteId: string;
+}
+
 /** The shape of an exported backup file. */
 export interface BackupFile {
   app: 'body-by-devin';
@@ -116,6 +139,10 @@ export interface BackupFile {
     /** Added in schema version 2. Older backups don't have these. */
     bodyCheckIns: BodyCheckIn[];
     workouts: WorkoutRecord[];
+    /** Added in schema version 3. Older backups don't have these. */
+    quotePrefs: QuotePrefsRecord[];
+    quoteDays: QuoteDayRecord[];
+    quoteFavorites: QuoteFavoriteRecord[];
   };
 }
 
@@ -137,4 +164,11 @@ export interface CachedRecord<T = unknown> extends BaseRecord {
 }
 
 /** Names of the record collections, used for change notifications. */
-export type CollectionName = 'dailyLogs' | 'settings' | 'bodyCheckIns' | 'workouts';
+export type CollectionName =
+  | 'dailyLogs'
+  | 'settings'
+  | 'bodyCheckIns'
+  | 'workouts'
+  | 'quotePrefs'
+  | 'quoteDays'
+  | 'quoteFavorites';

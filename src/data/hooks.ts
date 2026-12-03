@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { data } from './client';
-import type { CollectionName, DailyLog, UserSettings } from './types';
+import type { CollectionName, DailyLog, QuotePrefsRecord, UserSettings } from './types';
 
 /** How to load each collection. Add an entry here for new collections. */
 const loaders = {
   settings: () => data.getSettings(),
   dailyLogs: () => data.listDailyLogs(),
+  // null (not undefined) means "loaded, and they haven't picked yet".
+  quotePrefs: async () => (await data.getQuotePrefs()) ?? null,
 } satisfies Partial<Record<CollectionName, () => Promise<unknown>>>;
 
 type LiveCollection = keyof typeof loaders;
@@ -44,4 +46,9 @@ export function useSettings(): UserSettings | undefined {
 /** All daily logs, newest first. undefined while loading. */
 export function useDailyLogs(): DailyLog[] | undefined {
   return useLive('dailyLogs');
+}
+
+/** Daily Quote interests. undefined while loading, null if not picked yet. */
+export function useQuotePrefs(): QuotePrefsRecord | null | undefined {
+  return useLive('quotePrefs');
 }

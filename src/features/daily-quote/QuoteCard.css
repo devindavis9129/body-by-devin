@@ -1,0 +1,17 @@
+.qc {
+  background: #191970; color: #fff; border-radius: 18px;
+  padding: 18px 18px 14px; margin: 16px 0;
+}
+.qc-label {
+  margin: 0 0 10px; color: #F4C430; font-weight: 700;
+  font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em;
+}
+.qc-text { margin: 0; font-size: 1.15rem; line-height: 1.45; }
+.qc-credit { margin: 10px 0 0; font-size: 0.82rem; opacity: 0.75; }
+.qc-actions { display: flex; gap: 10px; margin-top: 16px; }
+.qc-btn {
+  flex: 1; padding: 10px; border-radius: 12px; font: inherit; font-weight: 600;
+  background: transparent; color: #fff; border: 2px solid rgba(255,255,255,0.25); cursor: pointer;
+}
+.qc-btn.on { background: #F4C430; border-color: #F4C430; color: #191970; }
+.qc-btn:active { transform: scale(0.97); }

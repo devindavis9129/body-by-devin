@@ -79,7 +79,7 @@ describe('backup', () => {
 
     const b = makeStore();
     await b.saveDailyLog('2025-01-01', { notes: 'will be replaced' });
-    expect(await b.importAll(file)).toEqual({ dailyLogs: 1, bodyCheckIns: 0, workouts: 0 });
+    expect(await b.importAll(file)).toEqual({ dailyLogs: 1, bodyCheckIns: 0, workouts: 0, quoteDays: 0, quoteFavorites: 0 });
     const logs = await b.listDailyLogs();
     expect(logs).toHaveLength(1);
     expect(logs[0]).toMatchObject({ date: '2026-12-01', sleepHours: 6.5, cpapHours: 5, bloat: 2, focus: 'Walk' });
@@ -130,7 +130,15 @@ describe('upgrades', () => {
     const s = makeStore();
     await s.putCached({ key: 'a', sourceId: 'wger', payload: 1, ttlMs: 1000 });
     await s.putCached({ key: 'b', sourceId: 'usda-fdc', payload: 2, ttlMs: 1000 });
-    expect(Object.keys((await s.exportAll()).data).sort()).toEqual(['bodyCheckIns', 'dailyLogs', 'settings', 'workouts']);
+    expect(Object.keys((await s.exportAll()).data).sort()).toEqual([
+      'bodyCheckIns',
+      'dailyLogs',
+      'quoteDays',
+      'quoteFavorites',
+      'quotePrefs',
+      'settings',
+      'workouts',
+    ]);
     await s.clearCache('wger');
     expect(await s.getCached('a')).toBeUndefined();
     expect(await s.getCached('b')).toBeDefined();
@@ -171,13 +179,13 @@ describe('body map', () => {
     const a = makeStore();
     await a.saveBodyCheckIn(entry('neck', { feel: { pain: 'moderate' }, followUps: { kind: 1 } }));
     const file = JSON.parse(JSON.stringify(await a.exportAll()));
-    expect(file.schemaVersion).toBe(2);
+    expect(file.schemaVersion).toBe(3);
     file.data.workouts = [
       { id: 'w1', userId: 'x', date: '2026-12-01', zones: ['hips', 'not-a-zone'], source: 'manual' },
       { id: 'w2', date: 'bad', zones: ['hips'] },
     ];
     const b = makeStore();
-    expect(await b.importAll(file)).toEqual({ dailyLogs: 0, bodyCheckIns: 1, workouts: 1 });
+    expect(await b.importAll(file)).toEqual({ dailyLogs: 0, bodyCheckIns: 1, workouts: 1, quoteDays: 0, quoteFavorites: 0 });
     expect((await b.getBodyCheckIns('2026-12-03'))[0]).toMatchObject({ feel: { pain: 'moderate' }, followUps: { kind: 1 } });
     expect(await b.listWorkouts('2026-11-01')).toEqual([
       expect.objectContaining({ id: 'w1', userId: 'local-user', zones: ['hips'] }),
@@ -188,7 +196,7 @@ describe('body map', () => {
     const s = makeStore();
     await s.saveBodyCheckIn(entry('neck'));
     const old = { app: 'body-by-devin', backupVersion: 1, schemaVersion: 1, data: { dailyLogs: [], settings: [] } };
-    expect(await s.importAll(old)).toEqual({ dailyLogs: 0, bodyCheckIns: 0, workouts: 0 });
+    expect(await s.importAll(old)).toEqual({ dailyLogs: 0, bodyCheckIns: 0, workouts: 0, quoteDays: 0, quoteFavorites: 0 });
   });
 });
 
@@ -201,5 +209,67 @@ describe('remembered body outline', () => {
     const old = makeStore();
     await old.importAll({ app: 'body-by-devin', schemaVersion: 1, data: { dailyLogs: [], settings: [{ theme: 'dark' }] } });
     expect(await old.getSettings()).toMatchObject({ theme: 'dark', bodyMapBuild: 'm' });
+  });
+});
+
+describe('daily quote', () => {
+  it('has no prefs until they are picked, then remembers them for this user', async () => {
+    const s = makeStore();
+    expect(await s.getQuotePrefs()).toBeUndefined();
+    await s.saveQuotePrefs({ interests: ['fitness', 'rest', 'humor'], faiths: [] });
+    const saved = await s.saveQuotePrefs({ interests: ['fitness', 'faith', 'humor'], faiths: ['jewish'] });
+    expect(saved).toMatchObject({ userId: 'local-user', rotation: 'even', faiths: ['jewish'] });
+    expect(await s.getQuotePrefs()).toEqual(saved);
+  });
+
+  it('keeps one quote per day and lists recent quote ids newest first', async () => {
+    const s = makeStore();
+    await s.saveQuoteDay({ date: '2026-12-01', quoteId: 'a', skips: 0 });
+    await s.saveQuoteDay({ date: '2026-12-03', quoteId: 'c', skips: 0 });
+    await s.saveQuoteDay({ date: '2026-12-02', quoteId: 'b', skips: 0 });
+    await s.saveQuoteDay({ date: '2026-12-03', quoteId: 'c2', skips: 1 });
+    expect(await s.getQuoteDay('2026-12-03')).toMatchObject({ quoteId: 'c2', skips: 1, userId: 'local-user' });
+    expect(await s.recentQuoteIds(10)).toEqual(['c2', 'b', 'a']);
+    expect(await s.recentQuoteIds(2)).toEqual(['c2', 'b']);
+  });
+
+  it('only sees its own user', async () => {
+    const name = `test-db-${n++}`;
+    const me = new IndexedDbStore('me', name);
+    const other = new IndexedDbStore('other', name);
+    stores.push(me);
+    await other.saveQuoteDay({ date: '2026-12-01', quoteId: 'x', skips: 0 });
+    await other.setQuoteFavorite('x', true);
+    expect(await me.recentQuoteIds(10)).toEqual([]);
+    expect(await me.listQuoteFavorites()).toEqual([]);
+  });
+
+  it('turns favorites on and off', async () => {
+    const s = makeStore();
+    await s.setQuoteFavorite('a', true);
+    await s.setQuoteFavorite('b', true);
+    await s.setQuoteFavorite('a', false);
+    expect(await s.listQuoteFavorites()).toEqual(['b']);
+  });
+
+  it('backs up and restores quote data, and older backups keep what is on the device', async () => {
+    const s = makeStore();
+    await s.saveQuotePrefs({ interests: ['fitness', 'rest', 'humor'], faiths: [] });
+    await s.saveQuoteDay({ date: '2026-12-01', quoteId: 'a', skips: 2 });
+    await s.setQuoteFavorite('a', true);
+    const backup = await s.exportAll();
+    expect(backup.schemaVersion).toBe(3);
+
+    const t = makeStore('new-user');
+    const counts = await t.importAll(backup);
+    expect(counts).toMatchObject({ quoteDays: 1, quoteFavorites: 1 });
+    expect(await t.getQuotePrefs()).toMatchObject({ userId: 'new-user', interests: ['fitness', 'rest', 'humor'] });
+    expect(await t.getQuoteDay('2026-12-01')).toMatchObject({ userId: 'new-user', quoteId: 'a', skips: 2 });
+    expect(await t.listQuoteFavorites()).toEqual(['a']);
+
+    // A backup from before Daily Quote existed doesn't wipe the quote setup.
+    await t.importAll({ app: 'body-by-devin', schemaVersion: 2, data: { dailyLogs: [] } });
+    expect(await t.getQuotePrefs()).toBeDefined();
+    expect(await t.listQuoteFavorites()).toEqual(['a']);
   });
 });

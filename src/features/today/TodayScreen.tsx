@@ -5,6 +5,7 @@ import { HistoryIcon, SettingsIcon } from '../../ui/icons';
 import { formatLongDate, todayISO } from '../../lib/dates';
 import { data, useSettings } from '../../data';
 import { BodyMap } from '../bodymap';
+import { QuoteCard, quoteStore, useDailyQuotePrefs } from '../daily-quote';
 import { DailyLogEditor, SaveIndicator } from './DailyLogEditor';
 import type { SaveStatus } from './useAutoSave';
 
@@ -37,6 +38,7 @@ export function TodayScreen() {
   const today = useToday();
   const [status, setStatus] = useState<SaveStatus>('idle');
   const settings = useSettings();
+  const quotePrefs = useDailyQuotePrefs();
   const nudge = NUDGES[Number(today.replaceAll('-', '')) % NUDGES.length];
 
   return (
@@ -64,6 +66,11 @@ export function TodayScreen() {
           onBuildChange={(bodyMapBuild) => data.updateSettings({ bodyMapBuild })}
         />
       </div>
+      {quotePrefs && (
+        <div className="today-quote">
+          <QuoteCard prefs={quotePrefs} today={today} store={quoteStore} />
+        </div>
+      )}
       <div className="today-intro">
         <p className="nudge">{nudge}</p>
         <SaveIndicator status={status} />

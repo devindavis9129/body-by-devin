@@ -8,8 +8,19 @@ import type {
   DailyLogFields,
   SettingsPatch,
   ISODate,
+  QuoteDayRecord,
+  QuotePrefsRecord,
   UserSettings,
 } from './types';
+
+/** How many records a restore brought back. */
+export interface ImportCounts {
+  dailyLogs: number;
+  bodyCheckIns: number;
+  workouts: number;
+  quoteDays: number;
+  quoteFavorites: number;
+}
 
 /**
  * The contract every storage backend must follow.
@@ -46,6 +57,19 @@ export interface DataStore {
   /** Workouts on or after a date, oldest first. */
   listWorkouts(sinceDate: ISODate): Promise<WorkoutRecord[]>;
 
+  // Daily Quote
+  /** This person's quote interests, or undefined if they haven't picked yet. */
+  getQuotePrefs(): Promise<QuotePrefsRecord | undefined>;
+  saveQuotePrefs(prefs: { interests: string[]; faiths: string[] }): Promise<QuotePrefsRecord>;
+  getQuoteDay(date: ISODate): Promise<QuoteDayRecord | undefined>;
+  /** Save (or replace) the quote for a day. */
+  saveQuoteDay(entry: { date: ISODate; quoteId: string; skips: number }): Promise<QuoteDayRecord>;
+  /** quoteIds from the most recent days, newest first. */
+  recentQuoteIds(limit: number): Promise<string[]>;
+  /** Favorite quoteIds, newest first. */
+  listQuoteFavorites(): Promise<string[]>;
+  setQuoteFavorite(quoteId: string, on: boolean): Promise<void>;
+
   // Cache for outside sources (used by src/services, never by screens)
   getCached<T>(key: string): Promise<CachedRecord<T> | undefined>;
   putCached<T>(entry: {
@@ -61,7 +85,7 @@ export interface DataStore {
   // Backup
   exportAll(): Promise<BackupFile>;
   /** Replaces ALL of this user's data with the backup's contents. */
-  importAll(file: unknown): Promise<{ dailyLogs: number; bodyCheckIns: number; workouts: number }>;
+  importAll(file: unknown): Promise<ImportCounts>;
 
   /** Get told when data changes. Returns an unsubscribe function. */
   subscribe(listener: (collection: CollectionName) => void): () => void;

@@ -82,6 +82,7 @@ src/
   features/
     today/              daily log (working), with the Body Map on top
     bodymap/            tappable body map check-in (see its README)
+    daily-quote/        quote card on Today, interest setup, Settings > Quote interests
     history/            past days list (working, opened from Today)
     settings/           theme, water goal, backup/restore, about
     sources/            list of trusted sources (opened from Settings)
@@ -136,9 +137,10 @@ Every stored record has these fields, so adding real user accounts later needs n
 {
   "app": "body-by-devin",
   "backupVersion": 1,
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "exportedAt": "2026-12-03T17:00:00.000Z",
-  "data": { "dailyLogs": [ ... ], "settings": [ ... ], "bodyCheckIns": [ ... ], "workouts": [ ... ] }
+  "data": { "dailyLogs": [ ... ], "settings": [ ... ], "bodyCheckIns": [ ... ], "workouts": [ ... ],
+            "quotePrefs": [ ... ], "quoteDays": [ ... ], "quoteFavorites": [ ... ] }
 }
 ```
 
@@ -147,6 +149,12 @@ Restoring **replaces** all current data (after a confirm). Imported records are 
 **`bodyCheckIns`**: one per user per day per body zone (id `<userId>:<date>:<zone>`). Fields: `date`, `zone` (neck, shoulders, chest, arms, back, core, hips, glutes, quads, hamstrings, calves), `fine`, `feel` (stiff/sore/pain, each mild/moderate/bad), `followUps` (answers to the pain questions), `savedAt`. Written by the Body Map.
 
 **`workouts`**: `date`, `zones`, optional `intensity` (light/moderate/hard), `source`. Read by the Body Map; written by a future workout feature.
+
+**`quotePrefs`**: one per user (id `quotePrefs:<userId>`). `interests`, `faiths` (only when Faith is picked), `rotation` (`"even"`). Until this exists, the app shows the interest setup right after the first-launch note.
+
+**`quoteDays`**: one per user per local day (id `<userId>:<date>`). `date`, `quoteId`, `skips` (times "New one" was tapped). This is what keeps the quote the same all day.
+
+**`quoteFavorites`**: one per saved quote (id `<userId>:<quoteId>`). Restoring a backup made before Daily Quote existed leaves the quote data on the device alone.
 
 **`cache`**: saved copies of data pulled from USDA, Open Food Facts, and wger, so lookups work offline and stay under request limits. Each record has `userId`, `key` (like `fdc:food:171688`), `sourceId`, `fetchedAt`, `expiresAt`, and `payload`. Not included in backups, since it can always be pulled again. Request counters for rate limits live here too.
 

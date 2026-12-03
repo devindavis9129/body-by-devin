@@ -5,6 +5,9 @@ import type {
   Feeling,
   FollowUpKey,
   Level,
+  QuoteDayRecord,
+  QuoteFavoriteRecord,
+  QuotePrefsRecord,
   Rating,
   UserSettings,
   WorkoutRecord,
@@ -12,7 +15,7 @@ import type {
 } from './types';
 
 /** Bump this when the shape of stored records changes, and add a migration. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /** The only user for now. Replaced by a real account id once logins exist. */
 export const LOCAL_USER_ID = 'local-user';
@@ -186,5 +189,73 @@ export function normalizeWorkout(raw: Record<string, unknown>, userId: string): 
     zones,
     ...(intensity ? { intensity } : {}),
     source: asString(raw.source) || 'import',
+  };
+}
+
+// ---------- Daily Quote ----------
+
+export function quotePrefsId(userId: string): string {
+  return `quotePrefs:${userId}`;
+}
+
+export function quoteDayId(userId: string, date: string): string {
+  return `${userId}:${date}`;
+}
+
+export function quoteFavoriteId(userId: string, quoteId: string): string {
+  return `${userId}:${quoteId}`;
+}
+
+const stringList = (v: unknown): string[] =>
+  Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x !== ''))] : [];
+
+/** Clean up imported quote preferences. Returns null if it can't be used. */
+export function normalizeQuotePrefs(raw: Record<string, unknown>, userId: string): QuotePrefsRecord | null {
+  const interests = stringList(raw.interests);
+  if (interests.length === 0) return null;
+  const now = new Date().toISOString();
+  return {
+    id: quotePrefsId(userId),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    interests,
+    faiths: stringList(raw.faiths),
+    rotation: 'even',
+  };
+}
+
+/** Clean up an imported quote day. Returns null if it can't be used. */
+export function normalizeQuoteDay(raw: Record<string, unknown>, userId: string): QuoteDayRecord | null {
+  const date = asString(raw.date);
+  const quoteId = asString(raw.quoteId);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !quoteId) return null;
+  const skips = asNumberOrNull(raw.skips);
+  const now = new Date().toISOString();
+  return {
+    id: quoteDayId(userId, date),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    date,
+    quoteId,
+    skips: skips !== null && skips >= 0 ? Math.floor(skips) : 0,
+  };
+}
+
+/** Clean up an imported favorite. Returns null if it can't be used. */
+export function normalizeQuoteFavorite(
+  raw: Record<string, unknown>,
+  userId: string,
+): QuoteFavoriteRecord | null {
+  const quoteId = asString(raw.quoteId);
+  if (!quoteId) return null;
+  const now = new Date().toISOString();
+  return {
+    id: quoteFavoriteId(userId, quoteId),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    quoteId,
   };
 }

@@ -95,6 +95,12 @@ export function SettingsScreen() {
           />
         </Card>
 
+        <Card title="Quote interests" hint="Pick the kinds of quotes you see on Today.">
+          <Link to="/settings/quote-interests" className="btn">
+            Quote interests
+          </Link>
+        </Card>
+
         <Card
           title="Your data"
           hint="Everything is stored only on this device. Make a backup now and then, especially before clearing your browser or switching phones."

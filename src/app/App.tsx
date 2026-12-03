@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useSettings, type ThemePreference } from '../data';
+import { QuoteSetup, useDailyQuotePrefs } from '../features/daily-quote';
 import { features, navItems } from './features';
 import { Welcome } from './Welcome';
 
@@ -68,10 +69,13 @@ function Shell() {
 
 export function App() {
   const settings = useSettings();
+  const quotePrefs = useDailyQuotePrefs();
   useApplyTheme(settings?.theme);
 
-  if (!settings) return <div className="splash" />;
+  if (!settings || quotePrefs === undefined) return <div className="splash" />;
   if (!settings.onboardedAt) return <Welcome />;
+  // First launch: pick quote interests once, then the app opens normally.
+  if (quotePrefs === null) return <QuoteSetup />;
 
   // HashRouter keeps URLs like /#/today, which work on GitHub Pages and
   // inside a Capacitor app without any server setup.

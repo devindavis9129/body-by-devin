@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { DataStore } from './store';
+import type { DataStore, ImportCounts } from './store';
 import type {
   BackupFile,
   BodyCheckIn,
@@ -10,6 +10,9 @@ import type {
   DailyLogFields,
   SettingsPatch,
   ISODate,
+  QuoteDayRecord,
+  QuoteFavoriteRecord,
+  QuotePrefsRecord,
   UserSettings,
 } from './types';
 import {
@@ -23,6 +26,12 @@ import {
   normalizeBodyCheckIn,
   normalizeWorkout,
   settingsId,
+  normalizeQuoteDay,
+  normalizeQuoteFavorite,
+  normalizeQuotePrefs,
+  quoteDayId,
+  quoteFavoriteId,
+  quotePrefsId,
 } from './defaults';
 import { isValidISODate } from '../lib/dates';
 
@@ -33,6 +42,9 @@ class BodyByDevinDB extends Dexie {
   cache!: Table<CachedRecord, string>;
   bodyCheckIns!: Table<BodyCheckIn, string>;
   workouts!: Table<WorkoutRecord, string>;
+  quotePrefs!: Table<QuotePrefsRecord, string>;
+  quoteDays!: Table<QuoteDayRecord, string>;
+  quoteFavorites!: Table<QuoteFavoriteRecord, string>;
 
   constructor(name: string) {
     super(name);
@@ -50,6 +62,12 @@ class BodyByDevinDB extends Dexie {
     this.version(3).stores({
       bodyCheckIns: 'id, userId, [userId+date]',
       workouts: 'id, userId, [userId+date]',
+    });
+    // Version 4: Daily Quote (interests, the quote picked each day, favorites).
+    this.version(4).stores({
+      quotePrefs: 'id, userId',
+      quoteDays: 'id, userId, [userId+date]',
+      quoteFavorites: 'id, userId, [userId+updatedAt]',
     });
   }
 }
@@ -214,28 +232,113 @@ export class IndexedDbStore implements DataStore {
     return rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   }
 
+  // ---------- Daily Quote ----------
+
+  async getQuotePrefs(): Promise<QuotePrefsRecord | undefined> {
+    return this.db.quotePrefs.get(quotePrefsId(this.userId));
+  }
+
+  async saveQuotePrefs(prefs: { interests: string[]; faiths: string[] }): Promise<QuotePrefsRecord> {
+    const saved = await this.db.transaction('rw', this.db.quotePrefs, async () => {
+      const now = new Date().toISOString();
+      const existing = await this.getQuotePrefs();
+      const record: QuotePrefsRecord = {
+        id: quotePrefsId(this.userId),
+        userId: this.userId,
+        createdAt: existing?.createdAt ?? now,
+        updatedAt: now,
+        interests: [...prefs.interests],
+        faiths: [...prefs.faiths],
+        rotation: 'even',
+      };
+      await this.db.quotePrefs.put(record);
+      return record;
+    });
+    this.emit('quotePrefs');
+    return saved;
+  }
+
+  async getQuoteDay(date: ISODate): Promise<QuoteDayRecord | undefined> {
+    return this.db.quoteDays.get(quoteDayId(this.userId, date));
+  }
+
+  async saveQuoteDay(entry: { date: ISODate; quoteId: string; skips: number }): Promise<QuoteDayRecord> {
+    if (!isValidISODate(entry.date)) throw new Error(`Invalid date: ${entry.date}`);
+    const id = quoteDayId(this.userId, entry.date);
+    const saved = await this.db.transaction('rw', this.db.quoteDays, async () => {
+      const now = new Date().toISOString();
+      const existing = await this.db.quoteDays.get(id);
+      const record: QuoteDayRecord = {
+        id,
+        userId: this.userId,
+        createdAt: existing?.createdAt ?? now,
+        updatedAt: now,
+        date: entry.date,
+        quoteId: entry.quoteId,
+        skips: entry.skips,
+      };
+      await this.db.quoteDays.put(record);
+      return record;
+    });
+    this.emit('quoteDays');
+    return saved;
+  }
+
+  async recentQuoteIds(limit: number): Promise<string[]> {
+    if (limit <= 0) return [];
+    const rows = await this.db.quoteDays
+      .where('[userId+date]')
+      .between([this.userId, Dexie.minKey], [this.userId, Dexie.maxKey])
+      .reverse()
+      .limit(limit)
+      .toArray();
+    return rows.map((r) => r.quoteId);
+  }
+
+  async listQuoteFavorites(): Promise<string[]> {
+    const rows = await this.db.quoteFavorites
+      .where('[userId+updatedAt]')
+      .between([this.userId, Dexie.minKey], [this.userId, Dexie.maxKey])
+      .reverse()
+      .toArray();
+    return rows.map((r) => r.quoteId);
+  }
+
+  async setQuoteFavorite(quoteId: string, on: boolean): Promise<void> {
+    const id = quoteFavoriteId(this.userId, quoteId);
+    if (on) {
+      const now = new Date().toISOString();
+      await this.db.quoteFavorites.put({ id, userId: this.userId, createdAt: now, updatedAt: now, quoteId });
+    } else {
+      await this.db.quoteFavorites.delete(id);
+    }
+    this.emit('quoteFavorites');
+  }
+
   // ---------- Backup ----------
 
   async exportAll(): Promise<BackupFile> {
     const mine = <T,>(t: Table<T, string>) => t.where('userId').equals(this.userId).toArray();
-    const [dailyLogs, settings, bodyCheckIns, workouts] = await Promise.all([
-      this.listDailyLogs(),
-      mine(this.db.settings),
-      mine(this.db.bodyCheckIns),
-      mine(this.db.workouts),
-    ]);
+    const [dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites] =
+      await Promise.all([
+        this.listDailyLogs(),
+        mine(this.db.settings),
+        mine(this.db.bodyCheckIns),
+        mine(this.db.workouts),
+        mine(this.db.quotePrefs),
+        mine(this.db.quoteDays),
+        mine(this.db.quoteFavorites),
+      ]);
     return {
       app: 'body-by-devin',
       backupVersion: 1,
       schemaVersion: SCHEMA_VERSION,
       exportedAt: new Date().toISOString(),
-      data: { dailyLogs, settings, bodyCheckIns, workouts },
+      data: { dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites },
     };
   }
 
-  async importAll(
-    file: unknown,
-  ): Promise<{ dailyLogs: number; bodyCheckIns: number; workouts: number }> {
+  async importAll(file: unknown): Promise<ImportCounts> {
     const parsed = parseBackup(file);
     // Records are re-assigned to the current user, so a backup made before
     // logins existed can be restored into a real account later.
@@ -256,8 +359,33 @@ export class IndexedDbStore implements DataStore {
     const workouts = parsed.data.workouts
       .map((r) => normalizeWorkout(r, this.userId))
       .filter((w): w is WorkoutRecord => w !== null);
+    // Older backups (schema 1 and 2) have no Daily Quote data. Then the quote
+    // data already on this device is kept, so nobody has to redo the setup.
+    const hasQuotes = parsed.hasQuotes;
+    const quotePrefsRaw = parsed.data.quotePrefs[0];
+    const quotePrefs = quotePrefsRaw ? normalizeQuotePrefs(quotePrefsRaw, this.userId) : null;
+    const quoteDays = new Map(
+      parsed.data.quoteDays
+        .map((r) => normalizeQuoteDay(r, this.userId))
+        .filter((d): d is QuoteDayRecord => d !== null)
+        .map((d) => [d.id, d]),
+    );
+    const quoteFavorites = new Map(
+      parsed.data.quoteFavorites
+        .map((r) => normalizeQuoteFavorite(r, this.userId))
+        .filter((f): f is QuoteFavoriteRecord => f !== null)
+        .map((f) => [f.id, f]),
+    );
 
-    const tables = [this.db.dailyLogs, this.db.settings, this.db.bodyCheckIns, this.db.workouts];
+    const tables = [
+      this.db.dailyLogs,
+      this.db.settings,
+      this.db.bodyCheckIns,
+      this.db.workouts,
+      this.db.quotePrefs,
+      this.db.quoteDays,
+      this.db.quoteFavorites,
+    ];
     await this.db.transaction('rw', tables, async () => {
       await this.db.dailyLogs.where('userId').equals(this.userId).delete();
       await this.db.dailyLogs.bulkPut([...byDate.values()]);
@@ -268,9 +396,32 @@ export class IndexedDbStore implements DataStore {
       await this.db.bodyCheckIns.bulkPut([...checkIns.values()]);
       await this.db.workouts.where('userId').equals(this.userId).delete();
       await this.db.workouts.bulkPut(workouts);
+      if (hasQuotes) {
+        if (quotePrefs) await this.db.quotePrefs.put(quotePrefs);
+        await this.db.quoteDays.where('userId').equals(this.userId).delete();
+        await this.db.quoteDays.bulkPut([...quoteDays.values()]);
+        await this.db.quoteFavorites.where('userId').equals(this.userId).delete();
+        await this.db.quoteFavorites.bulkPut([...quoteFavorites.values()]);
+      }
     });
-    (['dailyLogs', 'settings', 'bodyCheckIns', 'workouts'] as const).forEach((c) => this.emit(c));
-    return { dailyLogs: byDate.size, bodyCheckIns: checkIns.size, workouts: workouts.length };
+    (
+      [
+        'dailyLogs',
+        'settings',
+        'bodyCheckIns',
+        'workouts',
+        'quotePrefs',
+        'quoteDays',
+        'quoteFavorites',
+      ] as const
+    ).forEach((c) => this.emit(c));
+    return {
+      dailyLogs: byDate.size,
+      bodyCheckIns: checkIns.size,
+      workouts: workouts.length,
+      quoteDays: hasQuotes ? quoteDays.size : 0,
+      quoteFavorites: hasQuotes ? quoteFavorites.size : 0,
+    };
   }
 
   /** For tests only. */
@@ -281,7 +432,17 @@ export class IndexedDbStore implements DataStore {
 
 type Rows = Record<string, unknown>[];
 interface RawBackup {
-  data: { dailyLogs: Rows; settings: Rows; bodyCheckIns: Rows; workouts: Rows };
+  /** False for backups made before Daily Quote existed. */
+  hasQuotes: boolean;
+  data: {
+    dailyLogs: Rows;
+    settings: Rows;
+    bodyCheckIns: Rows;
+    workouts: Rows;
+    quotePrefs: Rows;
+    quoteDays: Rows;
+    quoteFavorites: Rows;
+  };
 }
 
 function isObject(v: unknown): v is Record<string, unknown> {
@@ -296,16 +457,22 @@ function parseBackup(file: unknown): RawBackup {
   if (typeof file.schemaVersion === 'number' && file.schemaVersion > SCHEMA_VERSION) {
     throw new Error('That backup came from a newer version of the app. Update the app first.');
   }
-  const { dailyLogs, settings, bodyCheckIns, workouts } = file.data;
+  const { dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites } =
+    file.data;
+  const rows = (v: unknown): Rows => (Array.isArray(v) ? v.filter(isObject) : []);
   if (!Array.isArray(dailyLogs)) {
     throw new Error('That backup is missing its daily logs.');
   }
   return {
+    hasQuotes: Array.isArray(quotePrefs) || Array.isArray(quoteDays) || Array.isArray(quoteFavorites),
     data: {
-      dailyLogs: dailyLogs.filter(isObject),
-      settings: Array.isArray(settings) ? settings.filter(isObject) : [],
-      bodyCheckIns: Array.isArray(bodyCheckIns) ? bodyCheckIns.filter(isObject) : [],
-      workouts: Array.isArray(workouts) ? workouts.filter(isObject) : [],
+      dailyLogs: rows(dailyLogs),
+      settings: rows(settings),
+      bodyCheckIns: rows(bodyCheckIns),
+      workouts: rows(workouts),
+      quotePrefs: rows(quotePrefs),
+      quoteDays: rows(quoteDays),
+      quoteFavorites: rows(quoteFavorites),
     },
   };
 }

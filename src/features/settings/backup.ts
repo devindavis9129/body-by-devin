@@ -1,4 +1,4 @@
-import { data } from '../../data';
+import { data, type ImportCounts } from '../../data';
 import { todayISO } from '../../lib/dates';
 
 /** Save all data as a JSON file. Uses the share sheet on phones that support it. */
@@ -31,7 +31,7 @@ export async function exportBackup(): Promise<'shared' | 'downloaded' | 'cancell
 }
 
 /** Read a backup file and replace all data with it. */
-export async function importBackup(file: File): Promise<{ dailyLogs: number }> {
+export async function importBackup(file: File): Promise<ImportCounts> {
   let parsed: unknown;
   try {
     parsed = JSON.parse(await file.text());

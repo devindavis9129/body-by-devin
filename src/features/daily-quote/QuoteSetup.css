@@ -1,0 +1,25 @@
+/* Full-screen holder for the InterestPicker. Sits above the bottom nav
+   (z-index 10) so the picker's fixed save button isn't covered. */
+.dq-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #191970;
+  padding-top: env(safe-area-inset-top);
+}
+
+.dq-cancel {
+  display: block;
+  margin: 8px 8px -16px auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

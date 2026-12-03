@@ -1,0 +1,25 @@
+.ip { padding: 24px 16px 96px; max-width: 520px; margin: 0 auto; color: #fff; background: #191970; min-height: 100vh; box-sizing: border-box; }
+.ip-title { font-size: 1.6rem; margin: 0 0 6px; }
+.ip-sub { margin: 0 0 20px; opacity: 0.8; line-height: 1.4; }
+.ip-section { margin: 24px 0 10px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
+.ip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ip-chip {
+  display: flex; gap: 10px; align-items: flex-start; text-align: left;
+  padding: 12px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.22);
+  background: rgba(255,255,255,0.06); color: #fff; font: inherit; cursor: pointer;
+  transition: border-color .15s, background .15s, transform .1s;
+}
+.ip-chip:active { transform: scale(0.97); }
+.ip-chip.on { border-color: #F4C430; background: #F4C430; color: #191970; }
+.ip-chip.on .ip-blurb { opacity: 0.85; }
+.ip-emoji { font-size: 1.4rem; line-height: 1; }
+.ip-text { display: flex; flex-direction: column; gap: 2px; }
+.ip-label { font-weight: 600; }
+.ip-blurb { font-size: 0.78rem; opacity: 0.75; line-height: 1.3; }
+.ip-save {
+  position: fixed; left: 16px; right: 16px; bottom: 20px; max-width: 488px; margin: 0 auto;
+  padding: 16px; border: 0; border-radius: 14px; font: inherit; font-weight: 700;
+  background: #fff; color: #191970; cursor: pointer;
+}
+.ip-save:disabled { background: rgba(255,255,255,0.25); color: rgba(255,255,255,0.7); cursor: default; }
+.ip-back { background: none; border: 0; color: #fff; font: inherit; opacity: 0.8; padding: 0 0 12px; cursor: pointer; }
