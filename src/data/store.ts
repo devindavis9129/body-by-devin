@@ -6,6 +6,7 @@ import type {
   CollectionName,
   DailyLog,
   DailyLogFields,
+  SettingsPatch,
   ISODate,
   UserSettings,
 } from './types';
@@ -32,7 +33,7 @@ export interface DataStore {
   // Settings
   getSettings(): Promise<UserSettings>;
   updateSettings(
-    patch: Partial<Pick<UserSettings, 'onboardedAt' | 'waterGoalCups' | 'theme'>>,
+    patch: SettingsPatch,
   ): Promise<UserSettings>;
 
   // Body Map

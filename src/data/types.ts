@@ -62,7 +62,12 @@ export interface UserSettings extends BaseRecord {
   /** Daily water goal in cups. */
   waterGoalCups: number;
   theme: ThemePreference;
+  /** Body Map outline the user picked last ('m' or 'f'). */
+  bodyMapBuild: 'm' | 'f';
 }
+
+/** The settings a screen can change. */
+export type SettingsPatch = Partial<Omit<UserSettings, keyof BaseRecord>>;
 
 // ---------- Body Map (shared with Tracker and Check-ins features) ----------
 

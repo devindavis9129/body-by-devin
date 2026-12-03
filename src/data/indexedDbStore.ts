@@ -8,6 +8,7 @@ import type {
   CollectionName,
   DailyLog,
   DailyLogFields,
+  SettingsPatch,
   ISODate,
   UserSettings,
 } from './types';
@@ -116,11 +117,12 @@ export class IndexedDbStore implements DataStore {
 
   async getSettings(): Promise<UserSettings> {
     const found = await this.db.settings.get(settingsId(this.userId));
-    return found ?? defaultSettings(this.userId);
+    // Spread over defaults so settings saved by older versions get any new fields.
+    return found ? { ...defaultSettings(this.userId), ...found } : defaultSettings(this.userId);
   }
 
   async updateSettings(
-    patch: Partial<Pick<UserSettings, 'onboardedAt' | 'waterGoalCups' | 'theme'>>,
+    patch: SettingsPatch,
   ): Promise<UserSettings> {
     const saved = await this.db.transaction('rw', this.db.settings, async () => {
       const current = await this.getSettings();

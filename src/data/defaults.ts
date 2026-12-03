@@ -97,6 +97,7 @@ export function defaultSettings(userId: string): UserSettings {
     onboardedAt: null,
     waterGoalCups: DEFAULT_WATER_GOAL_CUPS,
     theme: 'system',
+    bodyMapBuild: 'm',
   };
 }
 
@@ -111,6 +112,7 @@ export function normalizeSettings(raw: Record<string, unknown>, userId: string):
     onboardedAt: asString(raw.onboardedAt) || null,
     waterGoalCups: goal && goal > 0 ? goal : base.waterGoalCups,
     theme,
+    bodyMapBuild: raw.bodyMapBuild === 'f' ? 'f' : 'm',
   };
 }
 

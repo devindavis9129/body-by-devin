@@ -87,7 +87,7 @@ export function DailyLogEditor({
         />
       </Card>
 
-      <Card title="How I feel">
+      <Card title="How I feel" hint="Stiffness and soreness are tracked by area in the body map on Today.">
         <RatingSlider
           label="Mood"
           value={draft.mood}
@@ -100,13 +100,6 @@ export function DailyLogEditor({
           value={draft.bloat}
           onChange={(v) => set('bloat', v)}
           words={['None', 'A little', 'Some', 'A lot', 'Very bloated']}
-          hint="Lower is better"
-        />
-        <RatingSlider
-          label="Stiffness"
-          value={draft.stiffness}
-          onChange={(v) => set('stiffness', v)}
-          words={['Loose', 'A little', 'Stiff', 'Very stiff', 'Locked up']}
           hint="Lower is better"
         />
       </Card>

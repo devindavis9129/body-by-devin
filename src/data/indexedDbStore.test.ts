@@ -191,3 +191,15 @@ describe('body map', () => {
     expect(await s.importAll(old)).toEqual({ dailyLogs: 0, bodyCheckIns: 0, workouts: 0 });
   });
 });
+
+describe('remembered body outline', () => {
+  it("defaults to 'm', remembers a change, and fills it in for older saved settings", async () => {
+    const s = makeStore();
+    expect((await s.getSettings()).bodyMapBuild).toBe('m');
+    await s.updateSettings({ bodyMapBuild: 'f' });
+    expect((await s.getSettings()).bodyMapBuild).toBe('f');
+    const old = makeStore();
+    await old.importAll({ app: 'body-by-devin', schemaVersion: 1, data: { dailyLogs: [], settings: [{ theme: 'dark' }] } });
+    expect(await old.getSettings()).toMatchObject({ theme: 'dark', bodyMapBuild: 'm' });
+  });
+});

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { PageHeader } from '../../ui/PageHeader';
 import { HistoryIcon, SettingsIcon } from '../../ui/icons';
 import { formatLongDate, todayISO } from '../../lib/dates';
-import { data } from '../../data';
+import { data, useSettings } from '../../data';
 import { BodyMap } from '../bodymap';
 import { DailyLogEditor, SaveIndicator } from './DailyLogEditor';
 import type { SaveStatus } from './useAutoSave';
@@ -36,6 +36,7 @@ function useToday() {
 export function TodayScreen() {
   const today = useToday();
   const [status, setStatus] = useState<SaveStatus>('idle');
+  const settings = useSettings();
   const nudge = NUDGES[Number(today.replaceAll('-', '')) % NUDGES.length];
 
   return (
@@ -56,7 +57,12 @@ export function TodayScreen() {
       />
       {/* `sample` shows fake training colors until the workout check-in feature exists. */}
       <div className="today-bodymap">
-        <BodyMap userId={data.getUserId()} sample />
+        <BodyMap
+          userId={data.getUserId()}
+          sample
+          build={settings?.bodyMapBuild}
+          onBuildChange={(bodyMapBuild) => data.updateSettings({ bodyMapBuild })}
+        />
       </div>
       <div className="today-intro">
         <p className="nudge">{nudge}</p>

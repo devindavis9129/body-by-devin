@@ -14,12 +14,17 @@ interface Props {
   /** Defaults to the app's shared data layer. Pass a fake one in tests. */
   store?: BodyMapStore;
   defaultBuild?: Build;
+  /** Controlled outline: pass this plus onBuildChange to remember the choice. */
+  build?: Build;
+  onBuildChange?: (build: Build) => void;
 }
 
-export function BodyMap({ userId, sample = false, store, defaultBuild = 'm' }: Props) {
+export function BodyMap({ userId, sample = false, store, defaultBuild = 'm', build: buildProp, onBuildChange }: Props) {
   const bm = useBodyMap(userId, { store, sample });
   const [view, setView] = useState<View>('front');
-  const [build, setBuild] = useState<Build>(defaultBuild);
+  const [ownBuild, setOwnBuild] = useState<Build>(defaultBuild);
+  const build = buildProp ?? ownBuild;
+  const setBuild = (b: Build) => { setOwnBuild(b); onBuildChange?.(b); };
   const [open, setOpen] = useState<ZoneId | null>(null);
   const g = useMemo(() => geometry(build), [build]);
   const list = view === 'front' ? FRONT : BACK;
