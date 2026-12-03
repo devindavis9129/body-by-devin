@@ -77,7 +77,7 @@ export function DailyLogEditor({
     <div className="stack">
       <Card>
         <TextInput
-          label="Today's focus"
+          label="My intention"
           value={draft.focus}
           onChange={(v) => set('focus', v)}
           placeholder="One thing that would make today good"

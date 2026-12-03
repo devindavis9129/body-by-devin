@@ -115,7 +115,7 @@ Every stored record has these fields, so adding real user accounts later needs n
 | `movementWhat` | text | |
 | `wins` | text | |
 | `notes` | text | |
-| `focus` | text | today's focus |
+| `focus` | text | "My intention" for the day |
 | `bloat` | 1 to 5 or null | lower is better |
 | `stiffness` | 1 to 5 or null | lower is better |
 | `mood` | 1 to 5 or null | higher is better |

@@ -40,7 +40,7 @@ export interface DailyLog extends BaseRecord {
   movementWhat: string;
   wins: string;
   notes: string;
-  /** Today's focus / intention. */
+  /** "My intention" for the day (shown under that label). */
   focus: string;
   /** Lower is better. */
   bloat: Rating | null;
