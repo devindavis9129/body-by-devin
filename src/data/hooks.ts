@@ -1,0 +1,45 @@
+import { useEffect, useState } from 'react';
+import { data } from './client';
+import type { CollectionName, DailyLog, UserSettings } from './types';
+
+/** How to load each collection. Add an entry here for new collections. */
+const loaders = {
+  settings: () => data.getSettings(),
+  dailyLogs: () => data.listDailyLogs(),
+} satisfies Record<CollectionName, () => Promise<unknown>>;
+
+type Loaded<C extends CollectionName> = Awaited<ReturnType<(typeof loaders)[C]>>;
+
+/** Load a collection from the data layer and reload it whenever it changes. */
+function useLive<C extends CollectionName>(collection: C): Loaded<C> | undefined {
+  const [value, setValue] = useState<Loaded<C>>();
+
+  useEffect(() => {
+    let active = true;
+    const run = () => {
+      (loaders[collection]() as Promise<Loaded<C>>).then((v) => {
+        if (active) setValue(v);
+      });
+    };
+    run();
+    const unsubscribe = data.subscribe((c) => {
+      if (c === collection) run();
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [collection]);
+
+  return value;
+}
+
+/** Current settings. undefined while loading. */
+export function useSettings(): UserSettings | undefined {
+  return useLive('settings');
+}
+
+/** All daily logs, newest first. undefined while loading. */
+export function useDailyLogs(): DailyLog[] | undefined {
+  return useLive('dailyLogs');
+}
