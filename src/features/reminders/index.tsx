@@ -14,7 +14,7 @@ export const remindersFeature: FeatureManifest = {
         <ComingSoon
           title="Reminders"
           icon={BellIcon}
-          blurb="Gentle nudges for water, movement, CPAP, and check-ins."
+          blurb="Gentle nudges for water, movement, and check-ins."
         />
       ),
     },

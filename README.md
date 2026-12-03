@@ -1,6 +1,6 @@
 # Body By Devin
 
-A personal wellness web app (beta). A daily check-in for sleep, CPAP, food, water, movement, wins, and how you feel, built to help with overall shape, mobility, bloating, inflammation, and frame of mind.
+A personal wellness web app (beta). A daily check-in for sleep, food, water, movement, wins, and how you feel, built to help with overall shape, mobility, bloating, inflammation, and frame of mind.
 
 It is a phone-first Progressive Web App (PWA): add it to your home screen and it works offline. All data stays on your device.
 
@@ -108,7 +108,7 @@ Every stored record has these fields, so adding real user accounts later needs n
 |---|---|---|
 | `date` | `"YYYY-MM-DD"` | local calendar date |
 | `sleepHours` | number or null | total sleep |
-| `cpapHours` | number or null | hours with CPAP on |
+| `cpapHours` | number or null | no longer shown in the app; kept for older logs |
 | `meals` | text | what I ate |
 | `waterCups` | number | 1 cup = 8 oz |
 | `movementMinutes` | number or null | |

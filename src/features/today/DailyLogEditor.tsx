@@ -73,9 +73,6 @@ export function DailyLogEditor({
     queue({ [key]: value } as Partial<DailyLogFields>);
   };
 
-  const cpapTooHigh =
-    draft.cpapHours !== null && draft.sleepHours !== null && draft.cpapHours > draft.sleepHours;
-
   return (
     <div className="stack">
       <Card>
@@ -106,24 +103,13 @@ export function DailyLogEditor({
 
       <Card title="Sleep" hint="Last night's sleep.">
         <Stepper
-          label="Sleep (total)"
+          label="Hours slept"
           value={draft.sleepHours}
           onChange={(v) => set('sleepHours', v)}
           step={0.5}
           max={24}
           unit="hrs"
         />
-        <Stepper
-          label="With CPAP on"
-          value={draft.cpapHours}
-          onChange={(v) => set('cpapHours', v)}
-          step={0.5}
-          max={24}
-          unit="hrs"
-        />
-        {cpapTooHigh && (
-          <p className="field__hint">CPAP hours are higher than sleep hours. Worth a quick double check.</p>
-        )}
       </Card>
 
       <Card title="Water">

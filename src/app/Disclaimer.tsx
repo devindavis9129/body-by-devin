@@ -8,7 +8,7 @@ export function Disclaimer() {
       </p>
       <p>
         Check with your doctor or another qualified professional before making changes to your
-        health care, diet, exercise, or CPAP use. If something feels off, trust that and get it
+        health care, diet, or exercise. If something feels off, trust that and get it
         checked out.
       </p>
     </div>

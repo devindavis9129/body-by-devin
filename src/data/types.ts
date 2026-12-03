@@ -29,7 +29,7 @@ export interface DailyLog extends BaseRecord {
   date: ISODate;
   /** Total hours slept. */
   sleepHours: number | null;
-  /** Hours of that sleep with the CPAP on. */
+  /** No longer shown in the app (removed Dec 2026). Kept so older logs and backups still load. */
   cpapHours: number | null;
   /** Free text: what I ate today. */
   meals: string;
