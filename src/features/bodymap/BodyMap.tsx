@@ -92,7 +92,7 @@ export function BodyMap({ userId, sample = false, store, defaultBuild = 'm', bui
           ))}
         </section>
       )}
-      {bm.usingSample && <p className="bm-note">Training colors are sample data until you log a workout. Type what you did under Movement and tap Enter.</p>}
+      {bm.usingSample && <p className="bm-note">Training colors are sample data until you log a workout. Add weights on the Movement card, or type what you did and tap Enter.</p>}
 
       {openSpot && (
         <CheckInSheet key={openSpot} name={SPOTS[openSpot]} existing={toCheckIn(bm.spots.find(x => x.spot === openSpot))}
