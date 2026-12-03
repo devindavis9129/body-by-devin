@@ -1,0 +1,86 @@
+/* The compact Water row on Today. App colors, light and dark mode. */
+.water-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 14px 14px 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.water-row--loading { min-height: 96px; }
+.water-row__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+.water-row__top,
+.water-row__bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.water-row__label {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.water-row__count { color: var(--muted); }
+.water-row__count strong { color: var(--text); font-size: 1.25rem; }
+.water-row__bar {
+  display: block;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  overflow: hidden;
+}
+.water-row__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--accent) 0 10px,
+    color-mix(in srgb, var(--accent) 75%, var(--surface)) 10px 20px
+  );
+  transition: width 0.3s ease;
+}
+.water-row__bottom { color: var(--muted); font-size: 0.85rem; }
+.water-row__add {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.water-row__add:active { transform: scale(0.95); }
+
+@media (prefers-reduced-motion: reduce) {
+  .water-row__fill { transition: none; }
+  .water-row__add:active { transform: none; }
+}
+
+/* Today's cups list on the Water screen. */
+.water-log { list-style: none; margin: 0; padding: 0; }
+.water-log li {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.water-log li:first-child { border-top: 0; }

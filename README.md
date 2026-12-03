@@ -84,7 +84,7 @@ src/
     bodymap/            tappable body map check-in (see its README)
     daily-quote/        quote card on Today, interest setup, Settings > Quote interests
     goals/              Your goals picker (setup step 1, Settings > Your goals)
-    water/              Water card on Today (only when the Water goal is on)
+    water/              Water row on Today (only when the Water goal is on), opens the Water screen
     history/            past days list (working, opened from Today)
     settings/           theme, water goal, backup/restore, about
     sources/            list of trusted sources (opened from Settings)

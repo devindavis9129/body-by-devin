@@ -1,12 +1,15 @@
+/* Uses the app's colors (src/styles.css), so it follows light and dark mode. */
 .water-card {
-  background: #191970;
-  color: #fff;
-  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  border-radius: var(--radius);
   padding: 16px;
   margin: 12px 0;
 }
 .water-label {
-  color: #F4C430;
+  color: var(--accent);
   font-weight: 700;
   font-size: 0.85rem;
   letter-spacing: 0.04em;
@@ -14,7 +17,7 @@
 }
 .water-count { margin-top: 6px; font-size: 1.05rem; }
 .water-big { font-size: 2.2rem; font-weight: 800; }
-.water-sub { opacity: 0.75; font-size: 0.9rem; }
+.water-sub { color: var(--muted); font-size: 0.9rem; }
 .water-cups {
   display: flex;
   flex-wrap: wrap;
@@ -25,7 +28,7 @@
 .water-cup {
   width: 26px;
   height: 34px;
-  border: 2px solid rgba(255, 255, 255, 0.7);
+  border: 2px solid var(--accent);
   border-top: none;
   border-radius: 0 0 6px 6px;
   position: relative;
@@ -36,32 +39,39 @@
   bottom: 0;
   left: 0;
   right: 0;
-  background: #5bc0f8;
+  background: var(--accent);
+  opacity: 0.85;
   transition: height 0.3s ease;
 }
 .water-extra {
-  color: #F4C430;
+  color: var(--accent);
   font-weight: 800;
   margin-left: 4px;
   align-self: center;
 }
-.water-note { font-size: 0.9rem; opacity: 0.9; }
+.water-note { font-size: 0.9rem; }
 .water-actions { display: flex; gap: 10px; margin-top: 14px; }
 .water-add {
   flex: 1;
-  background: #F4C430;
-  color: #191970;
+  background: var(--accent);
+  color: var(--accent-text);
   border: none;
   border-radius: 12px;
   padding: 14px;
+  font: inherit;
   font-size: 1.1rem;
   font-weight: 800;
 }
 .water-undo {
   background: transparent;
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: var(--text);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 14px 18px;
+  font: inherit;
 }
 .water-undo:disabled { opacity: 0.35; }
+
+@media (prefers-reduced-motion: reduce) {
+  .water-fill { transition: none; }
+}

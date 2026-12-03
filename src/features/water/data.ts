@@ -1,7 +1,7 @@
 // Water: connects the feature to the app's shared data layer.
 // Screens use these, never IndexedDB directly.
 import { data } from '../../data';
-import { defaultWaterSettings, type WaterSettings, type WaterStore } from './water';
+import { addCup, defaultWaterSettings, emptyDay, type WaterSettings, type WaterStore } from './water';
 
 const isMe = (userId: string) => userId === data.getUserId();
 
@@ -42,4 +42,19 @@ export async function ensureWaterSettings(userId: string): Promise<WaterSettings
   const defaults = defaultWaterSettings(userId);
   await waterStore.saveSettings(defaults);
   return defaults;
+}
+
+let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Log one cup for a day. Taps are handled one at a time and each reads
+ * the latest saved day first, so fast double taps never lose a cup.
+ */
+export function addOneCup(settings: WaterSettings, date: string): Promise<void> {
+  const run = queue.then(async () => {
+    const day = (await waterStore.getDay(settings.userId, date)) ?? emptyDay(settings.userId, date);
+    await waterStore.saveDay(addCup(day, settings));
+  });
+  queue = run.catch(() => {});
+  return run;
 }
