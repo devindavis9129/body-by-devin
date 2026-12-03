@@ -9,6 +9,7 @@ import type {
   DailyLog,
   DailyLogFields,
   SettingsPatch,
+  GoalPrefsRecord,
   ISODate,
   QuoteDayRecord,
   QuoteFavoriteRecord,
@@ -32,6 +33,8 @@ import {
   quoteDayId,
   quoteFavoriteId,
   quotePrefsId,
+  goalPrefsId,
+  normalizeGoalPrefs,
 } from './defaults';
 import { isValidISODate } from '../lib/dates';
 
@@ -45,6 +48,7 @@ class BodyByDevinDB extends Dexie {
   quotePrefs!: Table<QuotePrefsRecord, string>;
   quoteDays!: Table<QuoteDayRecord, string>;
   quoteFavorites!: Table<QuoteFavoriteRecord, string>;
+  goalPrefs!: Table<GoalPrefsRecord, string>;
 
   constructor(name: string) {
     super(name);
@@ -68,6 +72,10 @@ class BodyByDevinDB extends Dexie {
       quotePrefs: 'id, userId',
       quoteDays: 'id, userId, [userId+date]',
       quoteFavorites: 'id, userId, [userId+updatedAt]',
+    });
+    // Version 5: Your goals (which goal-based features are on).
+    this.version(5).stores({
+      goalPrefs: 'id, userId',
     });
   }
 }
@@ -315,11 +323,35 @@ export class IndexedDbStore implements DataStore {
     this.emit('quoteFavorites');
   }
 
+  // ---------- Goals ----------
+
+  async getGoalPrefs(): Promise<GoalPrefsRecord | undefined> {
+    return this.db.goalPrefs.get(goalPrefsId(this.userId));
+  }
+
+  async saveGoalPrefs(goals: string[]): Promise<GoalPrefsRecord> {
+    const saved = await this.db.transaction('rw', this.db.goalPrefs, async () => {
+      const now = new Date().toISOString();
+      const existing = await this.getGoalPrefs();
+      const record: GoalPrefsRecord = {
+        id: goalPrefsId(this.userId),
+        userId: this.userId,
+        createdAt: existing?.createdAt ?? now,
+        updatedAt: now,
+        goals: [...new Set(goals)],
+      };
+      await this.db.goalPrefs.put(record);
+      return record;
+    });
+    this.emit('goalPrefs');
+    return saved;
+  }
+
   // ---------- Backup ----------
 
   async exportAll(): Promise<BackupFile> {
     const mine = <T,>(t: Table<T, string>) => t.where('userId').equals(this.userId).toArray();
-    const [dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites] =
+    const [dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites, goalPrefs] =
       await Promise.all([
         this.listDailyLogs(),
         mine(this.db.settings),
@@ -328,13 +360,14 @@ export class IndexedDbStore implements DataStore {
         mine(this.db.quotePrefs),
         mine(this.db.quoteDays),
         mine(this.db.quoteFavorites),
+        mine(this.db.goalPrefs),
       ]);
     return {
       app: 'body-by-devin',
       backupVersion: 1,
       schemaVersion: SCHEMA_VERSION,
       exportedAt: new Date().toISOString(),
-      data: { dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites },
+      data: { dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites, goalPrefs },
     };
   }
 
@@ -377,6 +410,10 @@ export class IndexedDbStore implements DataStore {
         .map((f) => [f.id, f]),
     );
 
+    // Backups made before Your goals existed keep the picks on this device.
+    const goalPrefsRaw = parsed.data.goalPrefs[0];
+    const goalPrefs = goalPrefsRaw ? normalizeGoalPrefs(goalPrefsRaw, this.userId) : null;
+
     const tables = [
       this.db.dailyLogs,
       this.db.settings,
@@ -385,6 +422,7 @@ export class IndexedDbStore implements DataStore {
       this.db.quotePrefs,
       this.db.quoteDays,
       this.db.quoteFavorites,
+      this.db.goalPrefs,
     ];
     await this.db.transaction('rw', tables, async () => {
       await this.db.dailyLogs.where('userId').equals(this.userId).delete();
@@ -403,6 +441,7 @@ export class IndexedDbStore implements DataStore {
         await this.db.quoteFavorites.where('userId').equals(this.userId).delete();
         await this.db.quoteFavorites.bulkPut([...quoteFavorites.values()]);
       }
+      if (goalPrefs) await this.db.goalPrefs.put(goalPrefs);
     });
     (
       [
@@ -413,6 +452,7 @@ export class IndexedDbStore implements DataStore {
         'quotePrefs',
         'quoteDays',
         'quoteFavorites',
+        'goalPrefs',
       ] as const
     ).forEach((c) => this.emit(c));
     return {
@@ -421,6 +461,7 @@ export class IndexedDbStore implements DataStore {
       workouts: workouts.length,
       quoteDays: hasQuotes ? quoteDays.size : 0,
       quoteFavorites: hasQuotes ? quoteFavorites.size : 0,
+      goals: goalPrefs ? goalPrefs.goals.length : 0,
     };
   }
 
@@ -442,6 +483,7 @@ interface RawBackup {
     quotePrefs: Rows;
     quoteDays: Rows;
     quoteFavorites: Rows;
+    goalPrefs: Rows;
   };
 }
 
@@ -457,7 +499,7 @@ function parseBackup(file: unknown): RawBackup {
   if (typeof file.schemaVersion === 'number' && file.schemaVersion > SCHEMA_VERSION) {
     throw new Error('That backup came from a newer version of the app. Update the app first.');
   }
-  const { dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites } =
+  const { dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites, goalPrefs } =
     file.data;
   const rows = (v: unknown): Rows => (Array.isArray(v) ? v.filter(isObject) : []);
   if (!Array.isArray(dailyLogs)) {
@@ -473,6 +515,7 @@ function parseBackup(file: unknown): RawBackup {
       quotePrefs: rows(quotePrefs),
       quoteDays: rows(quoteDays),
       quoteFavorites: rows(quoteFavorites),
+      goalPrefs: rows(goalPrefs),
     },
   };
 }

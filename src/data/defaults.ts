@@ -4,6 +4,7 @@ import type {
   DailyLogFields,
   Feeling,
   FollowUpKey,
+  GoalPrefsRecord,
   Level,
   QuoteDayRecord,
   QuoteFavoriteRecord,
@@ -15,7 +16,7 @@ import type {
 } from './types';
 
 /** Bump this when the shape of stored records changes, and add a migration. */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /** The only user for now. Replaced by a real account id once logins exist. */
 export const LOCAL_USER_ID = 'local-user';
@@ -257,5 +258,24 @@ export function normalizeQuoteFavorite(
     createdAt: asString(raw.createdAt) || now,
     updatedAt: asString(raw.updatedAt) || now,
     quoteId,
+  };
+}
+
+// ---------- Goals ----------
+
+export function goalPrefsId(userId: string): string {
+  return `goalPrefs:${userId}`;
+}
+
+/** Clean up imported goal picks. Returns null if it can't be used. */
+export function normalizeGoalPrefs(raw: Record<string, unknown>, userId: string): GoalPrefsRecord | null {
+  if (!Array.isArray(raw.goals)) return null;
+  const now = new Date().toISOString();
+  return {
+    id: goalPrefsId(userId),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    goals: stringList(raw.goals),
   };
 }

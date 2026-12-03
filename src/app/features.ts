@@ -9,6 +9,7 @@ import { historyFeature } from '../features/history';
 import { settingsFeature } from '../features/settings';
 import { sourcesFeature } from '../features/sources';
 import { dailyQuoteFeature } from '../features/daily-quote';
+import { goalsFeature } from '../features/goals';
 import { trendsFeature } from '../features/trends';
 import { moveFeature } from '../features/move';
 import { foodFeature } from '../features/food';
@@ -21,6 +22,7 @@ export const features: FeatureManifest[] = [
   settingsFeature,
   sourcesFeature,
   dailyQuoteFeature,
+  goalsFeature,
   trendsFeature,
   moveFeature,
   foodFeature,

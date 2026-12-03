@@ -83,6 +83,7 @@ src/
     today/              daily log (working), with the Body Map on top
     bodymap/            tappable body map check-in (see its README)
     daily-quote/        quote card on Today, interest setup, Settings > Quote interests
+    goals/              Your goals picker (setup step 1, Settings > Your goals)
     history/            past days list (working, opened from Today)
     settings/           theme, water goal, backup/restore, about
     sources/            list of trusted sources (opened from Settings)
@@ -137,10 +138,10 @@ Every stored record has these fields, so adding real user accounts later needs n
 {
   "app": "body-by-devin",
   "backupVersion": 1,
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "exportedAt": "2026-12-03T17:00:00.000Z",
   "data": { "dailyLogs": [ ... ], "settings": [ ... ], "bodyCheckIns": [ ... ], "workouts": [ ... ],
-            "quotePrefs": [ ... ], "quoteDays": [ ... ], "quoteFavorites": [ ... ] }
+            "quotePrefs": [ ... ], "quoteDays": [ ... ], "quoteFavorites": [ ... ], "goalPrefs": [ ... ] }
 }
 ```
 
@@ -153,6 +154,8 @@ Restoring **replaces** all current data (after a confirm). Imported records are 
 **`quotePrefs`**: one per user (id `quotePrefs:<userId>`). `interests`, `faiths` (only when Faith is picked), `rotation` (`"even"`). Until this exists, the app shows the interest setup right after the first-launch note.
 
 **`quoteDays`**: one per user per local day (id `<userId>:<date>`). `date`, `quoteId`, `skips` (times "New one" was tapped). This is what keeps the quote the same all day.
+
+**`goalPrefs`**: one per user (id `goalPrefs:<userId>`). `goals`: ids of the goal-based features that are on. Today shows a goal's card only when its goal is on.
 
 **`quoteFavorites`**: one per saved quote (id `<userId>:<quoteId>`). Restoring a backup made before Daily Quote existed leaves the quote data on the device alone.
 
@@ -200,6 +203,9 @@ Add [Capacitor](https://capacitorjs.com): `npm i @capacitor/core @capacitor/cli 
 **USDA key:** get a free key at https://api.data.gov/signup. For local use, copy `.env.example` to `.env.local` and paste it there. For the live site, add it on GitHub under **Settings → Secrets and variables → Actions → New repository secret**, named `VITE_FDC_API_KEY`, then re-run the deploy. Without a key, food lookups show a friendly "key not added yet" message. Note that this kind of key ends up visible in a website's code; that's normal for free data.gov keys, and you can make a new one anytime.
 
 ## How to add a new feature (guide for future sessions)
+
+**Goal-based features** (Water, and later Move more, Sleep, and so on): add a `goal.ts` in the feature folder that calls `registerGoal(...)` from `src/features/goals`, then import it in `src/app/registerGoals.ts`. The goal then shows up in setup and in Settings > Your goals. On Today, show the feature's card only when `isGoalOn(goalPrefs, id)` is true. Only register a goal once its feature is built.
+
 
 Example: building the real **Move** feature.
 

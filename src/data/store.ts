@@ -7,6 +7,7 @@ import type {
   DailyLog,
   DailyLogFields,
   SettingsPatch,
+  GoalPrefsRecord,
   ISODate,
   QuoteDayRecord,
   QuotePrefsRecord,
@@ -20,6 +21,7 @@ export interface ImportCounts {
   workouts: number;
   quoteDays: number;
   quoteFavorites: number;
+  goals: number;
 }
 
 /**
@@ -69,6 +71,11 @@ export interface DataStore {
   /** Favorite quoteIds, newest first. */
   listQuoteFavorites(): Promise<string[]>;
   setQuoteFavorite(quoteId: string, on: boolean): Promise<void>;
+
+  // Your goals
+  /** Goal picks, or undefined if they haven't picked yet. */
+  getGoalPrefs(): Promise<GoalPrefsRecord | undefined>;
+  saveGoalPrefs(goals: string[]): Promise<GoalPrefsRecord>;
 
   // Cache for outside sources (used by src/services, never by screens)
   getCached<T>(key: string): Promise<CachedRecord<T> | undefined>;

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useSettings, type ThemePreference } from '../data';
 import { QuoteSetup, useDailyQuotePrefs } from '../features/daily-quote';
+import { GoalSetup, listGoals, useGoals } from '../features/goals';
 import { features, navItems } from './features';
 import { Welcome } from './Welcome';
 
@@ -70,11 +71,20 @@ function Shell() {
 export function App() {
   const settings = useSettings();
   const quotePrefs = useDailyQuotePrefs();
+  const goals = useGoals();
   useApplyTheme(settings?.theme);
 
-  if (!settings || quotePrefs === undefined) return <div className="splash" />;
+  if (!settings || quotePrefs === undefined || goals === undefined) {
+    return <div className="splash" />;
+  }
   if (!settings.onboardedAt) return <Welcome />;
-  // First launch: pick quote interests once, then the app opens normally.
+  // First launch setup, in order: Your goals, then quote Interests (with
+  // Faith inside it). Each step shows only until it's been saved once, so
+  // someone who already did the quote setup only sees Your goals.
+  // Your goals is skipped while no feature has registered a goal yet.
+  if (goals === null && listGoals().length > 0) {
+    return <GoalSetup progress={quotePrefs === null ? { step: 1, of: 3 } : undefined} />;
+  }
   if (quotePrefs === null) return <QuoteSetup />;
 
   // HashRouter keeps URLs like /#/today, which work on GitHub Pages and

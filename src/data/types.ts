@@ -125,6 +125,14 @@ export interface QuoteFavoriteRecord extends BaseRecord {
   quoteId: string;
 }
 
+/**
+ * Your goals: which goal-based features are on. One per user.
+ * Ids come from each feature's goal.ts (see src/features/goals).
+ */
+export interface GoalPrefsRecord extends BaseRecord {
+  goals: string[];
+}
+
 /** The shape of an exported backup file. */
 export interface BackupFile {
   app: 'body-by-devin';
@@ -143,6 +151,8 @@ export interface BackupFile {
     quotePrefs: QuotePrefsRecord[];
     quoteDays: QuoteDayRecord[];
     quoteFavorites: QuoteFavoriteRecord[];
+    /** Added in schema version 4. */
+    goalPrefs: GoalPrefsRecord[];
   };
 }
 
@@ -171,4 +181,5 @@ export type CollectionName =
   | 'workouts'
   | 'quotePrefs'
   | 'quoteDays'
-  | 'quoteFavorites';
+  | 'quoteFavorites'
+  | 'goalPrefs';

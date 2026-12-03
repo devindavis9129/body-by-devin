@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { data, useSettings, type ThemePreference } from '../../data';
+import { listGoals } from '../goals';
 import { PageHeader } from '../../ui/PageHeader';
 import { Card, Stepper } from '../../ui/fields';
 import { Disclaimer } from '../../app/Disclaimer';
@@ -94,6 +95,14 @@ export function SettingsScreen() {
             allowEmpty={false}
           />
         </Card>
+
+        {listGoals().length > 0 && (
+          <Card title="Your goals" hint="Turn on the things you want help with. Their cards show on Today.">
+            <Link to="/settings/goals" className="btn">
+              Your goals
+            </Link>
+          </Card>
+        )}
 
         <Card title="Quote interests" hint="Pick the kinds of quotes you see on Today.">
           <Link to="/settings/quote-interests" className="btn">

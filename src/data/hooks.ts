@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
 import { data } from './client';
-import type { CollectionName, DailyLog, QuotePrefsRecord, UserSettings } from './types';
+import type {
+  CollectionName,
+  DailyLog,
+  GoalPrefsRecord,
+  QuotePrefsRecord,
+  UserSettings,
+} from './types';
 
 /** How to load each collection. Add an entry here for new collections. */
 const loaders = {
@@ -8,6 +14,7 @@ const loaders = {
   dailyLogs: () => data.listDailyLogs(),
   // null (not undefined) means "loaded, and they haven't picked yet".
   quotePrefs: async () => (await data.getQuotePrefs()) ?? null,
+  goalPrefs: async () => (await data.getGoalPrefs()) ?? null,
 } satisfies Partial<Record<CollectionName, () => Promise<unknown>>>;
 
 type LiveCollection = keyof typeof loaders;
@@ -51,4 +58,9 @@ export function useDailyLogs(): DailyLog[] | undefined {
 /** Daily Quote interests. undefined while loading, null if not picked yet. */
 export function useQuotePrefs(): QuotePrefsRecord | null | undefined {
   return useLive('quotePrefs');
+}
+
+/** Your goals picks. undefined while loading, null if not picked yet. */
+export function useGoalPrefs(): GoalPrefsRecord | null | undefined {
+  return useLive('goalPrefs');
 }
