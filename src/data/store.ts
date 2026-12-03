@@ -62,6 +62,11 @@ export interface DataStore {
   ): Promise<BodyCheckIn>;
   /** Workouts on or after a date, oldest first. */
   listWorkouts(sinceDate: ISODate): Promise<WorkoutRecord[]>;
+  /**
+   * Save a workout. With `key`, there is one workout per day per key
+   * (id `<userId>:<date>:<key>`), replaced on each save. Without it, a new one is added.
+   */
+  saveWorkout(entry: Pick<WorkoutRecord, 'date' | 'zones' | 'intensity' | 'source'> & { key?: string }): Promise<WorkoutRecord>;
 
   // Daily Quote
   /** This person's quote interests, or undefined if they haven't picked yet. */

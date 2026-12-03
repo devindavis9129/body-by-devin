@@ -51,11 +51,14 @@ export function TextInput({
   value,
   onChange,
   placeholder,
+  onEnter,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
+  /** Runs when the keyboard's Enter key is pressed. */
+  onEnter?: () => void;
 }) {
   const id = useId();
   return (
@@ -64,6 +67,13 @@ export function TextInput({
         {label}
       </label>
       <input
+        enterKeyHint={onEnter ? 'enter' : undefined}
+        onKeyDown={(e) => {
+          if (onEnter && e.key === 'Enter' && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            onEnter();
+          }
+        }}
         id={id}
         className="input"
         type="text"

@@ -11,6 +11,7 @@ export function useBodyMap(userId: string, opts: { store?: BodyMapStore; sample?
   const [checkIns, setCheckIns] = useState<Partial<Record<ZoneId, BodyCheckIn>>>({});
   const [days, setDays] = useState<Record<ZoneId, number | null>>(() => daysSinceWorked([]));
   const [loading, setLoading] = useState(true);
+  const [usingSample, setUsingSample] = useState(!!opts.sample);
 
   // Roll over to a new day if the app stays open past midnight.
   useEffect(() => {
@@ -25,11 +26,16 @@ export function useBodyMap(userId: string, opts: { store?: BodyMapStore; sample?
       store.getWorkouts(userId, localDay(since)).catch(() => []),
     ]);
     setCheckIns(Object.fromEntries(ci.map(c => [c.zone, c])));
-    setDays(opts.sample ? SAMPLE_DAYS : daysSinceWorked(wk, today));
+    // Sample colors only until the first real workout is logged.
+    const sample = !!opts.sample && wk.length === 0;
+    setUsingSample(sample);
+    setDays(sample ? SAMPLE_DAYS : daysSinceWorked(wk, today));
     setLoading(false);
   }, [store, userId, today, opts.sample]);
 
   useEffect(() => { void load(); }, [load]);
+  // Reload when check-ins or workouts are saved from elsewhere in the app.
+  useEffect(() => store.subscribe?.(() => { void load(); }), [store, load]);
 
   const save = useCallback(async (zone: ZoneId, draft: Pick<BodyCheckIn, 'fine' | 'feel' | 'followUps'>) => {
     const saved = await store.saveCheckIn(userId, {
@@ -45,5 +51,5 @@ export function useBodyMap(userId: string, opts: { store?: BodyMapStore; sample?
   );
   const focus = useMemo(() => todaysFocus(days, checkIns), [days, checkIns]);
 
-  return { loading, days, checkIns, statuses, focus, save, reload: load };
+  return { loading, usingSample, days, checkIns, statuses, focus, save, reload: load };
 }

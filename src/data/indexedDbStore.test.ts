@@ -383,3 +383,16 @@ describe('water', () => {
     expect(await u.getWaterSettings()).toMatchObject({ goalCups: 9, cupSize: 8, unit: 'oz' });
   });
 });
+
+describe('saving workouts', () => {
+  it('keeps one workout per day per key, and adds new ones without a key', async () => {
+    const s = makeStore();
+    await s.saveWorkout({ key: 'text', date: '2026-12-03', zones: ['quads'], source: 'text' });
+    await s.saveWorkout({ key: 'text', date: '2026-12-03', zones: ['quads', 'core', 'core'], intensity: 'hard', source: 'text' });
+    await s.saveWorkout({ date: '2026-12-03', zones: ['chest'], source: 'manual' });
+    const list = await s.listWorkouts('2026-12-01');
+    expect(list).toHaveLength(2);
+    expect(list.find((w) => w.source === 'text')).toMatchObject({ zones: ['quads', 'core'], intensity: 'hard', userId: 'local-user' });
+    await expect(s.saveWorkout({ date: '2026-12-03', zones: [], source: 'x' })).rejects.toThrow();
+  });
+});

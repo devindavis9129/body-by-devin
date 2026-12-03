@@ -1,0 +1,44 @@
+/* Smart entry: Enter button and the "Found" line under a Today text box. */
+.se { display: flex; flex-direction: column; gap: 8px; }
+.se-row { display: flex; justify-content: flex-end; }
+.se-enter {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.se-enter:disabled { opacity: 0.4; cursor: default; }
+.se-found {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+.se-title { margin: 0; font-size: 0.9rem; color: var(--muted); }
+.se-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.se-chip {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  text-decoration: line-through;
+  cursor: pointer;
+}
+.se-chip.on {
+  border-color: var(--accent);
+  color: var(--text);
+  text-decoration: none;
+}
+.se-actions { display: flex; gap: 8px; }
+.se-actions .btn { flex: 1; }
+.se-note { margin: 0; font-size: 0.9rem; color: var(--muted); }

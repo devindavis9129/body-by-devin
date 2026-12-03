@@ -6,8 +6,9 @@ import {
   type DailyLogFields,
   type ISODate,
 } from '../../data';
-import { Card, RatingSlider, Stepper, TextArea, TextInput } from '../../ui/fields';
+import { Card, RatingSlider, Stepper } from '../../ui/fields';
 import { useAutoSave, type SaveStatus } from './useAutoSave';
+import { SmartField } from '../smart-entry';
 
 /** Just the editable fields of a saved log (falls back to blanks for anything missing). */
 function pickFields(log: DailyLog): DailyLogFields {
@@ -69,14 +70,18 @@ export function DailyLogEditor({
     queue({ [key]: value } as Partial<DailyLogFields>);
   };
 
+  // Enter on a text box can set Bloat; it goes through `set` so the slider moves too.
+  const smart = { date, setBloat: (v: number) => set('bloat', v as DailyLogFields['bloat']) };
+
   return (
     <div className="stack">
       <Card>
-        <TextInput
+        <SmartField
           label="My intention"
           value={draft.focus}
           onChange={(v) => set('focus', v)}
           placeholder="One thing that would make today good"
+          {...smart}
         />
       </Card>
 
@@ -109,12 +114,13 @@ export function DailyLogEditor({
       </Card>
 
       <Card title="Food">
-        <TextArea
+        <SmartField
           label="What I ate"
           value={draft.meals}
           onChange={(v) => set('meals', v)}
           placeholder="Breakfast, lunch, dinner, snacks. Whatever's helpful."
           rows={4}
+          {...smart}
         />
       </Card>
 
@@ -127,25 +133,28 @@ export function DailyLogEditor({
           max={1440}
           unit="min"
         />
-        <TextInput
+        <SmartField
           label="What I did"
           value={draft.movementWhat}
           onChange={(v) => set('movementWhat', v)}
           placeholder="Walk, stretching, yard work..."
+          box="movement"
+          {...smart}
         />
       </Card>
 
       <Card title="Wins" hint="Big or small, they all count.">
-        <TextArea label="Wins" value={draft.wins} onChange={(v) => set('wins', v)} rows={3} />
+        <SmartField label="Wins" value={draft.wins} onChange={(v) => set('wins', v)} rows={3} {...smart} />
       </Card>
 
       <Card title="Notes">
-        <TextArea
+        <SmartField
           label="Anything else"
           value={draft.notes}
           onChange={(v) => set('notes', v)}
           placeholder="How the day went, what you noticed"
           rows={3}
+          {...smart}
         />
       </Card>
     </div>

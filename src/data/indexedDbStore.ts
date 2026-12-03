@@ -459,6 +459,32 @@ export class IndexedDbStore implements DataStore {
     return saved;
   }
 
+  async saveWorkout(
+    entry: Pick<WorkoutRecord, 'date' | 'zones' | 'intensity' | 'source'> & { key?: string },
+  ): Promise<WorkoutRecord> {
+    if (!isValidISODate(entry.date)) throw new Error(`Invalid date: ${entry.date}`);
+    if (entry.zones.length === 0) throw new Error('A workout needs at least one area.');
+    const id = entry.key ? `${this.userId}:${entry.date}:${entry.key}` : newId();
+    const saved = await this.db.transaction('rw', this.db.workouts, async () => {
+      const now = new Date().toISOString();
+      const existing = await this.db.workouts.get(id);
+      const record: WorkoutRecord = {
+        id,
+        userId: this.userId,
+        createdAt: existing?.createdAt ?? now,
+        updatedAt: now,
+        date: entry.date,
+        zones: [...new Set(entry.zones)],
+        ...(entry.intensity ? { intensity: entry.intensity } : {}),
+        source: entry.source,
+      };
+      await this.db.workouts.put(record);
+      return record;
+    });
+    this.emit('workouts');
+    return saved;
+  }
+
   // ---------- Backup ----------
 
   async exportAll(): Promise<BackupFile> {

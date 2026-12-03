@@ -14,6 +14,8 @@ export interface BodyMapStore {
   saveCheckIn(userId: string, entry: CheckInInput): Promise<BodyCheckIn>;
   /** Workouts on or after `sinceDate`. Written by the future workout check-in box. */
   getWorkouts(userId: string, sinceDate: string): Promise<WorkoutRecord[]>;
+  /** Optional: get told when check-ins or workouts change, so the map stays current. */
+  subscribe?(onChange: () => void): () => void;
 }
 
 /** Guard: the data layer only ever holds the signed-in user's data. */
@@ -33,5 +35,10 @@ export const bodyMapStore: BodyMapStore = {
   async getWorkouts(userId, sinceDate) {
     checkUser(userId);
     return data.listWorkouts(sinceDate);
+  },
+  subscribe(onChange) {
+    return data.subscribe((c) => {
+      if (c === 'bodyCheckIns' || c === 'workouts') onChange();
+    });
   },
 };
