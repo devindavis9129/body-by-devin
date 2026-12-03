@@ -84,6 +84,7 @@ src/
     bodymap/            tappable body map check-in (see its README)
     daily-quote/        quote card on Today, interest setup, Settings > Quote interests
     goals/              Your goals picker (setup step 1, Settings > Your goals)
+    water/              Water card on Today (only when the Water goal is on)
     history/            past days list (working, opened from Today)
     settings/           theme, water goal, backup/restore, about
     sources/            list of trusted sources (opened from Settings)
@@ -138,10 +139,11 @@ Every stored record has these fields, so adding real user accounts later needs n
 {
   "app": "body-by-devin",
   "backupVersion": 1,
-  "schemaVersion": 4,
+  "schemaVersion": 5,
   "exportedAt": "2026-12-03T17:00:00.000Z",
   "data": { "dailyLogs": [ ... ], "settings": [ ... ], "bodyCheckIns": [ ... ], "workouts": [ ... ],
-            "quotePrefs": [ ... ], "quoteDays": [ ... ], "quoteFavorites": [ ... ], "goalPrefs": [ ... ] }
+            "quotePrefs": [ ... ], "quoteDays": [ ... ], "quoteFavorites": [ ... ], "goalPrefs": [ ... ],
+            "waterSettings": [ ... ], "waterDays": [ ... ] }
 }
 ```
 
@@ -156,6 +158,10 @@ Restoring **replaces** all current data (after a confirm). Imported records are 
 **`quoteDays`**: one per user per local day (id `<userId>:<date>`). `date`, `quoteId`, `skips` (times "New one" was tapped). This is what keeps the quote the same all day.
 
 **`goalPrefs`**: one per user (id `goalPrefs:<userId>`). `goals`: ids of the goal-based features that are on. Today shows a goal's card only when its goal is on.
+
+**`waterSettings`**: one per user (id `waterSettings:<userId>`). `unit` (oz or ml), `cupSize` (in that unit), `goalCups`.
+
+**`waterDays`**: one per user per local day (id `<userId>:<date>`). `entries`: each cup logged, `{ at, amountMl }`. Stored in mL so totals stay right if units or cup size change. The old `dailyLogs.waterCups` counter is no longer shown; its days were copied here as 8 oz cups.
 
 **`quoteFavorites`**: one per saved quote (id `<userId>:<quoteId>`). Restoring a backup made before Daily Quote existed leaves the quote data on the device alone.
 

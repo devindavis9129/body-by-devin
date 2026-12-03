@@ -5,6 +5,8 @@ import type {
   DailyLog,
   GoalPrefsRecord,
   QuotePrefsRecord,
+  WaterDay,
+  WaterSettingsRecord,
   UserSettings,
 } from './types';
 
@@ -15,6 +17,8 @@ const loaders = {
   // null (not undefined) means "loaded, and they haven't picked yet".
   quotePrefs: async () => (await data.getQuotePrefs()) ?? null,
   goalPrefs: async () => (await data.getGoalPrefs()) ?? null,
+  waterDays: () => data.listWaterDays(),
+  waterSettings: async () => (await data.getWaterSettings()) ?? null,
 } satisfies Partial<Record<CollectionName, () => Promise<unknown>>>;
 
 type LiveCollection = keyof typeof loaders;
@@ -63,4 +67,14 @@ export function useQuotePrefs(): QuotePrefsRecord | null | undefined {
 /** Your goals picks. undefined while loading, null if not picked yet. */
 export function useGoalPrefs(): GoalPrefsRecord | null | undefined {
   return useLive('goalPrefs');
+}
+
+/** All water days, newest first. undefined while loading. */
+export function useWaterDays(): WaterDay[] | undefined {
+  return useLive('waterDays');
+}
+
+/** Water settings. undefined while loading, null if never set. */
+export function useWaterSettings(): WaterSettingsRecord | null | undefined {
+  return useLive('waterSettings');
 }

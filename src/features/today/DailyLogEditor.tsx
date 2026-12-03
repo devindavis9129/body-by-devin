@@ -2,15 +2,12 @@ import { useEffect, useState } from 'react';
 import {
   data,
   emptyDailyLogFields,
-  useSettings,
-  DEFAULT_WATER_GOAL_CUPS,
   type DailyLog,
   type DailyLogFields,
   type ISODate,
 } from '../../data';
 import { Card, RatingSlider, Stepper, TextArea, TextInput } from '../../ui/fields';
 import { useAutoSave, type SaveStatus } from './useAutoSave';
-import { WaterTracker } from './WaterTracker';
 
 /** Just the editable fields of a saved log (falls back to blanks for anything missing). */
 function pickFields(log: DailyLog): DailyLogFields {
@@ -48,7 +45,6 @@ export function DailyLogEditor({
   date: ISODate;
   onStatusChange?: (s: SaveStatus) => void;
 }) {
-  const settings = useSettings();
   const [draft, setDraft] = useState<DailyLogFields | null>(null);
   const { queue, status } = useAutoSave(date);
 
@@ -109,14 +105,6 @@ export function DailyLogEditor({
           step={0.5}
           max={24}
           unit="hrs"
-        />
-      </Card>
-
-      <Card title="Water">
-        <WaterTracker
-          cups={draft.waterCups}
-          goal={settings?.waterGoalCups ?? DEFAULT_WATER_GOAL_CUPS}
-          onChange={(v) => set('waterCups', v)}
         />
       </Card>
 

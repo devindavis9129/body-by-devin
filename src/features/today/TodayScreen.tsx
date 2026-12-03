@@ -6,6 +6,8 @@ import { formatLongDate, todayISO } from '../../lib/dates';
 import { data, useSettings } from '../../data';
 import { BodyMap } from '../bodymap';
 import { QuoteCard, quoteStore, useDailyQuotePrefs } from '../daily-quote';
+import { isGoalOn, PLANNED_GOAL_IDS, useGoals } from '../goals';
+import { WaterCard, waterStore } from '../water';
 import { DailyLogEditor, SaveIndicator } from './DailyLogEditor';
 import type { SaveStatus } from './useAutoSave';
 
@@ -39,6 +41,7 @@ export function TodayScreen() {
   const [status, setStatus] = useState<SaveStatus>('idle');
   const settings = useSettings();
   const quotePrefs = useDailyQuotePrefs();
+  const goals = useGoals() ?? null;
   const nudge = NUDGES[Number(today.replaceAll('-', '')) % NUDGES.length];
 
   return (
@@ -70,6 +73,10 @@ export function TodayScreen() {
         <div className="today-quote">
           <QuoteCard prefs={quotePrefs} today={today} store={quoteStore} />
         </div>
+      )}
+      {/* Goal-based cards: each shows only when its goal is picked. */}
+      {isGoalOn(goals, PLANNED_GOAL_IDS.water) && (
+        <WaterCard key={today} userId={data.getUserId()} store={waterStore} />
       )}
       <div className="today-intro">
         <p className="nudge">{nudge}</p>

@@ -1,23 +1,34 @@
 import { useId } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useDailyLogs, type DailyLog } from '../../data';
+import { useDailyLogs, useWaterDays, useWaterSettings, type DailyLog } from '../../data';
+import { toMl } from '../water';
 import { PageHeader } from '../../ui/PageHeader';
 import { ChevronRightIcon } from '../../ui/icons';
 import { formatLongDate, friendlyDate, todayISO } from '../../lib/dates';
 
-function summary(log: DailyLog): string[] {
+function summary(log: DailyLog, waterCups: number | undefined): string[] {
   const bits: string[] = [];
   if (log.mood !== null) bits.push(`Mood ${log.mood}/5`);
   if (log.bloat !== null) bits.push(`Bloat ${log.bloat}/5`);
   if (log.stiffness !== null) bits.push(`Stiff ${log.stiffness}/5`);
   if (log.sleepHours !== null) bits.push(`${log.sleepHours}h sleep`);
-  if (log.waterCups > 0) bits.push(`${log.waterCups} cups`);
+  if (waterCups) bits.push(`${waterCups} ${waterCups === 1 ? 'cup' : 'cups'} water`);
   if (log.movementMinutes) bits.push(`${log.movementMinutes} min moving`);
   return bits;
 }
 
 export function HistoryScreen() {
   const logs = useDailyLogs();
+  const waterDays = useWaterDays();
+  const water = useWaterSettings();
+  // Cups of water per day, using the current cup size (amounts are saved in mL).
+  const cupMl = toMl(water?.cupSize ?? 8, water?.unit ?? 'oz');
+  const cupsByDate = new Map(
+    (waterDays ?? []).map((d) => [
+      d.date,
+      Math.round((d.entries.reduce((sum, e) => sum + e.amountMl, 0) / cupMl) * 10) / 10,
+    ]),
+  );
   const navigate = useNavigate();
   const pickId = useId();
 
@@ -47,7 +58,7 @@ export function HistoryScreen() {
       ) : (
         <ul className="history-list">
           {logs.map((log) => {
-            const bits = summary(log);
+            const bits = summary(log, cupsByDate.get(log.date));
             const to = log.date === todayISO() ? '/today' : `/day/${log.date}`;
             return (
               <li key={log.id}>

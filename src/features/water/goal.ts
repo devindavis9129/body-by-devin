@@ -1,4 +1,5 @@
 import { registerGoal, PLANNED_GOAL_IDS } from '../goals/registry';
+import { ensureWaterSettings } from './data';
 
 /**
  * Water's entry in the goal picker.
@@ -13,5 +14,8 @@ registerGoal({
   description: 'Track cups through the day. Starts at 8 cups.',
   order: 10,
   // SettingsScreen: WaterSettings,
-  // onEnable: (userId) => waterStore.saveSettings(defaultWaterSettings(userId)),
+  // Saves the 8 x 8 oz defaults, unless settings already exist.
+  onEnable: async (userId) => {
+    await ensureWaterSettings(userId);
+  },
 });

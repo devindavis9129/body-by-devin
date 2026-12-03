@@ -106,6 +106,26 @@ class BodyByDevinDB extends Dexie {
           .filter((w): w is WaterSettingsRecord => w !== null);
         await tx.table('waterSettings').bulkPut(water);
       });
+    // Version 7: the new water card replaced the old counter. Cups logged
+    // with the old counter after version 6 ran are added now, so nothing
+    // logged in between is lost. Only adds cups, never removes any.
+    this.version(7)
+      .stores({})
+      .upgrade(async (tx) => {
+        const logs = (await tx.table('dailyLogs').toArray()) as DailyLog[];
+        const waterDays = tx.table('waterDays');
+        for (const log of logs) {
+          const fromOld = waterDayFromOldLog(log);
+          if (!fromOld) continue;
+          const current = (await waterDays.get(fromOld.id)) as WaterDay | undefined;
+          if (!current) {
+            await waterDays.put(fromOld);
+          } else if (fromOld.entries.length > current.entries.length) {
+            const missing = fromOld.entries.slice(current.entries.length);
+            await waterDays.put({ ...current, entries: [...current.entries, ...missing], updatedAt: fromOld.updatedAt });
+          }
+        }
+      });
   }
 }
 
@@ -407,6 +427,15 @@ export class IndexedDbStore implements DataStore {
 
   async getWaterDay(date: ISODate): Promise<WaterDay | undefined> {
     return this.db.waterDays.get(waterDayId(this.userId, date));
+  }
+
+  async listWaterDays(): Promise<WaterDay[]> {
+    const rows = await this.db.waterDays
+      .where('[userId+date]')
+      .between([this.userId, Dexie.minKey], [this.userId, Dexie.maxKey])
+      .reverse()
+      .toArray();
+    return rows;
   }
 
   async saveWaterDay(date: ISODate, entries: WaterEntry[]): Promise<WaterDay> {

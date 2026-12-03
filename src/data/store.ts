@@ -86,6 +86,8 @@ export interface DataStore {
   getWaterSettings(): Promise<WaterSettingsRecord | undefined>;
   saveWaterSettings(s: Pick<WaterSettingsRecord, 'unit' | 'cupSize' | 'goalCups'>): Promise<WaterSettingsRecord>;
   getWaterDay(date: ISODate): Promise<WaterDay | undefined>;
+  /** All of this user's water days, newest date first. */
+  listWaterDays(): Promise<WaterDay[]>;
   /** Save (or replace) the cups logged on a day. */
   saveWaterDay(date: ISODate, entries: WaterEntry[]): Promise<WaterDay>;
 

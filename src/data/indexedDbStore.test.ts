@@ -334,6 +334,35 @@ describe('water', () => {
     expect(await s.getWaterSettings()).toMatchObject({ unit: 'oz', cupSize: 8, goalCups: 10 });
   });
 
+  it('adds cups logged with the old counter after the first move, never removing any', async () => {
+    const name = `test-db-${n++}`;
+    const { default: Dexie } = await import('dexie');
+    const old = new Dexie(name);
+    old.version(6).stores({
+      dailyLogs: 'id, userId, &[userId+date], updatedAt',
+      settings: 'id, userId',
+      waterDays: 'id, userId, [userId+date]',
+    });
+    const e = { at: 't', amountMl: 236.588 };
+    await old.table('dailyLogs').bulkPut([
+      { id: 'a', userId: 'local-user', date: '2026-12-03', waterCups: 5, updatedAt: 'later' },
+      { id: 'b', userId: 'local-user', date: '2026-12-02', waterCups: 1, updatedAt: 'u' },
+      { id: 'c', userId: 'local-user', date: '2026-12-01', waterCups: 2, updatedAt: 'u' },
+    ]);
+    await old.table('waterDays').bulkPut([
+      { id: 'local-user:2026-12-03', userId: 'local-user', date: '2026-12-03', entries: [e, e] },
+      { id: 'local-user:2026-12-02', userId: 'local-user', date: '2026-12-02', entries: [e, e, e] },
+    ]);
+    old.close();
+
+    const s = new IndexedDbStore('local-user', name);
+    stores.push(s);
+    expect((await s.getWaterDay('2026-12-03'))?.entries).toHaveLength(5);
+    expect((await s.getWaterDay('2026-12-02'))?.entries).toHaveLength(3);
+    expect((await s.getWaterDay('2026-12-01'))?.entries).toHaveLength(2);
+    expect((await s.listWaterDays()).map((d) => d.date)).toEqual(['2026-12-03', '2026-12-02', '2026-12-01']);
+  });
+
   it('backs up water, and older backups get water from the old daily counter', async () => {
     const s = makeStore();
     await s.saveWaterSettings({ unit: 'oz', cupSize: 12, goalCups: 5 });

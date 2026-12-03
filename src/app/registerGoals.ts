@@ -6,5 +6,4 @@
  * To add a goal: create src/features/<feature>/goal.ts that calls
  * registerGoal(...), then add one import line below.
  */
-// import '../features/water/goal';
-export {};
+import '../features/water/goal';
