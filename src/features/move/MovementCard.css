@@ -1,0 +1,69 @@
+.movement--loading { min-height: 160px; }
+
+.movement__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.movement__total { color: var(--muted); }
+.movement__total strong { color: var(--text); font-size: 1.3rem; }
+
+.movement__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.movement__entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.movement__entry:first-child { border-top: 0; padding-top: 0; }
+.movement__entry-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.movement__entry-title { font-weight: 600; }
+.movement__entry-sub { font-weight: 400; color: var(--muted); }
+.movement__old { margin-top: 0; }
+
+.movement__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.movement__picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.movement__group { display: flex; flex-direction: column; gap: 6px; }
+.movement__group + .movement__group { margin-top: 6px; }
+.movement__group-label { font-size: 0.85rem; color: var(--muted); }
+
+.pick {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pick.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.movement__error { color: var(--danger); font-size: 0.9rem; margin: -4px 0 0; }
+
+.movement__ideas {
+  align-self: center;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.95rem;
+}

@@ -86,10 +86,11 @@ src/
     goals/              Your goals picker (setup step 1, Settings > Your goals)
     smart-entry/        Enter buttons on Today's text boxes: finds workouts, sore spots, water, bloat
     water/              Water row on Today (only when the Water goal is on), opens the Water screen
+    move/               Movement card on Today (only when the Move more goal is on); Move tab is still a placeholder
     history/            past days list (working, opened from Today)
     settings/           theme, water goal, backup/restore, about
     sources/            list of trusted sources (opened from Settings)
-    trends/ move/ food/ mind/ reminders/   placeholders ("Coming soon")
+    trends/ food/ mind/ reminders/   placeholders ("Coming soon")
 ```
 
 Tech: React + TypeScript + Vite, Dexie (IndexedDB), vite-plugin-pwa (offline), React Router with hash URLs (`/#/today`) so it works on GitHub Pages and inside a future Capacitor app without server setup.
@@ -115,8 +116,8 @@ Every stored record has these fields, so adding real user accounts later needs n
 | `cpapHours` | number or null | no longer shown in the app; kept for older logs |
 | `meals` | text | what I ate |
 | `waterCups` | number | 1 cup = 8 oz |
-| `movementMinutes` | number or null | |
-| `movementWhat` | text | |
+| `movementMinutes` | number or null | total of the day's `movementEntries`, kept in step by the Movement card |
+| `movementWhat` | text | no longer shown; kept for older logs (the Movement card shows it as "Logged before the update") |
 | `wins` | text | |
 | `notes` | text | |
 | `focus` | text | "My intention" for the day |
@@ -140,11 +141,12 @@ Every stored record has these fields, so adding real user accounts later needs n
 {
   "app": "body-by-devin",
   "backupVersion": 1,
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "exportedAt": "2026-12-03T17:00:00.000Z",
   "data": { "dailyLogs": [ ... ], "settings": [ ... ], "bodyCheckIns": [ ... ], "workouts": [ ... ],
             "quotePrefs": [ ... ], "quoteDays": [ ... ], "quoteFavorites": [ ... ], "goalPrefs": [ ... ],
-            "waterSettings": [ ... ], "waterDays": [ ... ], "spotCheckIns": [ ... ] }
+            "waterSettings": [ ... ], "waterDays": [ ... ], "spotCheckIns": [ ... ], "movementEntries": [ ... ],
+            "movementPrefs": [ ... ] }
 }
 ```
 
@@ -167,6 +169,10 @@ Restoring **replaces** all current data (after a confirm). Imported records are 
 **`spotCheckIns`**: how spots that aren't body map areas feel (head, elbows, wrists, hands, knees, ankles, feet), one per user per day per spot (id `<userId>:<date>:spot:<spot>`). Same answers as a body check-in. Listed under the body map as "Other spots today".
 
 **`dailyLogs.smartRead`**: for each Today text box, the text Enter last read, so Enter only looks at new text.
+
+**`movementEntries`**: one per thing done (Movement card on Today, or later the Move library). `date`, `type` (cardio/weights/stretch), `activity` (cardio only: Walk, Run, Bike, Chores, or a name typed through Other), `minutes`, `bodyParts` (weights and stretch only; 16 parts, each mapped to a Body Map zone in `src/features/move/bodyParts.ts`), `source` (`today` or `move`), optional `moveId`. Saving or removing one keeps two things in step: a Body Map workout per day (key `movement`, weights only) and `dailyLogs.movementMinutes`. Always log through `logMovement()` from `src/features/move` so that happens.
+
+**`movementPrefs`**: one per user (id `movementPrefs:<userId>`). `customCardio`: names typed through Other, shown as quick picks after Walk, Run, Bike, and Chores. Backups made before these existed leave the movement data on the device alone.
 
 **`quoteFavorites`**: one per saved quote (id `<userId>:<quoteId>`). Restoring a backup made before Daily Quote existed leaves the quote data on the device alone.
 

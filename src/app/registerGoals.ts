@@ -7,3 +7,4 @@
  * registerGoal(...), then add one import line below.
  */
 import '../features/water/goal';
+import '../features/move/goal';

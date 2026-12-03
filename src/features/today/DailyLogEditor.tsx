@@ -7,6 +7,8 @@ import {
   type ISODate,
 } from '../../data';
 import { Card, RatingSlider, Stepper } from '../../ui/fields';
+import { isGoalOn, PLANNED_GOAL_IDS, useGoals } from '../goals';
+import { MovementCard } from '../move';
 import { useAutoSave, type SaveStatus } from './useAutoSave';
 import { SmartField } from '../smart-entry';
 
@@ -48,6 +50,7 @@ export function DailyLogEditor({
 }) {
   const [draft, setDraft] = useState<DailyLogFields | null>(null);
   const { queue, status } = useAutoSave(date);
+  const goals = useGoals();
 
   useEffect(() => {
     let active = true;
@@ -129,24 +132,8 @@ export function DailyLogEditor({
         />
       </Card>
 
-      <Card title="Movement">
-        <Stepper
-          label="Minutes"
-          value={draft.movementMinutes}
-          onChange={(v) => set('movementMinutes', v)}
-          step={5}
-          max={1440}
-          unit="min"
-        />
-        <SmartField
-          label="What I did"
-          value={draft.movementWhat}
-          onChange={(v) => set('movementWhat', v)}
-          placeholder="Walk, stretching, yard work..."
-          box="movement"
-          {...smart('movementWhat')}
-        />
-      </Card>
+      {/* Shows only when the Move more goal is on (Settings > Your goals). */}
+      {isGoalOn(goals ?? null, PLANNED_GOAL_IDS.moveMore) && <MovementCard date={date} />}
 
       <Card title="Wins" hint="Big or small, they all count.">
         <SmartField label="Wins" value={draft.wins} onChange={(v) => set('wins', v)} rows={3} {...smart('wins')} />

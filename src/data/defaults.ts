@@ -8,6 +8,9 @@ import type {
   WaterDay,
   WaterSettingsRecord,
   Level,
+  BodyPartId,
+  MovementEntry,
+  MovementPrefsRecord,
   QuoteDayRecord,
   QuoteFavoriteRecord,
   QuotePrefsRecord,
@@ -20,7 +23,7 @@ import type {
 } from './types';
 
 /** Bump this when the shape of stored records changes, and add a migration. */
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 /** The only user for now. Replaced by a real account id once logins exist. */
 export const LOCAL_USER_ID = 'local-user';
@@ -406,5 +409,57 @@ export function normalizeSpotCheckIn(raw: Record<string, unknown>, userId: strin
     feel: asZone.feel,
     followUps: asZone.followUps,
     savedAt: asZone.savedAt,
+  };
+}
+
+// ---------- Movement ----------
+
+export const BODY_PART_ID_LIST: readonly BodyPartId[] = [
+  'chest', 'upper-back', 'lats', 'shoulders', 'biceps', 'triceps', 'forearms', 'neck',
+  'abs', 'obliques', 'lower-back',
+  'glutes', 'hips', 'quads', 'hamstrings', 'calves',
+];
+const isBodyPart = (v: unknown): v is BodyPartId => BODY_PART_ID_LIST.includes(v as BodyPartId);
+
+export function movementPrefsId(userId: string): string {
+  return `movementPrefs:${userId}`;
+}
+
+/** Clean up an imported movement entry. Returns null if it can't be used. */
+export function normalizeMovementEntry(raw: Record<string, unknown>, userId: string): MovementEntry | null {
+  const date = asString(raw.date);
+  const type = raw.type === 'cardio' || raw.type === 'weights' || raw.type === 'stretch' ? raw.type : null;
+  const minutes = asNumberOrNull(raw.minutes);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !type || minutes === null || minutes <= 0) return null;
+  const bodyParts = type === 'cardio' ? [] : [...new Set(Array.isArray(raw.bodyParts) ? raw.bodyParts.filter(isBodyPart) : [])];
+  const activity = type === 'cardio' ? asString(raw.activity).trim() : '';
+  if (type === 'cardio' ? !activity : bodyParts.length === 0) return null;
+  const moveId = asString(raw.moveId);
+  const now = new Date().toISOString();
+  return {
+    id: asString(raw.id) || newId(),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    date,
+    type,
+    activity,
+    minutes: Math.round(minutes),
+    bodyParts,
+    source: raw.source === 'move' ? 'move' : 'today',
+    ...(moveId ? { moveId } : {}),
+  };
+}
+
+/** Clean up imported movement settings. Returns null if it can't be used. */
+export function normalizeMovementPrefs(raw: Record<string, unknown>, userId: string): MovementPrefsRecord | null {
+  if (!Array.isArray(raw.customCardio)) return null;
+  const now = new Date().toISOString();
+  return {
+    id: movementPrefsId(userId),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    customCardio: stringList(raw.customCardio.map((x) => (typeof x === 'string' ? x.trim() : x))),
   };
 }

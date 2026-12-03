@@ -8,6 +8,8 @@ import type {
   WaterDay,
   WaterSettingsRecord,
   UserSettings,
+  MovementEntry,
+  MovementPrefsRecord,
 } from './types';
 
 /** How to load each collection. Add an entry here for new collections. */
@@ -19,6 +21,8 @@ const loaders = {
   goalPrefs: async () => (await data.getGoalPrefs()) ?? null,
   waterDays: () => data.listWaterDays(),
   waterSettings: async () => (await data.getWaterSettings()) ?? null,
+  movementEntries: () => data.listMovementEntries(),
+  movementPrefs: async () => (await data.getMovementPrefs()) ?? null,
 } satisfies Partial<Record<CollectionName, () => Promise<unknown>>>;
 
 type LiveCollection = keyof typeof loaders;
@@ -77,4 +81,14 @@ export function useWaterDays(): WaterDay[] | undefined {
 /** Water settings. undefined while loading, null if never set. */
 export function useWaterSettings(): WaterSettingsRecord | null | undefined {
   return useLive('waterSettings');
+}
+
+/** All movement entries, newest first. undefined while loading. */
+export function useMovementEntries(): MovementEntry[] | undefined {
+  return useLive('movementEntries');
+}
+
+/** Movement settings. undefined while loading, null if never saved. */
+export function useMovementPrefs(): MovementPrefsRecord | null | undefined {
+  return useLive('movementPrefs');
 }

@@ -13,6 +13,8 @@ import type {
   WaterSettingsRecord,
   ISODate,
   SpotCheckIn,
+  MovementEntry,
+  MovementPrefsRecord,
   QuoteDayRecord,
   QuotePrefsRecord,
   UserSettings,
@@ -28,6 +30,7 @@ export interface ImportCounts {
   goals: number;
   waterDays: number;
   spotCheckIns: number;
+  movementEntries: number;
 }
 
 /**
@@ -75,6 +78,8 @@ export interface DataStore {
    * (id `<userId>:<date>:<key>`), replaced on each save. Without it, a new one is added.
    */
   saveWorkout(entry: Pick<WorkoutRecord, 'date' | 'zones' | 'intensity' | 'source'> & { key?: string }): Promise<WorkoutRecord>;
+  /** Remove the keyed workout for a day (see saveWorkout). Nothing happens if there isn't one. */
+  deleteWorkout(date: ISODate, key: string): Promise<void>;
 
   // Daily Quote
   /** This person's quote interests, or undefined if they haven't picked yet. */
@@ -103,6 +108,18 @@ export interface DataStore {
   listWaterDays(): Promise<WaterDay[]>;
   /** Save (or replace) the cups logged on a day. */
   saveWaterDay(date: ISODate, entries: WaterEntry[]): Promise<WaterDay>;
+
+  // Movement
+  /** All of this user's movement entries, newest date first, then newest logged first. */
+  listMovementEntries(): Promise<MovementEntry[]>;
+  /** Log one movement. Bookkeeping fields are filled in. */
+  addMovementEntry(
+    entry: Pick<MovementEntry, 'date' | 'type' | 'activity' | 'minutes' | 'bodyParts' | 'source' | 'moveId'>,
+  ): Promise<MovementEntry>;
+  deleteMovementEntry(id: string): Promise<void>;
+  /** Movement settings, or undefined if never saved. */
+  getMovementPrefs(): Promise<MovementPrefsRecord | undefined>;
+  saveMovementPrefs(p: Pick<MovementPrefsRecord, 'customCardio'>): Promise<MovementPrefsRecord>;
 
   // Cache for outside sources (used by src/services, never by screens)
   getCached<T>(key: string): Promise<CachedRecord<T> | undefined>;

@@ -177,6 +177,40 @@ export interface WaterDay extends BaseRecord {
   entries: WaterEntry[];
 }
 
+// ---------- Movement (Today's Movement card, written by src/features/move) ----------
+
+export type MovementType = 'cardio' | 'weights' | 'stretch';
+
+/**
+ * Body parts the Movement card can log. Finer than the Body Map's zones;
+ * src/features/move/bodyParts.ts maps each one to a ZoneId.
+ */
+export type BodyPartId =
+  | 'chest' | 'upper-back' | 'lats' | 'shoulders' | 'biceps' | 'triceps' | 'forearms' | 'neck'
+  | 'abs' | 'obliques' | 'lower-back'
+  | 'glutes' | 'hips' | 'quads' | 'hamstrings' | 'calves';
+
+/** One thing done on one day: "Walk · 30 min" or "Weights · 20 min · Chest, Biceps". */
+export interface MovementEntry extends BaseRecord {
+  date: ISODate;
+  type: MovementType;
+  /** Cardio only: "Walk", "Run", "Bike", "Chores", or a custom name typed through Other. */
+  activity: string;
+  minutes: number;
+  /** Weights and stretch only. Empty for cardio. */
+  bodyParts: BodyPartId[];
+  /** Where it was logged: the Today card, or the Move library. */
+  source: 'today' | 'move';
+  /** The Move library item it came from, when source is 'move'. */
+  moveId?: string;
+}
+
+/** Movement settings. One per user (id `movementPrefs:<userId>`). */
+export interface MovementPrefsRecord extends BaseRecord {
+  /** Cardio picks added through Other, oldest first. */
+  customCardio: string[];
+}
+
 /** The shape of an exported backup file. */
 export interface BackupFile {
   app: 'body-by-devin';
@@ -202,6 +236,9 @@ export interface BackupFile {
     waterDays: WaterDay[];
     /** Added in schema version 6. */
     spotCheckIns: SpotCheckIn[];
+    /** Added in schema version 7. Older backups keep the movement data on the device. */
+    movementEntries: MovementEntry[];
+    movementPrefs: MovementPrefsRecord[];
   };
 }
 
@@ -234,4 +271,6 @@ export type CollectionName =
   | 'goalPrefs'
   | 'waterSettings'
   | 'waterDays'
-  | 'spotCheckIns';
+  | 'spotCheckIns'
+  | 'movementEntries'
+  | 'movementPrefs';

@@ -15,6 +15,8 @@ import type {
   WaterSettingsRecord,
   ISODate,
   SpotCheckIn,
+  MovementEntry,
+  MovementPrefsRecord,
   QuoteDayRecord,
   QuoteFavoriteRecord,
   QuotePrefsRecord,
@@ -47,6 +49,9 @@ import {
   waterSettingsId,
   normalizeSpotCheckIn,
   spotCheckInId,
+  movementPrefsId,
+  normalizeMovementEntry,
+  normalizeMovementPrefs,
 } from './defaults';
 import { isValidISODate } from '../lib/dates';
 
@@ -64,6 +69,8 @@ class BodyByDevinDB extends Dexie {
   waterSettings!: Table<WaterSettingsRecord, string>;
   waterDays!: Table<WaterDay, string>;
   spotCheckIns!: Table<SpotCheckIn, string>;
+  movementEntries!: Table<MovementEntry, string>;
+  movementPrefs!: Table<MovementPrefsRecord, string>;
 
   constructor(name: string) {
     super(name);
@@ -133,6 +140,12 @@ class BodyByDevinDB extends Dexie {
     // Version 8: check-ins for spots that aren't body map areas (knees, feet...).
     this.version(8).stores({
       spotCheckIns: 'id, userId, [userId+date]',
+    });
+    // Version 9: the Movement card on Today (one entry per thing done, plus
+    // custom cardio picks). Old daily-log movement fields are left in place.
+    this.version(9).stores({
+      movementEntries: 'id, userId, [userId+date]',
+      movementPrefs: 'id, userId',
     });
   }
 }
@@ -524,6 +537,60 @@ export class IndexedDbStore implements DataStore {
     return saved;
   }
 
+  async deleteWorkout(date: ISODate, key: string): Promise<void> {
+    await this.db.workouts.delete(`${this.userId}:${date}:${key}`);
+    this.emit('workouts');
+  }
+
+  // ---------- Movement ----------
+
+  async listMovementEntries(): Promise<MovementEntry[]> {
+    const rows = await this.db.movementEntries.where('userId').equals(this.userId).toArray();
+    return rows.sort((a, b) =>
+      a.date !== b.date ? (a.date < b.date ? 1 : -1) : a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0,
+    );
+  }
+
+  async addMovementEntry(
+    entry: Pick<MovementEntry, 'date' | 'type' | 'activity' | 'minutes' | 'bodyParts' | 'source' | 'moveId'>,
+  ): Promise<MovementEntry> {
+    const now = new Date().toISOString();
+    const record = normalizeMovementEntry(
+      { ...entry, id: newId(), createdAt: now, updatedAt: now },
+      this.userId,
+    );
+    if (!record) throw new Error('That movement is missing something (date, minutes, activity, or body parts).');
+    await this.db.movementEntries.put(record);
+    this.emit('movementEntries');
+    return record;
+  }
+
+  async deleteMovementEntry(id: string): Promise<void> {
+    const found = await this.db.movementEntries.get(id);
+    if (!found || found.userId !== this.userId) return;
+    await this.db.movementEntries.delete(id);
+    this.emit('movementEntries');
+  }
+
+  async getMovementPrefs(): Promise<MovementPrefsRecord | undefined> {
+    return this.db.movementPrefs.get(movementPrefsId(this.userId));
+  }
+
+  async saveMovementPrefs(p: Pick<MovementPrefsRecord, 'customCardio'>): Promise<MovementPrefsRecord> {
+    const saved = await this.db.transaction('rw', this.db.movementPrefs, async () => {
+      const now = new Date().toISOString();
+      const existing = await this.getMovementPrefs();
+      const record = normalizeMovementPrefs(
+        { customCardio: p.customCardio, createdAt: existing?.createdAt ?? now, updatedAt: now },
+        this.userId,
+      )!;
+      await this.db.movementPrefs.put(record);
+      return record;
+    });
+    this.emit('movementPrefs');
+    return saved;
+  }
+
   // ---------- Backup ----------
 
   async exportAll(): Promise<BackupFile> {
@@ -540,6 +607,8 @@ export class IndexedDbStore implements DataStore {
       waterSettings,
       waterDays,
       spotCheckIns,
+      movementEntries,
+      movementPrefs,
     ] =
       await Promise.all([
         this.listDailyLogs(),
@@ -553,13 +622,18 @@ export class IndexedDbStore implements DataStore {
         mine(this.db.waterSettings),
         mine(this.db.waterDays),
         mine(this.db.spotCheckIns),
+        mine(this.db.movementEntries),
+        mine(this.db.movementPrefs),
       ]);
     return {
       app: 'body-by-devin',
       backupVersion: 1,
       schemaVersion: SCHEMA_VERSION,
       exportedAt: new Date().toISOString(),
-      data: { dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites, goalPrefs, waterSettings, waterDays, spotCheckIns },
+      data: {
+        dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites, goalPrefs,
+        waterSettings, waterDays, movementEntries, movementPrefs, spotCheckIns,
+      },
     };
   }
 
@@ -632,6 +706,16 @@ export class IndexedDbStore implements DataStore {
         .filter((c): c is SpotCheckIn => c !== null)
         .map((c) => [c.id, c]),
     );
+    // Movement. Backups made before the Movement card keep the movement data on this device.
+    const hasMovement = parsed.hasMovement;
+    const movementEntries = new Map(
+      parsed.data.movementEntries
+        .map((r) => normalizeMovementEntry(r, this.userId))
+        .filter((m): m is MovementEntry => m !== null)
+        .map((m) => [m.id, m]),
+    );
+    const movementPrefsRaw = parsed.data.movementPrefs[0];
+    const movementPrefs = movementPrefsRaw ? normalizeMovementPrefs(movementPrefsRaw, this.userId) : null;
 
     const tables = [
       this.db.dailyLogs,
@@ -645,6 +729,8 @@ export class IndexedDbStore implements DataStore {
       this.db.waterSettings,
       this.db.waterDays,
       this.db.spotCheckIns,
+      this.db.movementEntries,
+      this.db.movementPrefs,
     ];
     await this.db.transaction('rw', tables, async () => {
       await this.db.dailyLogs.where('userId').equals(this.userId).delete();
@@ -671,6 +757,11 @@ export class IndexedDbStore implements DataStore {
         await this.db.spotCheckIns.where('userId').equals(this.userId).delete();
         await this.db.spotCheckIns.bulkPut([...spots.values()]);
       }
+      if (hasMovement) {
+        await this.db.movementEntries.where('userId').equals(this.userId).delete();
+        await this.db.movementEntries.bulkPut([...movementEntries.values()]);
+        if (movementPrefs) await this.db.movementPrefs.put(movementPrefs);
+      }
     });
     (
       [
@@ -685,6 +776,8 @@ export class IndexedDbStore implements DataStore {
         'waterSettings',
         'waterDays',
         'spotCheckIns',
+        'movementEntries',
+        'movementPrefs',
       ] as const
     ).forEach((c) => this.emit(c));
     return {
@@ -696,6 +789,7 @@ export class IndexedDbStore implements DataStore {
       goals: goalPrefs ? goalPrefs.goals.length : 0,
       waterDays: waterDays.size,
       spotCheckIns: parsed.hasSpots ? spots.size : 0,
+      movementEntries: hasMovement ? movementEntries.size : 0,
     };
   }
 
@@ -712,6 +806,8 @@ interface RawBackup {
   /** False for backups made before the water tracker existed. */
   hasWater: boolean;
   hasSpots: boolean;
+  /** False for backups made before the Movement card existed. */
+  hasMovement: boolean;
   data: {
     dailyLogs: Rows;
     settings: Rows;
@@ -724,6 +820,8 @@ interface RawBackup {
     waterSettings: Rows;
     waterDays: Rows;
     spotCheckIns: Rows;
+    movementEntries: Rows;
+    movementPrefs: Rows;
   };
 }
 
@@ -751,6 +849,8 @@ function parseBackup(file: unknown): RawBackup {
     waterSettings,
     waterDays,
     spotCheckIns,
+    movementEntries,
+    movementPrefs,
   } = file.data;
   const rows = (v: unknown): Rows => (Array.isArray(v) ? v.filter(isObject) : []);
   if (!Array.isArray(dailyLogs)) {
@@ -759,6 +859,7 @@ function parseBackup(file: unknown): RawBackup {
   return {
     hasWater: Array.isArray(waterDays),
     hasSpots: Array.isArray(spotCheckIns),
+    hasMovement: Array.isArray(movementEntries),
     hasQuotes: Array.isArray(quotePrefs) || Array.isArray(quoteDays) || Array.isArray(quoteFavorites),
     data: {
       dailyLogs: rows(dailyLogs),
@@ -772,6 +873,8 @@ function parseBackup(file: unknown): RawBackup {
       waterSettings: rows(waterSettings),
       waterDays: rows(waterDays),
       spotCheckIns: rows(spotCheckIns),
+      movementEntries: rows(movementEntries),
+      movementPrefs: rows(movementPrefs),
     },
   };
 }

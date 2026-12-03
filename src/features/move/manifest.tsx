@@ -2,7 +2,8 @@ import type { FeatureManifest } from '../../app/featureTypes';
 import { ComingSoon } from '../../ui/ComingSoon';
 import { MoveIcon } from '../../ui/icons';
 
-// Placeholder. Replace ComingSoon with this feature's real screens when it's built.
+// The Move tab is still a placeholder; the Movement library chat replaces ComingSoon.
+// The Movement card on Today lives in this folder too (MovementCard.tsx).
 export const moveFeature: FeatureManifest = {
   id: 'move',
   title: 'Move',
