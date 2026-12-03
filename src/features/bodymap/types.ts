@@ -8,6 +8,8 @@ export type {
   FollowUpKey,
   BodyCheckIn,
   WorkoutRecord,
+  SpotId,
+  SpotCheckIn,
 } from '../../data/types';
 
 export type TrainStatus = 'none' | 'rest' | 'ready' | 'heads' | 'neg';

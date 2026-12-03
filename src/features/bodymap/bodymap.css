@@ -74,3 +74,9 @@
 .bm-save:disabled{opacity:.4;cursor:default}
 
 @media (prefers-reduced-motion:reduce){.bm *,.bm *::before,.bm *::after{animation:none!important;transition:none!important}}
+
+/* other spots (knees, feet...) listed under the map */
+.bm-spots h2{font-size:17px;margin:0 0 6px}
+.bm-spot{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:8px 0;border:0;border-top:1px solid var(--bm-line);background:none;color:var(--bm-ink);font:inherit;text-align:left;cursor:pointer}
+.bm-spot:first-of-type{border-top:0}
+.bm-spot span{color:var(--bm-mute);text-transform:lowercase}

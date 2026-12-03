@@ -140,11 +140,11 @@ Every stored record has these fields, so adding real user accounts later needs n
 {
   "app": "body-by-devin",
   "backupVersion": 1,
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "exportedAt": "2026-12-03T17:00:00.000Z",
   "data": { "dailyLogs": [ ... ], "settings": [ ... ], "bodyCheckIns": [ ... ], "workouts": [ ... ],
             "quotePrefs": [ ... ], "quoteDays": [ ... ], "quoteFavorites": [ ... ], "goalPrefs": [ ... ],
-            "waterSettings": [ ... ], "waterDays": [ ... ] }
+            "waterSettings": [ ... ], "waterDays": [ ... ], "spotCheckIns": [ ... ] }
 }
 ```
 
@@ -163,6 +163,10 @@ Restoring **replaces** all current data (after a confirm). Imported records are 
 **`waterSettings`**: one per user (id `waterSettings:<userId>`). `unit` (oz or ml), `cupSize` (in that unit), `goalCups`.
 
 **`waterDays`**: one per user per local day (id `<userId>:<date>`). `entries`: each cup logged, `{ at, amountMl }`. Stored in mL so totals stay right if units or cup size change. The old `dailyLogs.waterCups` counter is no longer shown; its days were copied here as 8 oz cups.
+
+**`spotCheckIns`**: how spots that aren't body map areas feel (head, elbows, wrists, hands, knees, ankles, feet), one per user per day per spot (id `<userId>:<date>:spot:<spot>`). Same answers as a body check-in. Listed under the body map as "Other spots today".
+
+**`dailyLogs.smartRead`**: for each Today text box, the text Enter last read, so Enter only looks at new text.
 
 **`quoteFavorites`**: one per saved quote (id `<userId>:<quoteId>`). Restoring a backup made before Daily Quote existed leaves the quote data on the device alone.
 

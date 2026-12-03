@@ -42,6 +42,11 @@ export interface DailyLog extends BaseRecord {
   notes: string;
   /** "My intention" for the day (shown under that label). */
   focus: string;
+  /**
+   * Smart entry: the text each box had the last time Enter read it, by box
+   * (e.g. { notes: '...' }), so Enter only looks at new text, even after reopening.
+   */
+  smartRead: Record<string, string>;
   /** Lower is better. */
   bloat: Rating | null;
   /** Lower is better. */
@@ -90,6 +95,21 @@ export interface BodyCheckIn extends BaseRecord {
   /** Index of the chosen answer for each follow-up question. */
   followUps: Partial<Record<FollowUpKey, number>>;
   /** ISO time the user tapped Save. */
+  savedAt: string;
+}
+
+/** Spots that aren't Body Map areas (they stay near-white on the figure). */
+export type SpotId = 'head' | 'elbows' | 'wrists' | 'hands' | 'knees' | 'ankles' | 'feet';
+
+/** How one of those spots feels on one day. Same answers as a body check-in. */
+export interface SpotCheckIn extends BaseRecord {
+  /** Always `${userId}:${date}:spot:${spot}`. */
+  id: string;
+  date: ISODate;
+  spot: SpotId;
+  fine: boolean;
+  feel: Partial<Record<Feeling, Level>>;
+  followUps: Partial<Record<FollowUpKey, number>>;
   savedAt: string;
 }
 
@@ -180,6 +200,8 @@ export interface BackupFile {
     /** Added in schema version 5. Older backups get water days from dailyLogs.waterCups. */
     waterSettings: WaterSettingsRecord[];
     waterDays: WaterDay[];
+    /** Added in schema version 6. */
+    spotCheckIns: SpotCheckIn[];
   };
 }
 
@@ -211,4 +233,5 @@ export type CollectionName =
   | 'quoteFavorites'
   | 'goalPrefs'
   | 'waterSettings'
-  | 'waterDays';
+  | 'waterDays'
+  | 'spotCheckIns';

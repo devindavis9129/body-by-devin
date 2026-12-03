@@ -79,7 +79,7 @@ describe('backup', () => {
 
     const b = makeStore();
     await b.saveDailyLog('2025-01-01', { notes: 'will be replaced' });
-    expect(await b.importAll(file)).toEqual({ dailyLogs: 1, bodyCheckIns: 0, workouts: 0, quoteDays: 0, quoteFavorites: 0, goals: 0, waterDays: 0 });
+    expect(await b.importAll(file)).toEqual({ dailyLogs: 1, bodyCheckIns: 0, workouts: 0, quoteDays: 0, quoteFavorites: 0, goals: 0, waterDays: 0, spotCheckIns: 0 });
     const logs = await b.listDailyLogs();
     expect(logs).toHaveLength(1);
     expect(logs[0]).toMatchObject({ date: '2026-12-01', sleepHours: 6.5, cpapHours: 5, bloat: 2, focus: 'Walk' });
@@ -138,6 +138,7 @@ describe('upgrades', () => {
       'quoteFavorites',
       'quotePrefs',
       'settings',
+      'spotCheckIns',
       'waterDays',
       'waterSettings',
       'workouts',
@@ -182,13 +183,13 @@ describe('body map', () => {
     const a = makeStore();
     await a.saveBodyCheckIn(entry('neck', { feel: { pain: 'moderate' }, followUps: { kind: 1 } }));
     const file = JSON.parse(JSON.stringify(await a.exportAll()));
-    expect(file.schemaVersion).toBe(5);
+    expect(file.schemaVersion).toBe(6);
     file.data.workouts = [
       { id: 'w1', userId: 'x', date: '2026-12-01', zones: ['hips', 'not-a-zone'], source: 'manual' },
       { id: 'w2', date: 'bad', zones: ['hips'] },
     ];
     const b = makeStore();
-    expect(await b.importAll(file)).toEqual({ dailyLogs: 0, bodyCheckIns: 1, workouts: 1, quoteDays: 0, quoteFavorites: 0, goals: 0, waterDays: 0 });
+    expect(await b.importAll(file)).toEqual({ dailyLogs: 0, bodyCheckIns: 1, workouts: 1, quoteDays: 0, quoteFavorites: 0, goals: 0, waterDays: 0, spotCheckIns: 0 });
     expect((await b.getBodyCheckIns('2026-12-03'))[0]).toMatchObject({ feel: { pain: 'moderate' }, followUps: { kind: 1 } });
     expect(await b.listWorkouts('2026-11-01')).toEqual([
       expect.objectContaining({ id: 'w1', userId: 'local-user', zones: ['hips'] }),
@@ -199,7 +200,7 @@ describe('body map', () => {
     const s = makeStore();
     await s.saveBodyCheckIn(entry('neck'));
     const old = { app: 'body-by-devin', backupVersion: 1, schemaVersion: 1, data: { dailyLogs: [], settings: [] } };
-    expect(await s.importAll(old)).toEqual({ dailyLogs: 0, bodyCheckIns: 0, workouts: 0, quoteDays: 0, quoteFavorites: 0, goals: 0, waterDays: 0 });
+    expect(await s.importAll(old)).toEqual({ dailyLogs: 0, bodyCheckIns: 0, workouts: 0, quoteDays: 0, quoteFavorites: 0, goals: 0, waterDays: 0, spotCheckIns: 0 });
   });
 });
 
@@ -261,7 +262,7 @@ describe('daily quote', () => {
     await s.saveQuoteDay({ date: '2026-12-01', quoteId: 'a', skips: 2 });
     await s.setQuoteFavorite('a', true);
     const backup = await s.exportAll();
-    expect(backup.schemaVersion).toBe(5);
+    expect(backup.schemaVersion).toBe(6);
 
     const t = makeStore('new-user');
     const counts = await t.importAll(backup);
@@ -394,5 +395,20 @@ describe('saving workouts', () => {
     expect(list).toHaveLength(2);
     expect(list.find((w) => w.source === 'text')).toMatchObject({ zones: ['quads', 'core'], intensity: 'hard', userId: 'local-user' });
     await expect(s.saveWorkout({ date: '2026-12-03', zones: [], source: 'x' })).rejects.toThrow();
+  });
+});
+
+describe('other spots and smart entry memory', () => {
+  it('saves spot check-ins per day, backs them up, and remembers what Enter read', async () => {
+    const s = makeStore();
+    await s.saveSpotCheckIn({ date: '2026-12-03', spot: 'knees', fine: false, feel: { pain: 'mild' }, followUps: { kind: 1 }, savedAt: 't' });
+    await s.saveSpotCheckIn({ date: '2026-12-03', spot: 'knees', fine: false, feel: { pain: 'bad' }, followUps: {}, savedAt: 't' });
+    expect(await s.getSpotCheckIns('2026-12-03')).toMatchObject([{ userId: 'local-user', spot: 'knees', feel: { pain: 'bad' } }]);
+    await s.saveDailyLog('2026-12-03', { notes: 'knee hurts', smartRead: { notes: 'knee hurts' } });
+
+    const t = makeStore('new-user');
+    expect(await t.importAll(await s.exportAll())).toMatchObject({ spotCheckIns: 1 });
+    expect(await t.getSpotCheckIns('2026-12-03')).toMatchObject([{ userId: 'new-user', spot: 'knees' }]);
+    expect((await t.getDailyLog('2026-12-03'))?.smartRead).toEqual({ notes: 'knee hurts' });
   });
 });

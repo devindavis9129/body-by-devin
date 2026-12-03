@@ -12,6 +12,7 @@ import type {
   WaterEntry,
   WaterSettingsRecord,
   ISODate,
+  SpotCheckIn,
   QuoteDayRecord,
   QuotePrefsRecord,
   UserSettings,
@@ -26,6 +27,7 @@ export interface ImportCounts {
   quoteFavorites: number;
   goals: number;
   waterDays: number;
+  spotCheckIns: number;
 }
 
 /**
@@ -60,6 +62,12 @@ export interface DataStore {
   saveBodyCheckIn(
     entry: Pick<BodyCheckIn, 'date' | 'zone' | 'fine' | 'feel' | 'followUps' | 'savedAt'>,
   ): Promise<BodyCheckIn>;
+  /** Check-ins for spots that aren't body map areas (knees, feet...), for one day. */
+  getSpotCheckIns(date: ISODate): Promise<SpotCheckIn[]>;
+  /** Save (or replace) one spot's check-in for its day. */
+  saveSpotCheckIn(
+    entry: Pick<SpotCheckIn, 'date' | 'spot' | 'fine' | 'feel' | 'followUps' | 'savedAt'>,
+  ): Promise<SpotCheckIn>;
   /** Workouts on or after a date, oldest first. */
   listWorkouts(sinceDate: ISODate): Promise<WorkoutRecord[]>;
   /**

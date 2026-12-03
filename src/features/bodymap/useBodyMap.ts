@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { bodyMapStore, type BodyMapStore } from './data';
 import { SAMPLE_DAYS, daysSinceWorked, localDay, todaysFocus, zoneStatus, ZONE_IDS } from './logic';
-import type { BodyCheckIn, ZoneId, ZoneStatus } from './types';
+import type { BodyCheckIn, SpotCheckIn, SpotId, ZoneId, ZoneStatus } from './types';
 
 const LOOKBACK_DAYS = 30;
 
@@ -10,6 +10,7 @@ export function useBodyMap(userId: string, opts: { store?: BodyMapStore; sample?
   const [today, setToday] = useState(localDay());
   const [checkIns, setCheckIns] = useState<Partial<Record<ZoneId, BodyCheckIn>>>({});
   const [days, setDays] = useState<Record<ZoneId, number | null>>(() => daysSinceWorked([]));
+  const [spots, setSpots] = useState<SpotCheckIn[]>([]);
   const [loading, setLoading] = useState(true);
   const [usingSample, setUsingSample] = useState(!!opts.sample);
 
@@ -21,10 +22,12 @@ export function useBodyMap(userId: string, opts: { store?: BodyMapStore; sample?
 
   const load = useCallback(async () => {
     const since = new Date(); since.setDate(since.getDate() - LOOKBACK_DAYS);
-    const [ci, wk] = await Promise.all([
+    const [ci, wk, sp] = await Promise.all([
       store.getCheckIns(userId, today).catch(() => []),
       store.getWorkouts(userId, localDay(since)).catch(() => []),
+      store.getSpotCheckIns?.(userId, today).catch(() => []) ?? Promise.resolve([]),
     ]);
+    setSpots(sp.filter((s) => s.fine || Object.keys(s.feel).length > 0));
     setCheckIns(Object.fromEntries(ci.map(c => [c.zone, c])));
     // Sample colors only until the first real workout is logged.
     const sample = !!opts.sample && wk.length === 0;
@@ -45,11 +48,19 @@ export function useBodyMap(userId: string, opts: { store?: BodyMapStore; sample?
     setCheckIns(prev => ({ ...prev, [zone]: saved }));
   }, [store, userId, today]);
 
+  const saveSpot = useCallback(async (spot: SpotId, draft: Pick<BodyCheckIn, 'fine' | 'feel' | 'followUps'>) => {
+    await store.saveSpotCheckIn?.(userId, {
+      date: today, spot, fine: draft.fine, feel: draft.feel, followUps: draft.followUps,
+      savedAt: new Date().toISOString(),
+    });
+    await load();
+  }, [store, userId, today, load]);
+
   const statuses = useMemo(
     () => Object.fromEntries(ZONE_IDS.map(z => [z, zoneStatus(days[z], checkIns[z])])) as Record<ZoneId, ZoneStatus>,
     [days, checkIns],
   );
   const focus = useMemo(() => todaysFocus(days, checkIns), [days, checkIns]);
 
-  return { loading, usingSample, days, checkIns, statuses, focus, save, reload: load };
+  return { loading, usingSample, days, checkIns, spots, statuses, focus, save, saveSpot, reload: load };
 }

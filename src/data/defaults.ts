@@ -12,13 +12,15 @@ import type {
   QuoteFavoriteRecord,
   QuotePrefsRecord,
   Rating,
+  SpotCheckIn,
+  SpotId,
   UserSettings,
   WorkoutRecord,
   ZoneId,
 } from './types';
 
 /** Bump this when the shape of stored records changes, and add a migration. */
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 /** The only user for now. Replaced by a real account id once logins exist. */
 export const LOCAL_USER_ID = 'local-user';
@@ -37,6 +39,7 @@ export function emptyDailyLogFields(): DailyLogFields {
     wins: '',
     notes: '',
     focus: '',
+    smartRead: {},
     bloat: null,
     stiffness: null,
     mood: null,
@@ -83,6 +86,9 @@ export function normalizeDailyLog(raw: Record<string, unknown>, userId: string):
     wins: asString(raw.wins),
     notes: asString(raw.notes),
     focus: asString(raw.focus),
+    smartRead: isRecord(raw.smartRead)
+      ? Object.fromEntries(Object.entries(raw.smartRead).filter(([, v]) => typeof v === 'string')) as Record<string, string>
+      : {},
     bloat: asRating(raw.bloat),
     stiffness: asRating(raw.stiffness),
     mood: asRating(raw.mood),
@@ -133,8 +139,9 @@ const LEVELS: readonly Level[] = ['mild', 'moderate', 'bad'];
 const FOLLOW_UP_KEYS: readonly FollowUpKey[] = ['kind', 'where', 'long', 'move', 'nerve'];
 
 const isZone = (v: unknown): v is ZoneId => ZONE_ID_LIST.includes(v as ZoneId);
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
 
 export function bodyCheckInId(userId: string, date: string, zone: ZoneId): string {
   return `${userId}:${date}:${zone}`;
@@ -371,4 +378,33 @@ export function waterSettingsFromOld(userId: string, waterGoalCups: unknown): Wa
   if (!goal || goal <= 0) return null;
   const now = new Date().toISOString();
   return { id: waterSettingsId(userId), userId, createdAt: now, updatedAt: now, unit: 'oz', cupSize: 8, goalCups: goal };
+}
+
+// ---------- Other spots (knees, feet, and so on) ----------
+
+export const SPOT_ID_LIST: readonly SpotId[] = ['head', 'elbows', 'wrists', 'hands', 'knees', 'ankles', 'feet'];
+
+export function spotCheckInId(userId: string, date: string, spot: SpotId): string {
+  return `${userId}:${date}:spot:${spot}`;
+}
+
+/** Clean up an imported spot check-in. Returns null if it can't be used. */
+export function normalizeSpotCheckIn(raw: Record<string, unknown>, userId: string): SpotCheckIn | null {
+  const spot = raw.spot as SpotId;
+  if (!SPOT_ID_LIST.includes(spot)) return null;
+  // Same answers as a body check-in, so reuse that cleanup.
+  const asZone = normalizeBodyCheckIn({ ...raw, zone: 'neck' }, userId);
+  if (!asZone) return null;
+  return {
+    id: spotCheckInId(userId, asZone.date, spot),
+    userId,
+    createdAt: asZone.createdAt,
+    updatedAt: asZone.updatedAt,
+    date: asZone.date,
+    spot,
+    fine: asZone.fine,
+    feel: asZone.feel,
+    followUps: asZone.followUps,
+    savedAt: asZone.savedAt,
+  };
 }

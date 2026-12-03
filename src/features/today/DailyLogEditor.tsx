@@ -71,7 +71,12 @@ export function DailyLogEditor({
   };
 
   // Enter on a text box can set Bloat; it goes through `set` so the slider moves too.
-  const smart = { date, setBloat: (v: number) => set('bloat', v as DailyLogFields['bloat']) };
+  const smart = (box: string) => ({
+    date,
+    setBloat: (v: number) => set('bloat', v as DailyLogFields['bloat']),
+    read: draft.smartRead[box] ?? '',
+    onRead: (text: string) => set('smartRead', { ...draft.smartRead, [box]: text }),
+  });
 
   return (
     <div className="stack">
@@ -81,7 +86,7 @@ export function DailyLogEditor({
           value={draft.focus}
           onChange={(v) => set('focus', v)}
           placeholder="One thing that would make today good"
-          {...smart}
+          {...smart('focus')}
         />
       </Card>
 
@@ -120,7 +125,7 @@ export function DailyLogEditor({
           onChange={(v) => set('meals', v)}
           placeholder="Breakfast, lunch, dinner, snacks. Whatever's helpful."
           rows={4}
-          {...smart}
+          {...smart('meals')}
         />
       </Card>
 
@@ -139,12 +144,12 @@ export function DailyLogEditor({
           onChange={(v) => set('movementWhat', v)}
           placeholder="Walk, stretching, yard work..."
           box="movement"
-          {...smart}
+          {...smart('movementWhat')}
         />
       </Card>
 
       <Card title="Wins" hint="Big or small, they all count.">
-        <SmartField label="Wins" value={draft.wins} onChange={(v) => set('wins', v)} rows={3} {...smart} />
+        <SmartField label="Wins" value={draft.wins} onChange={(v) => set('wins', v)} rows={3} {...smart('wins')} />
       </Card>
 
       <Card title="Notes">
@@ -154,7 +159,7 @@ export function DailyLogEditor({
           onChange={(v) => set('notes', v)}
           placeholder="How the day went, what you noticed"
           rows={3}
-          {...smart}
+          {...smart('notes')}
         />
       </Card>
     </div>

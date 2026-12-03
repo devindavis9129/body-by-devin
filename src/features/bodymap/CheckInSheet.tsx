@@ -7,14 +7,18 @@ type Draft = Pick<BodyCheckIn, 'fine' | 'feel' | 'followUps'>;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 interface Props {
-  zone: ZoneId;
-  days: number | null;
+  /** A body map area. Leave out and pass `name` for other spots (knees, feet...). */
+  zone?: ZoneId;
+  /** Title when there's no zone. */
+  name?: string;
+  /** Days since last worked. Leave out to hide the training line (other spots, past days). */
+  days?: number | null;
   existing?: BodyCheckIn;
   onSave: (draft: Draft) => void;
   onClose: () => void;
 }
 
-export function CheckInSheet({ zone, days, existing, onSave, onClose }: Props) {
+export function CheckInSheet({ zone, name, days, existing, onSave, onClose }: Props) {
   const [d, setD] = useState<Draft>(() =>
     existing ? structuredClone({ fine: existing.fine, feel: existing.feel, followUps: existing.followUps })
              : { fine: false, feel: {}, followUps: {} });
@@ -27,7 +31,7 @@ export function CheckInSheet({ zone, days, existing, onSave, onClose }: Props) {
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const t = STATUS_INFO[trainStatus(days)];
+  const t = STATUS_INFO[trainStatus(days ?? null)];
   const when = days == null ? 'nothing logged yet' : `last worked ${days} day${days === 1 ? '' : 's'} ago`;
   const concerning = isConcerning(d.feel);
   const advice = adviceFor(d.feel, d.followUps);
@@ -47,10 +51,10 @@ export function CheckInSheet({ zone, days, existing, onSave, onClose }: Props) {
       <div className="bm-sheet" role="dialog" aria-modal="true" aria-labelledby="bm-zone-name">
         <div className="bm-grab" />
         <div className="bm-shead">
-          <h2 id="bm-zone-name">{ZONES[zone]}</h2>
+          <h2 id="bm-zone-name">{zone ? ZONES[zone] : name}</h2>
           <button ref={closeBtn} className="bm-x" onClick={onClose} aria-label="Close">&times;</button>
         </div>
-        <div className="bm-status"><span className="bm-dot" style={{ background: t.color }} />{t.label}, {when}</div>
+        {days !== undefined && <div className="bm-status"><span className="bm-dot" style={{ background: t.color }} />{t.label}, {when}</div>}
 
         <h3>How does it feel right now?</h3>
         <div className="bm-chips">

@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { onOpenCheckIn } from './openCheckIn';
+import { useMemo, useState, type KeyboardEvent } from 'react';
+import { SPOTS } from './spots';
 import { CheckInSheet } from './CheckInSheet';
 import { geometry } from './geometry';
 import { BACK, FRONT, STATUS_INFO, ZONES } from './logic';
 import { useBodyMap } from './useBodyMap';
 import type { BodyMapStore } from './data';
-import type { Build, View, ZoneId, ZoneStatus } from './types';
+import type { BodyCheckIn, Build, SpotCheckIn, SpotId, View, ZoneId, ZoneStatus } from './types';
 import './bodymap.css';
 
 interface Props {
@@ -27,18 +27,10 @@ export function BodyMap({ userId, sample = false, store, defaultBuild = 'm', bui
   const build = buildProp ?? ownBuild;
   const setBuild = (b: Build) => { setOwnBuild(b); onBuildChange?.(b); };
   const [open, setOpen] = useState<ZoneId | null>(null);
+  const [openSpot, setOpenSpot] = useState<SpotId | null>(null);
   const g = useMemo(() => geometry(build), [build]);
   const list = view === 'front' ? FRONT : BACK;
 
-  // Open a check-in when asked from elsewhere (e.g. a text box on Today),
-  // after reloading so the sheet starts from what was just saved.
-  const reload = useRef(bm.reload);
-  useEffect(() => { reload.current = bm.reload; }, [bm.reload]);
-  useEffect(() => onOpenCheckIn(async (z) => {
-    await reload.current();
-    setView(BACK.includes(z) && !FRONT.includes(z) ? 'back' : 'front');
-    setOpen(z);
-  }), []);
 
   const onKey = (e: KeyboardEvent, z: ZoneId) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(z); }
@@ -89,8 +81,27 @@ export function BodyMap({ userId, sample = false, store, defaultBuild = 'm', bui
             {STATUS_INFO[k].label} <small>{STATUS_INFO[k].span}</small></div>
         ))}
       </div>
+      {bm.spots.length > 0 && (
+        <section className="bm-card bm-spots" aria-label="Other spots today">
+          <h2>Other spots today</h2>
+          {bm.spots.map(sp => (
+            <button key={sp.spot} type="button" className="bm-spot" onClick={() => setOpenSpot(sp.spot)}>
+              <b>{SPOTS[sp.spot]}</b>
+              <span>{sp.fine ? 'Fine' : Object.entries(sp.feel).map(([f, l]) => `${f} (${l})`).join(', ')}</span>
+            </button>
+          ))}
+        </section>
+      )}
       {bm.usingSample && <p className="bm-note">Training colors are sample data until you log a workout. Type what you did under Movement and tap Enter.</p>}
 
+      {openSpot && (
+        <CheckInSheet key={openSpot} name={SPOTS[openSpot]} existing={toCheckIn(bm.spots.find(x => x.spot === openSpot))}
+          onClose={() => setOpenSpot(null)}
+          onSave={draft => {
+            bm.saveSpot(openSpot, draft).catch(err => console.error('Body Map: save failed', err));
+            setOpenSpot(null);
+          }} />
+      )}
       {open && (
         <CheckInSheet key={open} zone={open} days={bm.days[open]} existing={bm.checkIns[open]}
           onClose={() => setOpen(null)}
@@ -101,6 +112,11 @@ export function BodyMap({ userId, sample = false, store, defaultBuild = 'm', bui
       )}
     </div>
   );
+}
+
+/** A spot check-in in the shape the check-in sheet reads. */
+function toCheckIn(sp?: SpotCheckIn): BodyCheckIn | undefined {
+  return sp && { ...sp, zone: 'neck' };
 }
 
 function Seg<T extends string>({ label, value, onChange, options }:

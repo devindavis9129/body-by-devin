@@ -52,7 +52,7 @@ describe('parseEntry', () => {
 
   it('adds up cups of water', () => {
     expect(get(parseEntry('Drank 2 cups of water at lunch and a glass of water later', 'other'), 'water')).toEqual([
-      { kind: 'water', cups: 3 },
+      { kind: 'water', cups: 3, ml: 0 },
     ]);
     expect(parseEntry('2 cups of coffee', 'other')).toEqual([]);
   });
@@ -74,6 +74,28 @@ describe('parseEntry', () => {
   it('only counts "day" as training in "leg day" and the like', () => {
     expect(parseEntry('Long day, legs tired', 'other')).toEqual([]);
     expect(get(parseEntry('leg day!', 'other'), 'workout')[0].zones).toEqual(['quads', 'hamstrings', 'glutes', 'calves']);
+  });
+
+  it('finds other spots like knees and feet, never as workouts', () => {
+    const f = parseEntry('Left knee hurts after the run and my feet are a little sore', 'movement');
+    expect(get(f, 'spot')).toEqual([
+      { kind: 'spot', spot: 'knees', feel: { pain: 'mild' } },
+      { kind: 'spot', spot: 'feet', feel: { sore: 'mild' } },
+    ]);
+    expect(get(f, 'workout')[0].zones).toEqual(['quads', 'hamstrings', 'glutes', 'calves']);
+    expect(get(parseEntry('bad headache today', 'other'), 'spot')).toEqual([
+      { kind: 'spot', spot: 'head', feel: { pain: 'bad' } },
+    ]);
+    expect(get(parseEntry('wrist is stiff', 'other'), 'spot')[0].spot).toBe('wrists');
+    expect(get(parseEntry('knee is not too bad and a little sore', 'other'), 'spot')[0].feel).toEqual({ sore: 'mild' });
+  });
+
+  it('counts water bottles and amounts', () => {
+    const w = (t: string) => get(parseEntry(t, 'other'), 'water')[0];
+    expect(w('a bottle of water')).toEqual({ kind: 'water', cups: 0, ml: 500 });
+    expect(w('2 big bottles of water')).toEqual({ kind: 'water', cups: 0, ml: 2000 });
+    expect(w('20 oz of water and a cup of water')).toEqual({ kind: 'water', cups: 1, ml: 591 });
+    expect(w('drank 1.5 liters of water')).toEqual({ kind: 'water', cups: 0, ml: 1500 });
   });
 
   it("doesn't mistake 'came back' for the back", () => {

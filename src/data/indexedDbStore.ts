@@ -14,6 +14,7 @@ import type {
   WaterEntry,
   WaterSettingsRecord,
   ISODate,
+  SpotCheckIn,
   QuoteDayRecord,
   QuoteFavoriteRecord,
   QuotePrefsRecord,
@@ -44,6 +45,8 @@ import {
   waterDayId,
   waterSettingsFromOld,
   waterSettingsId,
+  normalizeSpotCheckIn,
+  spotCheckInId,
 } from './defaults';
 import { isValidISODate } from '../lib/dates';
 
@@ -60,6 +63,7 @@ class BodyByDevinDB extends Dexie {
   goalPrefs!: Table<GoalPrefsRecord, string>;
   waterSettings!: Table<WaterSettingsRecord, string>;
   waterDays!: Table<WaterDay, string>;
+  spotCheckIns!: Table<SpotCheckIn, string>;
 
   constructor(name: string) {
     super(name);
@@ -126,6 +130,10 @@ class BodyByDevinDB extends Dexie {
           }
         }
       });
+    // Version 8: check-ins for spots that aren't body map areas (knees, feet...).
+    this.version(8).stores({
+      spotCheckIns: 'id, userId, [userId+date]',
+    });
   }
 }
 
@@ -278,6 +286,37 @@ export class IndexedDbStore implements DataStore {
       return record;
     });
     this.emit('bodyCheckIns');
+    return saved;
+  }
+
+  async getSpotCheckIns(date: ISODate): Promise<SpotCheckIn[]> {
+    return this.db.spotCheckIns.where('[userId+date]').equals([this.userId, date]).toArray();
+  }
+
+  async saveSpotCheckIn(
+    entry: Pick<SpotCheckIn, 'date' | 'spot' | 'fine' | 'feel' | 'followUps' | 'savedAt'>,
+  ): Promise<SpotCheckIn> {
+    if (!isValidISODate(entry.date)) throw new Error(`Invalid date: ${entry.date}`);
+    const id = spotCheckInId(this.userId, entry.date, entry.spot);
+    const saved = await this.db.transaction('rw', this.db.spotCheckIns, async () => {
+      const now = new Date().toISOString();
+      const existing = await this.db.spotCheckIns.get(id);
+      const record: SpotCheckIn = {
+        id,
+        userId: this.userId,
+        createdAt: existing?.createdAt ?? now,
+        updatedAt: now,
+        date: entry.date,
+        spot: entry.spot,
+        fine: entry.fine,
+        feel: { ...entry.feel },
+        followUps: { ...entry.followUps },
+        savedAt: entry.savedAt,
+      };
+      await this.db.spotCheckIns.put(record);
+      return record;
+    });
+    this.emit('spotCheckIns');
     return saved;
   }
 
@@ -500,6 +539,7 @@ export class IndexedDbStore implements DataStore {
       goalPrefs,
       waterSettings,
       waterDays,
+      spotCheckIns,
     ] =
       await Promise.all([
         this.listDailyLogs(),
@@ -512,13 +552,14 @@ export class IndexedDbStore implements DataStore {
         mine(this.db.goalPrefs),
         mine(this.db.waterSettings),
         mine(this.db.waterDays),
+        mine(this.db.spotCheckIns),
       ]);
     return {
       app: 'body-by-devin',
       backupVersion: 1,
       schemaVersion: SCHEMA_VERSION,
       exportedAt: new Date().toISOString(),
-      data: { dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites, goalPrefs, waterSettings, waterDays },
+      data: { dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites, goalPrefs, waterSettings, waterDays, spotCheckIns },
     };
   }
 
@@ -584,6 +625,14 @@ export class IndexedDbStore implements DataStore {
         .map((d) => [d.id, d]),
     );
 
+    // Backups made before other spots existed keep the ones on this device.
+    const spots = new Map(
+      parsed.data.spotCheckIns
+        .map((r) => normalizeSpotCheckIn(r, this.userId))
+        .filter((c): c is SpotCheckIn => c !== null)
+        .map((c) => [c.id, c]),
+    );
+
     const tables = [
       this.db.dailyLogs,
       this.db.settings,
@@ -595,6 +644,7 @@ export class IndexedDbStore implements DataStore {
       this.db.goalPrefs,
       this.db.waterSettings,
       this.db.waterDays,
+      this.db.spotCheckIns,
     ];
     await this.db.transaction('rw', tables, async () => {
       await this.db.dailyLogs.where('userId').equals(this.userId).delete();
@@ -617,6 +667,10 @@ export class IndexedDbStore implements DataStore {
       if (waterSettings) await this.db.waterSettings.put(waterSettings);
       await this.db.waterDays.where('userId').equals(this.userId).delete();
       await this.db.waterDays.bulkPut([...waterDays.values()]);
+      if (parsed.hasSpots) {
+        await this.db.spotCheckIns.where('userId').equals(this.userId).delete();
+        await this.db.spotCheckIns.bulkPut([...spots.values()]);
+      }
     });
     (
       [
@@ -630,6 +684,7 @@ export class IndexedDbStore implements DataStore {
         'goalPrefs',
         'waterSettings',
         'waterDays',
+        'spotCheckIns',
       ] as const
     ).forEach((c) => this.emit(c));
     return {
@@ -640,6 +695,7 @@ export class IndexedDbStore implements DataStore {
       quoteFavorites: hasQuotes ? quoteFavorites.size : 0,
       goals: goalPrefs ? goalPrefs.goals.length : 0,
       waterDays: waterDays.size,
+      spotCheckIns: parsed.hasSpots ? spots.size : 0,
     };
   }
 
@@ -655,6 +711,7 @@ interface RawBackup {
   hasQuotes: boolean;
   /** False for backups made before the water tracker existed. */
   hasWater: boolean;
+  hasSpots: boolean;
   data: {
     dailyLogs: Rows;
     settings: Rows;
@@ -666,6 +723,7 @@ interface RawBackup {
     goalPrefs: Rows;
     waterSettings: Rows;
     waterDays: Rows;
+    spotCheckIns: Rows;
   };
 }
 
@@ -692,6 +750,7 @@ function parseBackup(file: unknown): RawBackup {
     goalPrefs,
     waterSettings,
     waterDays,
+    spotCheckIns,
   } = file.data;
   const rows = (v: unknown): Rows => (Array.isArray(v) ? v.filter(isObject) : []);
   if (!Array.isArray(dailyLogs)) {
@@ -699,6 +758,7 @@ function parseBackup(file: unknown): RawBackup {
   }
   return {
     hasWater: Array.isArray(waterDays),
+    hasSpots: Array.isArray(spotCheckIns),
     hasQuotes: Array.isArray(quotePrefs) || Array.isArray(quoteDays) || Array.isArray(quoteFavorites),
     data: {
       dailyLogs: rows(dailyLogs),
@@ -711,6 +771,7 @@ function parseBackup(file: unknown): RawBackup {
       goalPrefs: rows(goalPrefs),
       waterSettings: rows(waterSettings),
       waterDays: rows(waterDays),
+      spotCheckIns: rows(spotCheckIns),
     },
   };
 }
