@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FEELINGS, FOLLOW_UPS, LEVELS, STATUS_INFO, ZONES, adviceFor, isConcerning, trainStatus } from './logic';
 import type { BodyCheckIn, Feeling, ZoneId } from './types';
+import { SourceBadge } from '../../content/SourceBadge';
 
 type Draft = Pick<BodyCheckIn, 'fine' | 'feel' | 'followUps'>;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -87,6 +88,7 @@ export function CheckInSheet({ zone, days, existing, onSave, onClose }: Props) {
           {advice && (
             <div className={`bm-advice ${advice.tone === 'warn' ? 'warn' : 'ok'}`}>
               {advice.title && <b>{advice.title} </b>}{advice.text}
+              {advice.cite && <SourceBadge {...advice.cite} />}
             </div>
           )}
         </>}

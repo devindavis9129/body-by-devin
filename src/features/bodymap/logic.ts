@@ -1,4 +1,5 @@
 // Pure rules for the Body Map: no React, no storage. Easy to test and reuse.
+import type { Citation } from '../../content/types';
 import type {
   BodyCheckIn, Feeling, FollowUpKey, Level, TrainStatus, WorkoutRecord, ZoneId, ZoneStatus,
 } from './types';
@@ -74,16 +75,31 @@ export function isConcerning(feel: BodyCheckIn['feel']): boolean {
   return !!feel.pain || Object.values(feel).includes('bad');
 }
 
-export type Advice = { tone: 'ok' | 'warn' | 'pending'; title: string; text: string } | null;
+/**
+ * Advice is paraphrased from the HHS Physical Activity Guidelines, 2nd ed.,
+ * "Active and Safe" chapter (pp. 88 to 93): increase activity gradually
+ * ("start low and go slow"), joint pain is a symptom worth asking a provider
+ * about, and people who develop new symptoms as they get more active should
+ * consult a health care provider. It never diagnoses.
+ */
+export const ADVICE_CITATION: Citation = {
+  sourceIds: ['hhs-pag'],
+  sourceUrl: 'https://odphp.health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf',
+};
+
+export type Advice = { tone: 'ok' | 'warn' | 'pending'; title: string; text: string; cite?: Citation } | null;
 
 export function adviceFor(feel: BodyCheckIn['feel'], fu: BodyCheckIn['followUps']): Advice {
   if (!isConcerning(feel)) return null;
   if (FOLLOW_UPS.some(q => fu[q.key] == null))
     return { tone: 'pending', title: '', text: "Answer the questions above and you'll get a quick suggestion." };
+  // Sharp, in a joint, over a week, or swelling/numbness/tingling: lean toward getting it checked.
   const redFlag = fu.kind === 1 || fu.where === 1 || fu.long === 2 || fu.nerve === 1;
   return redFlag
-    ? { tone: 'warn', title: 'Rest this area today.', text: "Skip training and stretching it. If it doesn't ease up in a few days, or the numbness or swelling sticks around, get it checked by a doctor or physical therapist." }
-    : { tone: 'ok', title: 'Sounds like muscle soreness.', text: 'Gentle stretching or light movement should be fine. Stop if it turns sharp.' };
+    ? { tone: 'warn', title: 'Rest this area today.', cite: ADVICE_CITATION,
+        text: "Skip training and stretching it for now. Joint pain and other new symptoms are worth checking with a doctor or physical therapist, especially if it doesn't ease up in a few days." }
+    : { tone: 'ok', title: 'Take it easy on this area.', cite: ADVICE_CITATION,
+        text: "Light, gentle movement is usually okay if it feels fine. Go slow, and stop if it starts to hurt more. If this is new and sticks around, check with your doctor." };
 }
 
 export interface Focus { train: ZoneId[]; stretch: ZoneId[]; rest: ZoneId[] }

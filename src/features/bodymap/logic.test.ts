@@ -46,11 +46,15 @@ describe('body map rules', () => {
   it('says rest and get checked on red flags, never stretch through them', () => {
     expect(adviceFor({ pain: 'mild' }, {})?.tone).toBe('pending');
     const safe = { kind: 0, where: 0, long: 0, move: 0, nerve: 0 };
-    expect(adviceFor({ pain: 'mild' }, safe)?.tone).toBe('ok');
+    const ok = adviceFor({ pain: 'mild' }, safe);
+    expect(ok?.tone).toBe('ok');
+    expect(ok?.text).not.toMatch(/stretch/i);
+    expect(ok?.cite?.sourceIds).toEqual(['hhs-pag']);
     for (const flag of [{ kind: 1 }, { where: 1 }, { long: 2 }, { nerve: 1 }]) {
       const a = adviceFor({ pain: 'mild' }, { ...safe, ...flag });
       expect(a?.tone).toBe('warn');
       expect(a?.text).toMatch(/doctor or physical therapist/);
+      expect(a?.cite?.sourceIds).toEqual(['hhs-pag']);
     }
   });
 

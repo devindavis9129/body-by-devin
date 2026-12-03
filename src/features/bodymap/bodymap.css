@@ -68,6 +68,7 @@
 .bm-q .bm-seg button{flex:1}
 .bm-advice{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:15px}
 .bm-advice.warn{background:color-mix(in srgb,var(--bm-hurt) 14%,transparent)}
+.bm-advice .source-badge{margin-top:10px;border-top-color:color-mix(in srgb,currentColor 15%,transparent)}
 .bm-advice.ok{background:color-mix(in srgb,var(--bm-ready) 14%,transparent)}
 .bm-save{margin-top:18px;width:100%;min-height:52px;border:0;border-radius:16px;background:var(--bm-brand);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
 .bm-save:disabled{opacity:.4;cursor:default}

@@ -34,7 +34,7 @@ Take `sample` off once the workout check-in box is built. Until then, `sample` s
 ## Safety rules baked in
 
 - Pain or any "bad" rating opens the follow-up questions.
-- Sharp, joint, over a week, or swelling/numbness/tingling means "rest it, get it checked if it doesn't ease up."
+- Sharp, joint, over a week, or swelling/numbness/tingling means "rest it, and check with a doctor or physical therapist."
 - It never suggests stretching through pain.
 
-**Source note:** the follow-up advice text is not yet tied to a source on `claude/trusted-sources.md`. See that doc's rules before changing or adding advice.
+**Source:** the follow-up advice is paraphrased from the HHS Physical Activity Guidelines, 2nd ed., "Active and Safe" chapter (pp. 88 to 93), and shows a SourceBadge. It never diagnoses. Keep any new advice within what a source on `claude/trusted-sources.md` says.
