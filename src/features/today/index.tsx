@@ -11,7 +11,7 @@ export const todayFeature: FeatureManifest = {
     icon: SunIcon,
     path: '/today',
     order: 10,
-    alsoActiveOn: ['/day/', '/history', '/settings'],
+    alsoActiveOn: ['/day/', '/history', '/settings', '/sources'],
   },
   routes: [
     { path: '/today', element: <TodayScreen /> },

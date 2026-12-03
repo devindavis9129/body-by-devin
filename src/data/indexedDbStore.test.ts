@@ -102,3 +102,37 @@ describe('backup', () => {
     expect(await s.listDailyLogs()).toHaveLength(1);
   });
 });
+
+describe('upgrades', () => {
+  it('keeps existing logs when upgrading from the version 1 database', async () => {
+    const { default: Dexie } = await import('dexie');
+    const name = `upgrade-test-${n++}`;
+    const v1 = new Dexie(name);
+    v1.version(1).stores({ dailyLogs: 'id, userId, &[userId+date], updatedAt', settings: 'id, userId' });
+    await v1.table('dailyLogs').put({
+      id: 'old-1',
+      userId: 'local-user',
+      date: '2026-12-01',
+      createdAt: '2026-12-01T10:00:00.000Z',
+      updatedAt: '2026-12-01T10:00:00.000Z',
+      notes: 'from version 1',
+    });
+    v1.close();
+
+    const s = new IndexedDbStore('local-user', name);
+    stores.push(s);
+    expect((await s.getDailyLog('2026-12-01'))?.notes).toBe('from version 1');
+    await s.putCached({ key: 'k', sourceId: 'wger', payload: 1, ttlMs: 1000 });
+    expect((await s.getCached('k'))?.payload).toBe(1);
+  });
+
+  it('leaves the cache out of backups and can clear it', async () => {
+    const s = makeStore();
+    await s.putCached({ key: 'a', sourceId: 'wger', payload: 1, ttlMs: 1000 });
+    await s.putCached({ key: 'b', sourceId: 'usda-fdc', payload: 2, ttlMs: 1000 });
+    expect(Object.keys((await s.exportAll()).data)).toEqual(['dailyLogs', 'settings']);
+    await s.clearCache('wger');
+    expect(await s.getCached('a')).toBeUndefined();
+    expect(await s.getCached('b')).toBeDefined();
+  });
+});

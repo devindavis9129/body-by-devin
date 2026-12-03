@@ -66,12 +66,24 @@ src/
     types.ts            the data model
     defaults.ts         defaults, ids, cleanup of imported data
     hooks.ts            React hooks: useSettings(), useDailyLogs()
+  content/              trusted sources + citations (see "Trusted sources" below)
+    sources.ts          THE source registry (mirrors claude/trusted-sources.md)
+    types.ts            Citation and Tip types
+    SourceBadge.tsx     "Source: NIDDK" link + credit line
+    ContentCard.tsx     the card every tip/exercise/food fact goes in
+    guardrails.ts       "talk to a doctor if..." list + checkDoctorNudge()
+  services/             the ONLY code that talks to outside APIs
+    core.ts             caching, offline fallback, request limits
+    fdc.ts              USDA FoodData Central (needs a free key)
+    openFoodFacts.ts    Open Food Facts (ODbL: review before public launch)
+    wger.ts             wger exercises (keeps author + license)
   lib/dates.ts          date helpers (local "YYYY-MM-DD" dates)
   ui/                   shared building blocks: Card, Stepper, RatingSlider, icons...
   features/
     today/              daily log (working)
     history/            past days list (working, opened from Today)
     settings/           theme, water goal, backup/restore, about
+    sources/            list of trusted sources (opened from Settings)
     trends/ move/ food/ mind/ reminders/   placeholders ("Coming soon")
 ```
 
@@ -131,6 +143,8 @@ Every stored record has these fields, so adding real user accounts later needs n
 
 Restoring **replaces** all current data (after a confirm). Imported records are assigned to the current user, and missing fields are filled with defaults, so older backups keep working.
 
+**`cache`**: saved copies of data pulled from USDA, Open Food Facts, and wger, so lookups work offline and stay under request limits. Each record has `userId`, `key` (like `fdc:food:171688`), `sourceId`, `fetchedAt`, `expiresAt`, and `payload`. Not included in backups, since it can always be pulled again. Request counters for rate limits live here too.
+
 ### Changing the data model
 
 1. Update the types in `src/data/types.ts` and defaults in `src/data/defaults.ts` (`emptyDailyLogFields`, `normalizeDailyLog`).
@@ -148,6 +162,27 @@ Write a new class (for example `SupabaseStore`) that implements `DataStore` from
 Add [Capacitor](https://capacitorjs.com): `npm i @capacitor/core @capacitor/cli @capacitor/ios @capacitor/android`, `npx cap init` (web dir: `dist`), `npm run build`, `npx cap add ios` / `android`. The hash URLs and relative paths already work inside it.
 
 ---
+
+## Trusted sources
+
+`claude/trusted-sources.md` is the source of truth. `src/content/sources.ts` mirrors it, and a test fails if the two drift apart (license and use text must match exactly).
+
+**Rules for every feature:**
+- Every tip, exercise, or food fact carries a `Citation`: `sourceIds` (ids from `sources.ts`, never empty), optional `sourceUrl`, optional `attribution`.
+- Show it in a `ContentCard` (from `src/content/`), which always renders a `SourceBadge`. Don't show facts without one.
+- Paraphrase read-only sources (HHS, ACE, Dietary Guidelines, Harvard, NIDDK, VA) in the app's own voice and link out. Never copy their text, photos, audio, or video.
+- No crash diets, no extreme restriction, no diagnosing. When NIDDK's red flags apply, point to a doctor with `checkDoctorNudge()` from `src/content/guardrails.ts`.
+- New source? Add it to the doc first, then `sources.ts`.
+
+**Pulling data (only wger, USDA, Open Food Facts):**
+- Screens call `fdc`, `openFoodFacts`, or `wger` from `src/services/`. Never call `fetch()` from a screen.
+- Services save results through the data layer's cache, so they work offline and fall back to older saved copies when the network fails.
+- Errors are `ServiceError`s with a `kind` (`offline`, `not-found`, `rate-limited`, `missing-key`, `bad-response`) and a plain message you can show as-is.
+- USDA stops at 900 requests/hour (their limit is 1,000). Open Food Facts stays under 100 lookups and 10 searches per minute.
+- Results already carry their `sourceIds`, `sourceUrl`, and `attribution`, so pass them straight to `ContentCard`. For wger images, show each image's `credit` under it.
+- Open Food Facts uses the ODbL share-alike license: **review before any public launch** (see the comment in `openFoodFacts.ts`).
+
+**USDA key:** get a free key at https://api.data.gov/signup. For local use, copy `.env.example` to `.env.local` and paste it there. For the live site, add it on GitHub under **Settings → Secrets and variables → Actions → New repository secret**, named `VITE_FDC_API_KEY`, then re-run the deploy. Without a key, food lookups show a friendly "key not added yet" message. Note that this kind of key ends up visible in a website's code; that's normal for free data.gov keys, and you can make a new one anytime.
 
 ## How to add a new feature (guide for future sessions)
 
@@ -167,7 +202,8 @@ Example: building the real **Move** feature.
    };
    ```
 3. **Brand-new feature?** Create `src/features/<name>/index.tsx` exporting a `FeatureManifest`, then add one line to the list in `src/app/features.ts`. Leave out `nav` if it shouldn't be a bottom tab. Keep the bottom nav at 6 tabs or fewer.
-4. **Need to save data?** Never touch IndexedDB or Dexie from a feature. Add methods to the `DataStore` interface (`src/data/store.ts`), implement them in `indexedDbStore.ts`, add types to `types.ts` (extending `BaseRecord`), include them in backup export/import, and if screens need live updates add a loader in `src/data/hooks.ts`. Follow "Changing the data model" above.
-5. **Style** with the existing CSS classes and color variables in `src/styles.css` (`card`, `field`, `btn`, `--accent`, etc.) so light and dark mode keep working. Keep tap targets at least 48px.
-6. **Text:** casual, supportive, honest, no judgment. No em dashes. No sample data with real names.
-7. **Check before pushing:** `npm test`, `npm run build`, `npx oxlint`, then try it at phone size in light and dark mode.
+4. **Showing health or fitness info?** Follow "Trusted sources" above: cite it, show it in a `ContentCard`, and get outside data only through `src/services/`.
+5. **Need to save data?** Never touch IndexedDB or Dexie from a feature. Add methods to the `DataStore` interface (`src/data/store.ts`), implement them in `indexedDbStore.ts`, add types to `types.ts` (extending `BaseRecord`), include them in backup export/import, and if screens need live updates add a loader in `src/data/hooks.ts`. Follow "Changing the data model" above.
+6. **Style** with the existing CSS classes and color variables in `src/styles.css` (`card`, `field`, `btn`, `--accent`, etc.) so light and dark mode keep working. Keep tap targets at least 48px.
+7. **Text:** casual, supportive, honest, no judgment. No em dashes. No sample data with real names.
+8. **Check before pushing:** `npm test`, `npm run build`, `npx oxlint`, then try it at phone size in light and dark mode.

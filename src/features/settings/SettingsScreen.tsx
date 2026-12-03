@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { data, useSettings, type ThemePreference } from '../../data';
 import { PageHeader } from '../../ui/PageHeader';
 import { Card, Stepper } from '../../ui/fields';
@@ -127,6 +128,9 @@ export function SettingsScreen() {
 
         <Card title="About">
           <Disclaimer />
+          <Link to="/sources" className="btn">
+            Where our info comes from
+          </Link>
           <p className="field__hint">Body By Devin, version {__APP_VERSION__} (beta)</p>
         </Card>
       </div>

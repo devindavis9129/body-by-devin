@@ -2,6 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import type { DataStore } from './store';
 import type {
   BackupFile,
+  CachedRecord,
   CollectionName,
   DailyLog,
   DailyLogFields,
@@ -23,6 +24,7 @@ import { isValidISODate } from '../lib/dates';
 class BodyByDevinDB extends Dexie {
   dailyLogs!: Table<DailyLog, string>;
   settings!: Table<UserSettings, string>;
+  cache!: Table<CachedRecord, string>;
 
   constructor(name: string) {
     super(name);
@@ -31,6 +33,10 @@ class BodyByDevinDB extends Dexie {
     this.version(1).stores({
       dailyLogs: 'id, userId, &[userId+date], updatedAt',
       settings: 'id, userId',
+    });
+    // Version 2: cache for outside sources (USDA, Open Food Facts, wger).
+    this.version(2).stores({
+      cache: 'id, userId, &[userId+key], sourceId, expiresAt',
     });
   }
 }
@@ -112,6 +118,45 @@ export class IndexedDbStore implements DataStore {
     });
     this.emit('settings');
     return saved;
+  }
+
+  // ---------- Cache ----------
+
+  private cacheId(key: string) {
+    return `cache:${this.userId}:${key}`;
+  }
+
+  async getCached<T>(key: string): Promise<CachedRecord<T> | undefined> {
+    return (await this.db.cache.get(this.cacheId(key))) as CachedRecord<T> | undefined;
+  }
+
+  async putCached<T>(entry: {
+    key: string;
+    sourceId: string;
+    payload: T;
+    ttlMs: number;
+  }): Promise<CachedRecord<T>> {
+    const now = new Date();
+    const id = this.cacheId(entry.key);
+    const existing = await this.db.cache.get(id);
+    const record: CachedRecord<T> = {
+      id,
+      userId: this.userId,
+      createdAt: existing?.createdAt ?? now.toISOString(),
+      updatedAt: now.toISOString(),
+      key: entry.key,
+      sourceId: entry.sourceId,
+      fetchedAt: now.toISOString(),
+      expiresAt: now.getTime() + entry.ttlMs,
+      payload: entry.payload,
+    };
+    await this.db.cache.put(record);
+    return record;
+  }
+
+  async clearCache(sourceId?: string): Promise<void> {
+    const mine = this.db.cache.where('userId').equals(this.userId);
+    await (sourceId ? mine.filter((r) => r.sourceId === sourceId) : mine).delete();
   }
 
   // ---------- Backup ----------

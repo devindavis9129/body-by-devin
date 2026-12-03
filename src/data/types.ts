@@ -78,5 +78,22 @@ export interface BackupFile {
   };
 }
 
+/**
+ * A saved copy of data pulled from an outside source (USDA, Open Food Facts,
+ * wger), so the app works offline and makes fewer requests. Not included in
+ * backups, since it can always be pulled again.
+ */
+export interface CachedRecord<T = unknown> extends BaseRecord {
+  /** What this is, e.g. "fdc:food:171688". Unique per user. */
+  key: string;
+  /** Which trusted source it came from (id from src/content/sources.ts). */
+  sourceId: string;
+  /** ISO timestamp of when it was pulled. */
+  fetchedAt: string;
+  /** Epoch ms after which it should be refreshed (still used if offline). */
+  expiresAt: number;
+  payload: T;
+}
+
 /** Names of the record collections, used for change notifications. */
 export type CollectionName = 'dailyLogs' | 'settings';

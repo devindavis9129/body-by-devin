@@ -1,5 +1,6 @@
 import type {
   BackupFile,
+  CachedRecord,
   CollectionName,
   DailyLog,
   DailyLogFields,
@@ -31,6 +32,18 @@ export interface DataStore {
   updateSettings(
     patch: Partial<Pick<UserSettings, 'onboardedAt' | 'waterGoalCups' | 'theme'>>,
   ): Promise<UserSettings>;
+
+  // Cache for outside sources (used by src/services, never by screens)
+  getCached<T>(key: string): Promise<CachedRecord<T> | undefined>;
+  putCached<T>(entry: {
+    key: string;
+    sourceId: string;
+    payload: T;
+    /** How long until it should be refreshed. */
+    ttlMs: number;
+  }): Promise<CachedRecord<T>>;
+  /** Delete cached data, for one source or all of them. */
+  clearCache(sourceId?: string): Promise<void>;
 
   // Backup
   exportAll(): Promise<BackupFile>;

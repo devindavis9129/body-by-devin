@@ -747,3 +747,56 @@ a {
     transition: none !important;
   }
 }
+
+/* ============ Sources & content cards ============ */
+.section-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 10px 2px -4px;
+}
+
+.sources-intro {
+  margin: 0 2px 16px;
+}
+
+.content-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.source-badge {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.source-badge a {
+  display: inline-block;
+  padding: 6px 0;
+  margin: -6px 0;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.source-badge__credit {
+  font-size: 0.8rem;
+}
+
+.source-badge--missing {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+a.btn {
+  color: var(--text);
+  text-decoration: none;
+}
