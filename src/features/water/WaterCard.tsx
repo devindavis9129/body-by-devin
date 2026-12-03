@@ -8,10 +8,12 @@ import "./WaterCard.css";
 interface Props {
   userId: string;
   store: WaterStore;
+  /** Show the "Water" label. Off on the Water screen, which already has the title. */
+  showLabel?: boolean;
 }
 
 // Shows on Today only when the Water goal is picked (the Goal Picker decides that).
-export function WaterCard({ userId, store }: Props) {
+export function WaterCard({ userId, store, showLabel = true }: Props) {
   const [settings, setSettings] = useState<WaterSettings | null>(null);
   const [day, setDay] = useState<WaterDayRecord | null>(null);
   const date = todayKey();
@@ -39,7 +41,7 @@ export function WaterCard({ userId, store }: Props) {
 
   return (
     <section className="water-card" aria-label="Water tracker">
-      <div className="water-label">Water</div>
+      {showLabel && <div className="water-label">Water</div>}
 
       <div className="water-count">
         <span className="water-big">{p.cups}</span> of {p.goalCups} cups

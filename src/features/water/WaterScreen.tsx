@@ -19,7 +19,7 @@ export function WaterScreen() {
   return (
     <>
       <PageHeader title="Water" back backTo="/today" />
-      <WaterCard key={today} userId={data.getUserId()} store={waterStore} />
+      <WaterCard key={today} userId={data.getUserId()} store={waterStore} showLabel={false} />
       {w && (
         <section className="card" aria-label="Today's cups">
           <h2 className="card__title">Today's cups</h2>
