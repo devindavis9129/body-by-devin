@@ -1,11 +1,13 @@
 /* ============ Colors ============ */
 :root {
-  --bg: #f6f5f1;
+  /* Soft mint page background, matched to the Body Map card. */
+  --bg: #e6f4ee;
   --surface: #ffffff;
-  --surface-2: #efeee8;
+  --surface-2: #e3eee9;
+  --field: #f3f9f6;
   --text: #1f2a28;
-  --muted: #5d6966;
-  --border: #e2e0d8;
+  --muted: #55665f;
+  --border: #d5e6de;
   --accent: #3b7a69;
   --accent-text: #ffffff;
   --accent-soft: #e1eee8;
@@ -17,12 +19,13 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #121716;
-    --surface: #1b2120;
-    --surface-2: #242b2a;
+    --bg: #0c1a16;
+    --surface: #15231f;
+    --surface-2: #1f302b;
+    --field: #0f1d19;
     --text: #e7ecea;
-    --muted: #9aa7a4;
-    --border: #2c3533;
+    --muted: #9aaba5;
+    --border: #253632;
     --accent: #7cc2ad;
     --accent-text: #0f1a17;
     --accent-soft: #213430;
@@ -34,12 +37,13 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #121716;
-  --surface: #1b2120;
-  --surface-2: #242b2a;
+  --bg: #0c1a16;
+  --surface: #15231f;
+  --surface-2: #1f302b;
+  --field: #0f1d19;
   --text: #e7ecea;
-  --muted: #9aa7a4;
-  --border: #2c3533;
+  --muted: #9aaba5;
+  --border: #253632;
   --accent: #7cc2ad;
   --accent-text: #0f1a17;
   --accent-soft: #213430;
@@ -283,7 +287,7 @@ a {
   padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: var(--bg);
+  background: var(--field);
   font-size: 17px; /* 16px+ stops iPhone from zooming in on focus */
 }
 
@@ -344,7 +348,7 @@ a {
   gap: 4px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: var(--bg);
+  background: var(--field);
   padding: 0 6px;
 }
 

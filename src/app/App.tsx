@@ -15,7 +15,7 @@ function useApplyTheme(theme: ThemePreference | undefined) {
       (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', dark ? '#121716' : '#f6f5f1');
+      ?.setAttribute('content', dark ? '#0c1a16' : '#e6f4ee');
   }, [theme]);
 }
 

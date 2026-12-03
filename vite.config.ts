@@ -23,7 +23,7 @@ export default defineConfig({
         short_name: 'Body By Devin',
         description: 'A personal daily wellness check-in.',
         theme_color: '#3b7a69',
-        background_color: '#f6f5f1',
+        background_color: '#e6f4ee',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '.',
