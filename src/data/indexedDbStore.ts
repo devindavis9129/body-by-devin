@@ -2,6 +2,8 @@ import Dexie, { type Table } from 'dexie';
 import type { DataStore } from './store';
 import type {
   BackupFile,
+  BodyCheckIn,
+  WorkoutRecord,
   CachedRecord,
   CollectionName,
   DailyLog,
@@ -16,6 +18,9 @@ import {
   newId,
   normalizeDailyLog,
   normalizeSettings,
+  bodyCheckInId,
+  normalizeBodyCheckIn,
+  normalizeWorkout,
   settingsId,
 } from './defaults';
 import { isValidISODate } from '../lib/dates';
@@ -25,6 +30,8 @@ class BodyByDevinDB extends Dexie {
   dailyLogs!: Table<DailyLog, string>;
   settings!: Table<UserSettings, string>;
   cache!: Table<CachedRecord, string>;
+  bodyCheckIns!: Table<BodyCheckIn, string>;
+  workouts!: Table<WorkoutRecord, string>;
 
   constructor(name: string) {
     super(name);
@@ -37,6 +44,11 @@ class BodyByDevinDB extends Dexie {
     // Version 2: cache for outside sources (USDA, Open Food Facts, wger).
     this.version(2).stores({
       cache: 'id, userId, &[userId+key], sourceId, expiresAt',
+    });
+    // Version 3: Body Map check-ins, and workouts (written by a future feature).
+    this.version(3).stores({
+      bodyCheckIns: 'id, userId, [userId+date]',
+      workouts: 'id, userId, [userId+date]',
     });
   }
 }
@@ -159,23 +171,69 @@ export class IndexedDbStore implements DataStore {
     await (sourceId ? mine.filter((r) => r.sourceId === sourceId) : mine).delete();
   }
 
+  // ---------- Body Map ----------
+
+  async getBodyCheckIns(date: ISODate): Promise<BodyCheckIn[]> {
+    return this.db.bodyCheckIns.where('[userId+date]').equals([this.userId, date]).toArray();
+  }
+
+  async saveBodyCheckIn(
+    entry: Pick<BodyCheckIn, 'date' | 'zone' | 'fine' | 'feel' | 'followUps' | 'savedAt'>,
+  ): Promise<BodyCheckIn> {
+    if (!isValidISODate(entry.date)) throw new Error(`Invalid date: ${entry.date}`);
+    const id = bodyCheckInId(this.userId, entry.date, entry.zone);
+    const saved = await this.db.transaction('rw', this.db.bodyCheckIns, async () => {
+      const now = new Date().toISOString();
+      const existing = await this.db.bodyCheckIns.get(id);
+      const record: BodyCheckIn = {
+        id,
+        userId: this.userId,
+        createdAt: existing?.createdAt ?? now,
+        updatedAt: now,
+        date: entry.date,
+        zone: entry.zone,
+        fine: entry.fine,
+        feel: { ...entry.feel },
+        followUps: { ...entry.followUps },
+        savedAt: entry.savedAt,
+      };
+      await this.db.bodyCheckIns.put(record);
+      return record;
+    });
+    this.emit('bodyCheckIns');
+    return saved;
+  }
+
+  async listWorkouts(sinceDate: ISODate): Promise<WorkoutRecord[]> {
+    const rows = await this.db.workouts
+      .where('[userId+date]')
+      .between([this.userId, sinceDate], [this.userId, Dexie.maxKey], true, true)
+      .toArray();
+    return rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  }
+
   // ---------- Backup ----------
 
   async exportAll(): Promise<BackupFile> {
-    const [dailyLogs, settings] = await Promise.all([
+    const mine = <T,>(t: Table<T, string>) => t.where('userId').equals(this.userId).toArray();
+    const [dailyLogs, settings, bodyCheckIns, workouts] = await Promise.all([
       this.listDailyLogs(),
-      this.db.settings.where('userId').equals(this.userId).toArray(),
+      mine(this.db.settings),
+      mine(this.db.bodyCheckIns),
+      mine(this.db.workouts),
     ]);
     return {
       app: 'body-by-devin',
       backupVersion: 1,
       schemaVersion: SCHEMA_VERSION,
       exportedAt: new Date().toISOString(),
-      data: { dailyLogs, settings },
+      data: { dailyLogs, settings, bodyCheckIns, workouts },
     };
   }
 
-  async importAll(file: unknown): Promise<{ dailyLogs: number }> {
+  async importAll(
+    file: unknown,
+  ): Promise<{ dailyLogs: number; bodyCheckIns: number; workouts: number }> {
     const parsed = parseBackup(file);
     // Records are re-assigned to the current user, so a backup made before
     // logins existed can be restored into a real account later.
@@ -186,17 +244,31 @@ export class IndexedDbStore implements DataStore {
     const byDate = new Map(logs.map((l) => [l.date, l]));
     const settingsRaw = parsed.data.settings[0];
     const settings = settingsRaw ? normalizeSettings(settingsRaw, this.userId) : undefined;
+    // Older backups (schema 1) have no body check-ins or workouts; they restore as empty.
+    const checkIns = new Map(
+      parsed.data.bodyCheckIns
+        .map((r) => normalizeBodyCheckIn(r, this.userId))
+        .filter((c): c is BodyCheckIn => c !== null)
+        .map((c) => [c.id, c]),
+    );
+    const workouts = parsed.data.workouts
+      .map((r) => normalizeWorkout(r, this.userId))
+      .filter((w): w is WorkoutRecord => w !== null);
 
-    await this.db.transaction('rw', this.db.dailyLogs, this.db.settings, async () => {
+    const tables = [this.db.dailyLogs, this.db.settings, this.db.bodyCheckIns, this.db.workouts];
+    await this.db.transaction('rw', tables, async () => {
       await this.db.dailyLogs.where('userId').equals(this.userId).delete();
       await this.db.dailyLogs.bulkPut([...byDate.values()]);
       if (settings) {
         await this.db.settings.put(settings);
       }
+      await this.db.bodyCheckIns.where('userId').equals(this.userId).delete();
+      await this.db.bodyCheckIns.bulkPut([...checkIns.values()]);
+      await this.db.workouts.where('userId').equals(this.userId).delete();
+      await this.db.workouts.bulkPut(workouts);
     });
-    this.emit('dailyLogs');
-    this.emit('settings');
-    return { dailyLogs: byDate.size };
+    (['dailyLogs', 'settings', 'bodyCheckIns', 'workouts'] as const).forEach((c) => this.emit(c));
+    return { dailyLogs: byDate.size, bodyCheckIns: checkIns.size, workouts: workouts.length };
   }
 
   /** For tests only. */
@@ -205,8 +277,9 @@ export class IndexedDbStore implements DataStore {
   }
 }
 
+type Rows = Record<string, unknown>[];
 interface RawBackup {
-  data: { dailyLogs: Record<string, unknown>[]; settings: Record<string, unknown>[] };
+  data: { dailyLogs: Rows; settings: Rows; bodyCheckIns: Rows; workouts: Rows };
 }
 
 function isObject(v: unknown): v is Record<string, unknown> {
@@ -221,7 +294,7 @@ function parseBackup(file: unknown): RawBackup {
   if (typeof file.schemaVersion === 'number' && file.schemaVersion > SCHEMA_VERSION) {
     throw new Error('That backup came from a newer version of the app. Update the app first.');
   }
-  const { dailyLogs, settings } = file.data;
+  const { dailyLogs, settings, bodyCheckIns, workouts } = file.data;
   if (!Array.isArray(dailyLogs)) {
     throw new Error('That backup is missing its daily logs.');
   }
@@ -229,6 +302,8 @@ function parseBackup(file: unknown): RawBackup {
     data: {
       dailyLogs: dailyLogs.filter(isObject),
       settings: Array.isArray(settings) ? settings.filter(isObject) : [],
+      bodyCheckIns: Array.isArray(bodyCheckIns) ? bodyCheckIns.filter(isObject) : [],
+      workouts: Array.isArray(workouts) ? workouts.filter(isObject) : [],
     },
   };
 }

@@ -6,12 +6,14 @@ import type { CollectionName, DailyLog, UserSettings } from './types';
 const loaders = {
   settings: () => data.getSettings(),
   dailyLogs: () => data.listDailyLogs(),
-} satisfies Record<CollectionName, () => Promise<unknown>>;
+} satisfies Partial<Record<CollectionName, () => Promise<unknown>>>;
 
-type Loaded<C extends CollectionName> = Awaited<ReturnType<(typeof loaders)[C]>>;
+type LiveCollection = keyof typeof loaders;
+
+type Loaded<C extends LiveCollection> = Awaited<ReturnType<(typeof loaders)[C]>>;
 
 /** Load a collection from the data layer and reload it whenever it changes. */
-function useLive<C extends CollectionName>(collection: C): Loaded<C> | undefined {
+function useLive<C extends LiveCollection>(collection: C): Loaded<C> | undefined {
   const [value, setValue] = useState<Loaded<C>>();
 
   useEffect(() => {

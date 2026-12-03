@@ -79,7 +79,7 @@ describe('backup', () => {
 
     const b = makeStore();
     await b.saveDailyLog('2025-01-01', { notes: 'will be replaced' });
-    expect(await b.importAll(file)).toEqual({ dailyLogs: 1 });
+    expect(await b.importAll(file)).toEqual({ dailyLogs: 1, bodyCheckIns: 0, workouts: 0 });
     const logs = await b.listDailyLogs();
     expect(logs).toHaveLength(1);
     expect(logs[0]).toMatchObject({ date: '2026-12-01', sleepHours: 6.5, cpapHours: 5, bloat: 2, focus: 'Walk' });
@@ -130,9 +130,64 @@ describe('upgrades', () => {
     const s = makeStore();
     await s.putCached({ key: 'a', sourceId: 'wger', payload: 1, ttlMs: 1000 });
     await s.putCached({ key: 'b', sourceId: 'usda-fdc', payload: 2, ttlMs: 1000 });
-    expect(Object.keys((await s.exportAll()).data)).toEqual(['dailyLogs', 'settings']);
+    expect(Object.keys((await s.exportAll()).data).sort()).toEqual(['bodyCheckIns', 'dailyLogs', 'settings', 'workouts']);
     await s.clearCache('wger');
     expect(await s.getCached('a')).toBeUndefined();
     expect(await s.getCached('b')).toBeDefined();
+  });
+});
+
+describe('body map', () => {
+  const entry = (zone: 'neck' | 'hips', extra = {}) => ({
+    date: '2026-12-03',
+    zone,
+    fine: false,
+    feel: { stiff: 'mild' as const },
+    followUps: {},
+    savedAt: '2026-12-03T09:00:00.000Z',
+    ...extra,
+  });
+
+  it('saves one check-in per zone per day, replacing earlier ones', async () => {
+    const s = makeStore();
+    const first = await s.saveBodyCheckIn(entry('neck'));
+    const second = await s.saveBodyCheckIn(entry('neck', { feel: { sore: 'bad' } }));
+    await s.saveBodyCheckIn(entry('hips'));
+    expect(second.id).toBe('local-user:2026-12-03:neck');
+    expect(second.createdAt).toBe(first.createdAt);
+    expect(second.userId).toBe('local-user');
+    const all = await s.getBodyCheckIns('2026-12-03');
+    expect(all).toHaveLength(2);
+    expect(all.find((c) => c.zone === 'neck')?.feel).toEqual({ sore: 'bad' });
+    expect(await s.getBodyCheckIns('2026-12-04')).toEqual([]);
+  });
+
+  it('lists workouts since a date, oldest first (empty until the workout feature exists)', async () => {
+    const s = makeStore();
+    expect(await s.listWorkouts('2026-11-01')).toEqual([]);
+  });
+
+  it('backs up and restores body check-ins and workouts', async () => {
+    const a = makeStore();
+    await a.saveBodyCheckIn(entry('neck', { feel: { pain: 'moderate' }, followUps: { kind: 1 } }));
+    const file = JSON.parse(JSON.stringify(await a.exportAll()));
+    expect(file.schemaVersion).toBe(2);
+    file.data.workouts = [
+      { id: 'w1', userId: 'x', date: '2026-12-01', zones: ['hips', 'not-a-zone'], source: 'manual' },
+      { id: 'w2', date: 'bad', zones: ['hips'] },
+    ];
+    const b = makeStore();
+    expect(await b.importAll(file)).toEqual({ dailyLogs: 0, bodyCheckIns: 1, workouts: 1 });
+    expect((await b.getBodyCheckIns('2026-12-03'))[0]).toMatchObject({ feel: { pain: 'moderate' }, followUps: { kind: 1 } });
+    expect(await b.listWorkouts('2026-11-01')).toEqual([
+      expect.objectContaining({ id: 'w1', userId: 'local-user', zones: ['hips'] }),
+    ]);
+  });
+
+  it('restores older backups that have no body map data', async () => {
+    const s = makeStore();
+    await s.saveBodyCheckIn(entry('neck'));
+    const old = { app: 'body-by-devin', backupVersion: 1, schemaVersion: 1, data: { dailyLogs: [], settings: [] } };
+    expect(await s.importAll(old)).toEqual({ dailyLogs: 0, bodyCheckIns: 0, workouts: 0 });
   });
 });

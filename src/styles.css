@@ -800,3 +800,8 @@ a.btn {
   color: var(--text);
   text-decoration: none;
 }
+
+/* ============ Today: Body Map ============ */
+.today-bodymap {
+  margin-bottom: 20px;
+}

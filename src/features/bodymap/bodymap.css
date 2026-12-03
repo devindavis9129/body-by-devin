@@ -1,0 +1,75 @@
+/* Body Map styles. Everything is scoped under .bm so it can't leak into other features.
+   Light/dark: light-dark() follows the app's color-scheme (set on :root by the
+   Settings theme switch), so .bm must not set its own color-scheme. */
+.bm{
+  --bm-map:light-dark(#d4ebe1,#13261f);--bm-card:light-dark(#fff,#162024);
+  --bm-ink:light-dark(#14212a,#e8eef0);--bm-mute:light-dark(#4f665e,#93aba3);--bm-line:light-dark(#dfe5e8,#2a373c);
+  --bm-brand:light-dark(#0e6e6a,#4fc4bc);--bm-skin:light-dark(#f6faf8,#2c3f39);--bm-none:light-dark(#bfd2c9,#3a5048);
+  --bm-det:light-dark(rgba(20,40,35,.16),rgba(255,255,255,.14));
+  --bm-rest:light-dark(#6d7fe0,#8b9bf0);--bm-ready:light-dark(#2fa58a,#4cc7a8);--bm-heads:light-dark(#f3dd94,#c9b46a);
+  --bm-neg:light-dark(#e9b61f,#f2c443);--bm-hurt:light-dark(#df4a3a,#f0705f);
+  color:var(--bm-ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;
+}
+.bm *{box-sizing:border-box;min-width:0}
+.bm button{font-family:inherit}
+.bm button:focus-visible{outline:3px solid var(--bm-brand);outline-offset:2px}
+
+.bm-card{background:var(--bm-card);border-radius:24px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.05)}
+.bm-map{background:var(--bm-map)}
+.bm-bar{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.bm-seg{display:inline-flex;flex-wrap:wrap;background:rgba(0,0,0,.06);border-radius:999px;padding:3px}
+.bm-seg button{font-weight:600;font-size:14px;border:0;background:none;color:var(--bm-mute);min-height:38px;padding:0 14px;border-radius:999px;cursor:pointer}
+.bm-seg button[aria-pressed=true]{background:var(--bm-card);color:var(--bm-ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+.bm-fig{position:relative;height:min(60vh,460px);min-height:360px;margin-top:6px}
+.bm-fig svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.08))}
+.bm-z{cursor:pointer}
+.bm-z>*{stroke:var(--bm-map);stroke-width:1.6}
+.bm-z:focus{outline:none}
+.bm-z:focus-visible>*{stroke:var(--bm-ink);stroke-width:2.6}
+.bm-base{fill:var(--bm-skin)}
+.bm-det{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1;stroke-linecap:round;pointer-events:none}
+.bm-dots{fill:rgba(255,255,255,.55);pointer-events:none}
+.bm-det2{fill:none;stroke:var(--bm-det);stroke-width:1;stroke-linecap:round;pointer-events:none}
+.bm-view{font:700 10px sans-serif;fill:var(--bm-mute);letter-spacing:.06em}
+.bm-tap{text-align:center;color:var(--bm-mute);font-size:14px;margin:4px 0 0}
+
+.bm-focus{margin-top:14px}
+.bm-focus h2{font-size:17px;margin:0 0 8px;font-weight:800}
+.bm-frow{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--bm-line);font-size:15px}
+.bm-frow:first-of-type{border-top:0}
+.bm-frow b{display:flex;align-items:center;gap:7px}
+.bm-calm{margin:0;color:var(--bm-mute)}
+
+.bm-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:16px 4px 0;font-size:14px}
+.bm-legend div{display:flex;align-items:center;gap:8px}
+.bm-legend small{color:var(--bm-mute);font-size:12px}
+.bm-dot{width:14px;height:14px;border-radius:5px;flex:none;display:inline-block}
+.bm-note{font-size:13px;color:var(--bm-mute);margin:14px 4px 0}
+
+/* check-in bottom sheet */
+.bm-scrim{position:fixed;inset:0;background:rgba(10,20,25,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.bm-sheet{background:var(--bm-card);color:var(--bm-ink);width:100%;max-width:460px;max-height:88vh;overflow-y:auto;border-radius:26px 26px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));animation:bm-up .25s ease-out}
+@keyframes bm-up{from{transform:translateY(40px);opacity:.4}}
+.bm-grab{width:40px;height:5px;border-radius:9px;background:var(--bm-line);margin:0 auto 10px}
+.bm-shead{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.bm-sheet h2{font-size:24px;margin:0;font-weight:800;line-height:1.1}
+.bm-sheet h3{font-size:16px;margin:16px 0 8px}
+.bm-x{border:0;background:rgba(0,0,0,.06);color:var(--bm-ink);width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer;flex:none}
+.bm-status{display:flex;align-items:center;gap:8px;color:var(--bm-mute);font-size:14px;margin:6px 0 16px}
+.bm-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bm-chip{min-height:48px;border-radius:14px;border:1.5px solid var(--bm-line);background:none;color:var(--bm-ink);font-weight:700;font-size:15px;cursor:pointer}
+.bm-chip[aria-pressed=true]{background:var(--bm-ink);color:var(--bm-card);border-color:var(--bm-ink)}
+.bm-chip.bm-fine[aria-pressed=true]{background:var(--bm-ready);border-color:var(--bm-ready);color:#fff}
+.bm-lvl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+.bm-q{margin-top:12px}
+.bm-q p{margin:0 0 6px;font-size:15px}
+.bm-q .bm-seg{display:flex}
+.bm-q .bm-seg button{flex:1}
+.bm-advice{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:15px}
+.bm-advice.warn{background:color-mix(in srgb,var(--bm-hurt) 14%,transparent)}
+.bm-advice.ok{background:color-mix(in srgb,var(--bm-ready) 14%,transparent)}
+.bm-save{margin-top:18px;width:100%;min-height:52px;border:0;border-radius:16px;background:var(--bm-brand);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+.bm-save:disabled{opacity:.4;cursor:default}
+
+@media (prefers-reduced-motion:reduce){.bm *,.bm *::before,.bm *::after{animation:none!important;transition:none!important}}

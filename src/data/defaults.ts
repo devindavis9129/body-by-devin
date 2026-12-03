@@ -1,7 +1,18 @@
-import type { DailyLog, DailyLogFields, Rating, UserSettings } from './types';
+import type {
+  BodyCheckIn,
+  DailyLog,
+  DailyLogFields,
+  Feeling,
+  FollowUpKey,
+  Level,
+  Rating,
+  UserSettings,
+  WorkoutRecord,
+  ZoneId,
+} from './types';
 
 /** Bump this when the shape of stored records changes, and add a migration. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /** The only user for now. Replaced by a real account id once logins exist. */
 export const LOCAL_USER_ID = 'local-user';
@@ -100,5 +111,78 @@ export function normalizeSettings(raw: Record<string, unknown>, userId: string):
     onboardedAt: asString(raw.onboardedAt) || null,
     waterGoalCups: goal && goal > 0 ? goal : base.waterGoalCups,
     theme,
+  };
+}
+
+// ---------- Body Map ----------
+
+export const ZONE_ID_LIST: readonly ZoneId[] = [
+  'neck', 'shoulders', 'chest', 'arms', 'back', 'core',
+  'hips', 'glutes', 'quads', 'hamstrings', 'calves',
+];
+const FEELINGS: readonly Feeling[] = ['stiff', 'sore', 'pain'];
+const LEVELS: readonly Level[] = ['mild', 'moderate', 'bad'];
+const FOLLOW_UP_KEYS: readonly FollowUpKey[] = ['kind', 'where', 'long', 'move', 'nerve'];
+
+const isZone = (v: unknown): v is ZoneId => ZONE_ID_LIST.includes(v as ZoneId);
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+export function bodyCheckInId(userId: string, date: string, zone: ZoneId): string {
+  return `${userId}:${date}:${zone}`;
+}
+
+/** Clean up an imported body check-in. Returns null if it can't be used. */
+export function normalizeBodyCheckIn(raw: Record<string, unknown>, userId: string): BodyCheckIn | null {
+  const date = asString(raw.date);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !isZone(raw.zone)) return null;
+  const feel: BodyCheckIn['feel'] = {};
+  if (isRecord(raw.feel)) {
+    for (const f of FEELINGS) {
+      const lvl = raw.feel[f];
+      if (LEVELS.includes(lvl as Level)) feel[f] = lvl as Level;
+    }
+  }
+  const followUps: BodyCheckIn['followUps'] = {};
+  if (isRecord(raw.followUps)) {
+    for (const k of FOLLOW_UP_KEYS) {
+      const v = asNumberOrNull(raw.followUps[k]);
+      if (v !== null && v >= 0) followUps[k] = Math.floor(v);
+    }
+  }
+  const now = new Date().toISOString();
+  return {
+    id: bodyCheckInId(userId, date, raw.zone),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    date,
+    zone: raw.zone,
+    fine: raw.fine === true,
+    feel,
+    followUps,
+    savedAt: asString(raw.savedAt) || now,
+  };
+}
+
+/** Clean up an imported workout. Returns null if it can't be used. */
+export function normalizeWorkout(raw: Record<string, unknown>, userId: string): WorkoutRecord | null {
+  const date = asString(raw.date);
+  const zones = Array.isArray(raw.zones) ? raw.zones.filter(isZone) : [];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || zones.length === 0) return null;
+  const now = new Date().toISOString();
+  const intensity =
+    raw.intensity === 'light' || raw.intensity === 'moderate' || raw.intensity === 'hard'
+      ? raw.intensity
+      : undefined;
+  return {
+    id: asString(raw.id) || newId(),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    date,
+    zones,
+    ...(intensity ? { intensity } : {}),
+    source: asString(raw.source) || 'import',
   };
 }

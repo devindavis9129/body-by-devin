@@ -1,0 +1,49 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { bodyMapStore, type BodyMapStore } from './data';
+import { SAMPLE_DAYS, daysSinceWorked, localDay, todaysFocus, zoneStatus, ZONE_IDS } from './logic';
+import type { BodyCheckIn, ZoneId, ZoneStatus } from './types';
+
+const LOOKBACK_DAYS = 30;
+
+export function useBodyMap(userId: string, opts: { store?: BodyMapStore; sample?: boolean } = {}) {
+  const store = opts.store ?? bodyMapStore;
+  const [today, setToday] = useState(localDay());
+  const [checkIns, setCheckIns] = useState<Partial<Record<ZoneId, BodyCheckIn>>>({});
+  const [days, setDays] = useState<Record<ZoneId, number | null>>(() => daysSinceWorked([]));
+  const [loading, setLoading] = useState(true);
+
+  // Roll over to a new day if the app stays open past midnight.
+  useEffect(() => {
+    const t = setInterval(() => setToday(localDay()), 60_000);
+    return () => clearInterval(t);
+  }, []);
+
+  const load = useCallback(async () => {
+    const since = new Date(); since.setDate(since.getDate() - LOOKBACK_DAYS);
+    const [ci, wk] = await Promise.all([
+      store.getCheckIns(userId, today).catch(() => []),
+      store.getWorkouts(userId, localDay(since)).catch(() => []),
+    ]);
+    setCheckIns(Object.fromEntries(ci.map(c => [c.zone, c])));
+    setDays(opts.sample ? SAMPLE_DAYS : daysSinceWorked(wk, today));
+    setLoading(false);
+  }, [store, userId, today, opts.sample]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const save = useCallback(async (zone: ZoneId, draft: Pick<BodyCheckIn, 'fine' | 'feel' | 'followUps'>) => {
+    const saved = await store.saveCheckIn(userId, {
+      date: today, zone, fine: draft.fine, feel: draft.feel, followUps: draft.followUps,
+      savedAt: new Date().toISOString(),
+    });
+    setCheckIns(prev => ({ ...prev, [zone]: saved }));
+  }, [store, userId, today]);
+
+  const statuses = useMemo(
+    () => Object.fromEntries(ZONE_IDS.map(z => [z, zoneStatus(days[z], checkIns[z])])) as Record<ZoneId, ZoneStatus>,
+    [days, checkIns],
+  );
+  const focus = useMemo(() => todaysFocus(days, checkIns), [days, checkIns]);
+
+  return { loading, days, checkIns, statuses, focus, save, reload: load };
+}

@@ -64,6 +64,39 @@ export interface UserSettings extends BaseRecord {
   theme: ThemePreference;
 }
 
+// ---------- Body Map (shared with Tracker and Check-ins features) ----------
+
+export type ZoneId =
+  | 'neck' | 'shoulders' | 'chest' | 'arms' | 'back' | 'core'
+  | 'hips' | 'glutes' | 'quads' | 'hamstrings' | 'calves';
+
+export type Feeling = 'stiff' | 'sore' | 'pain';
+export type Level = 'mild' | 'moderate' | 'bad';
+export type FollowUpKey = 'kind' | 'where' | 'long' | 'move' | 'nerve';
+
+/** One body check-in for one zone on one day. A re-check-in replaces the earlier one. */
+export interface BodyCheckIn extends BaseRecord {
+  /** Always `${userId}:${date}:${zone}`. */
+  id: string;
+  date: ISODate;
+  zone: ZoneId;
+  fine: boolean;
+  feel: Partial<Record<Feeling, Level>>;
+  /** Index of the chosen answer for each follow-up question. */
+  followUps: Partial<Record<FollowUpKey, number>>;
+  /** ISO time the user tapped Save. */
+  savedAt: string;
+}
+
+/** A workout. Written by the future workout check-in feature; the Body Map only reads these. */
+export interface WorkoutRecord extends BaseRecord {
+  date: ISODate;
+  zones: ZoneId[];
+  intensity?: 'light' | 'moderate' | 'hard';
+  /** e.g. 'checkin-box', 'manual' */
+  source: string;
+}
+
 /** The shape of an exported backup file. */
 export interface BackupFile {
   app: 'body-by-devin';
@@ -75,6 +108,9 @@ export interface BackupFile {
   data: {
     dailyLogs: DailyLog[];
     settings: UserSettings[];
+    /** Added in schema version 2. Older backups don't have these. */
+    bodyCheckIns: BodyCheckIn[];
+    workouts: WorkoutRecord[];
   };
 }
 
@@ -96,4 +132,4 @@ export interface CachedRecord<T = unknown> extends BaseRecord {
 }
 
 /** Names of the record collections, used for change notifications. */
-export type CollectionName = 'dailyLogs' | 'settings';
+export type CollectionName = 'dailyLogs' | 'settings' | 'bodyCheckIns' | 'workouts';

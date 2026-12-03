@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { PageHeader } from '../../ui/PageHeader';
 import { HistoryIcon, SettingsIcon } from '../../ui/icons';
 import { formatLongDate, todayISO } from '../../lib/dates';
+import { data } from '../../data';
+import { BodyMap } from '../bodymap';
 import { DailyLogEditor, SaveIndicator } from './DailyLogEditor';
 import type { SaveStatus } from './useAutoSave';
 
@@ -52,6 +54,10 @@ export function TodayScreen() {
           </>
         }
       />
+      {/* `sample` shows fake training colors until the workout check-in feature exists. */}
+      <div className="today-bodymap">
+        <BodyMap userId={data.getUserId()} sample />
+      </div>
       <div className="today-intro">
         <p className="nudge">{nudge}</p>
         <SaveIndicator status={status} />

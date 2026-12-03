@@ -80,7 +80,8 @@ src/
   lib/dates.ts          date helpers (local "YYYY-MM-DD" dates)
   ui/                   shared building blocks: Card, Stepper, RatingSlider, icons...
   features/
-    today/              daily log (working)
+    today/              daily log (working), with the Body Map on top
+    bodymap/            tappable body map check-in (see its README)
     history/            past days list (working, opened from Today)
     settings/           theme, water goal, backup/restore, about
     sources/            list of trusted sources (opened from Settings)
@@ -135,13 +136,17 @@ Every stored record has these fields, so adding real user accounts later needs n
 {
   "app": "body-by-devin",
   "backupVersion": 1,
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "exportedAt": "2026-12-03T17:00:00.000Z",
-  "data": { "dailyLogs": [ ... ], "settings": [ ... ] }
+  "data": { "dailyLogs": [ ... ], "settings": [ ... ], "bodyCheckIns": [ ... ], "workouts": [ ... ] }
 }
 ```
 
 Restoring **replaces** all current data (after a confirm). Imported records are assigned to the current user, and missing fields are filled with defaults, so older backups keep working.
+
+**`bodyCheckIns`**: one per user per day per body zone (id `<userId>:<date>:<zone>`). Fields: `date`, `zone` (neck, shoulders, chest, arms, back, core, hips, glutes, quads, hamstrings, calves), `fine`, `feel` (stiff/sore/pain, each mild/moderate/bad), `followUps` (answers to the pain questions), `savedAt`. Written by the Body Map.
+
+**`workouts`**: `date`, `zones`, optional `intensity` (light/moderate/hard), `source`. Read by the Body Map; written by a future workout feature.
 
 **`cache`**: saved copies of data pulled from USDA, Open Food Facts, and wger, so lookups work offline and stay under request limits. Each record has `userId`, `key` (like `fdc:food:171688`), `sourceId`, `fetchedAt`, `expiresAt`, and `payload`. Not included in backups, since it can always be pulled again. Request counters for rate limits live here too.
 
