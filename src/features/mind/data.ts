@@ -61,3 +61,19 @@ export function buzz(on: boolean, ms = 35): void {
 
 /** Toggle one item in a list of picks. */
 export const toggleIn = (list: string[], x: string): string[] => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
+
+/** An on-device voice, or null. Online voices are skipped on purpose (local-first). */
+export function localVoice(): SpeechSynthesisVoice | null {
+  try {
+    const v = window.speechSynthesis.getVoices().filter((x) => x.localService);
+    return v.find((x) => /^en/i.test(x.lang)) ?? v[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+
+/** Save the whole Life Map. */
+export function saveLifeMap(map: import('../../data').LifeMap): Promise<unknown> {
+  return inOrder(() => data.saveMindPrefs({ lifeMap: map }));
+}

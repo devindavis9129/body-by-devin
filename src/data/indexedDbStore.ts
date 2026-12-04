@@ -678,7 +678,7 @@ export class IndexedDbStore implements DataStore {
   }
 
   async saveMindPrefs(
-    p: Partial<Pick<MindPrefsRecord, 'starterSeen' | 'starterAnswers' | 'starterKit' | 'vibrate' | 'skillSettings'>>,
+    p: Partial<Pick<MindPrefsRecord, 'starterSeen' | 'starterAnswers' | 'starterKit' | 'vibrate' | 'skillSettings' | 'lifeMap'>>,
   ): Promise<MindPrefsRecord> {
     const saved = await this.db.transaction('rw', this.db.mindPrefs, async () => {
       const now = new Date().toISOString();

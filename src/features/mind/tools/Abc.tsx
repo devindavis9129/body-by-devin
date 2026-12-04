@@ -8,19 +8,9 @@ import { todayISO } from '../../../lib/dates';
 import { PageHeader } from '../../../ui/PageHeader';
 import { COPE_WHEN, FAMILIES, GOOD_THINGS, SMALL_WINS, copeLines } from '../feelings';
 import { BUILT_SKILLS, SKILLS } from '../skills';
-import { buzz, logSession, toggleIn } from '../data';
+import { buzz, localVoice, logSession, toggleIn } from '../data';
 import { CrisisLink, Options, SkillDone, TextLine, WhyThisWorks } from '../parts';
 import type { ToolProps } from '../SkillScreen';
-
-/** An on-device voice, or null. Online voices are skipped on purpose (local-first). */
-function localVoice(): SpeechSynthesisVoice | null {
-  try {
-    const v = window.speechSynthesis.getVoices().filter((x) => x.localService);
-    return v.find((x) => /^en/i.test(x.lang)) ?? v[0] ?? null;
-  } catch {
-    return null;
-  }
-}
 
 function daysAgo(n: number): string {
   const d = new Date();

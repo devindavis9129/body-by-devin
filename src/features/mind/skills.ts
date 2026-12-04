@@ -266,7 +266,7 @@ export const SKILLS: Skill[] = [
  * Skills that work in the app so far. The rest show as "Coming soon" until
  * they're built (Mind is being moved over from the preview section by section).
  */
-export const BUILT_SKILLS: ReadonlySet<string> = new Set(['lx', 'anb', 'g', 'bs', 'da', 'stop', 'tipp', 'acc', 'ra', 'urge', 'solve', 'chain', 'facts', 'tr', 'traps', 'name', 'opp', 'please', 'abc', 'wm', 'ba']);
+export const BUILT_SKILLS: ReadonlySet<string> = new Set(['lx', 'anb', 'g', 'bs', 'da', 'stop', 'tipp', 'acc', 'ra', 'urge', 'solve', 'chain', 'facts', 'tr', 'traps', 'name', 'opp', 'please', 'abc', 'wm', 'ba', 'talk', 'give', 'fast', 'map']);
 
 /** Trusted sources behind each built skill's "Why this works" (see src/content/sources.ts). */
 export const SKILL_SOURCES: Record<string, { sourceIds: SourceId[]; sourceUrl?: string }> = {
@@ -291,6 +291,10 @@ export const SKILL_SOURCES: Record<string, { sourceIds: SourceId[]; sourceUrl?: 
   abc: { sourceIds: ['abct', 'linehan-dbt'], sourceUrl: 'https://www.abct.org/fact-sheets/dialectical-behavior-therapy/' },
   wm: { sourceIds: ['abct', 'linehan-dbt'], sourceUrl: 'https://www.abct.org/fact-sheets/dialectical-behavior-therapy/' },
   ba: { sourceIds: ['abct', 'linehan-dbt'], sourceUrl: 'https://www.abct.org/fact-sheets/dialectical-behavior-therapy/' },
+  talk: { sourceIds: ['abct', 'linehan-dbt'], sourceUrl: 'https://www.abct.org/fact-sheets/dialectical-behavior-therapy/' },
+  give: { sourceIds: ['abct', 'linehan-dbt'], sourceUrl: 'https://www.abct.org/fact-sheets/dialectical-behavior-therapy/' },
+  fast: { sourceIds: ['abct', 'linehan-dbt'], sourceUrl: 'https://www.abct.org/fact-sheets/dialectical-behavior-therapy/' },
+  map: { sourceIds: ['act-harris'], sourceUrl: 'https://www.actmindfully.com.au/free-stuff/' },
 };
 
 const byId = new Map(SKILLS.map((s) => [s.id, s]));

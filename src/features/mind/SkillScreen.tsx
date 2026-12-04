@@ -23,6 +23,8 @@ import { NameEmotion } from './tools/NameEmotion';
 import { OppositeAction } from './tools/OppositeAction';
 import { Please } from './tools/Please';
 import { BothAndTool, WiseMind } from './tools/WiseMind';
+import { PlanConversation, QuickCheck } from './tools/Talk';
+import { LifeMapTool } from './tools/LifeMapTool';
 
 /** Each skill screen gets Mind settings as they were when it opened, so setup starts with your last picks. */
 export type ToolProps = { skill: Skill; initial: MindPrefsRecord | null };
@@ -49,6 +51,10 @@ const TOOLS: Record<string, ComponentType<ToolProps>> = {
   abc: Abc,
   wm: WiseMind,
   ba: BothAndTool,
+  talk: PlanConversation,
+  give: QuickCheck,
+  fast: QuickCheck,
+  map: LifeMapTool,
 };
 
 export function SkillScreen() {

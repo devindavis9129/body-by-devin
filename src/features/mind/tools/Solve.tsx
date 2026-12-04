@@ -235,7 +235,7 @@ export function Solve({ skill }: ToolProps) {
                 <p className="mind-reflect">This one doesn't fit what matters to you{vals.length ? ` (${vals.join(', ')})` : ''}. Still the move?</p>
               )}
               {chosen && involvesSomeone(chosen.text) && BUILT_SKILLS.has('talk') && (
-                <Link to="/mind/s/talk" state={{ about: what.trim() }} className="btn btn--block">
+                <Link to="/mind/s/talk" state={{ about: what.trim() }} className="btn btn--block" onClick={() => void finish(true)}>
                   Plan the conversation (DEARMAN)
                 </Link>
               )}

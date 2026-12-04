@@ -425,7 +425,13 @@ describe('mind', () => {
     expect(await a.getMindPrefs()).toBeUndefined();
     await a.saveMindPrefs({ starterSeen: true, starterKit: ['lx', 'stop', 'lx'] });
     const p = await a.saveMindPrefs({ skillSettings: { lx: { len: 3, pace: 'std', bad: { x: 1 } as never } } });
-    expect(p).toMatchObject({ starterSeen: true, starterKit: ['lx', 'stop'], vibrate: true, skillSettings: { lx: { len: 3, pace: 'std' } } });
+    expect(p).toMatchObject({ starterSeen: true, starterKit: ['lx', 'stop'], vibrate: true, skillSettings: { lx: { len: 3, pace: 'std' } }, lifeMap: null });
+    const lm = await a.saveMindPrefs({
+      lifeMap: { values: ['Family', 'Family'], struggles: ['Anxiety'], away: [], toward: [{ text: 'Call mom', source: '' }, { text: 'Call mom', source: 'x' }], setupDone: true, weeks: { '2026-11-30': { move: 'Call mom', done: true, feel: 'smaller' }, bad: { move: 'x', done: true, feel: '' } }, shrink: true, reflections: ['a', 'b', 'c'], dismissed: [] },
+    });
+    expect(lm.lifeMap).toMatchObject({ values: ['Family'], toward: [{ text: 'Call mom', source: 'Mine' }], weeks: { '2026-11-30': { done: true, feel: 'smaller' } } });
+    expect(Object.keys(lm.lifeMap!.weeks)).toEqual(['2026-11-30']);
+    expect((await a.saveMindPrefs({ vibrate: false })).lifeMap?.values).toEqual(['Family']);
     const s1 = await a.addMindSession({ date: '2026-12-04', skillId: 'lx', minutes: 3, completed: true, helped: null });
     const s2 = await a.addMindSession({ date: '2026-12-04', skillId: 'da', minutes: 1, completed: true, helped: null, feelings: ['Anxious', 'Anxious', ' '], note: ' text a friend ' });
     expect(s2).toMatchObject({ feelings: ['Anxious'], note: 'text a friend' });

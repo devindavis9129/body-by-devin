@@ -153,7 +153,7 @@ export interface DataStore {
   getMindPrefs(): Promise<MindPrefsRecord | undefined>;
   /** Change some Mind settings; the rest are kept. */
   saveMindPrefs(
-    p: Partial<Pick<MindPrefsRecord, 'starterSeen' | 'starterAnswers' | 'starterKit' | 'vibrate' | 'skillSettings'>>,
+    p: Partial<Pick<MindPrefsRecord, 'starterSeen' | 'starterAnswers' | 'starterKit' | 'vibrate' | 'skillSettings' | 'lifeMap'>>,
   ): Promise<MindPrefsRecord>;
   /** Mind skill sessions, newest first. */
   listMindSessions(): Promise<MindSession[]>;

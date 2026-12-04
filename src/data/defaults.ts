@@ -23,6 +23,7 @@ import type {
   MindSession,
   MindHelped,
   MindDetails,
+  LifeMap,
   MealEntry,
   MealFeel,
   SavedMeal,
@@ -614,6 +615,42 @@ export function normalizeMindPrefs(raw: Record<string, unknown>, userId: string)
       : [],
     vibrate: raw.vibrate !== false,
     skillSettings,
+    lifeMap: normalizeLifeMap(raw.lifeMap),
+  };
+}
+
+const strList = (v: unknown, max = 40, len = 120): string[] =>
+  Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x.trim() !== '').map((x) => x.trim().slice(0, len)))].slice(0, max) : [];
+
+/** Clean up a saved Life Map. null if there isn't one. */
+export function normalizeLifeMap(raw: unknown): LifeMap | null {
+  if (!isRecord(raw)) return null;
+  const weeks: LifeMap['weeks'] = {};
+  if (isRecord(raw.weeks)) {
+    for (const [k, w] of Object.entries(raw.weeks)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !isRecord(w)) continue;
+      const feel = w.feel === 'bigger' || w.feel === 'same' || w.feel === 'smaller' ? w.feel : '';
+      weeks[k] = { move: asString(w.move).slice(0, 200), done: w.done === true, feel };
+    }
+  }
+  const toward = Array.isArray(raw.toward)
+    ? raw.toward
+        .filter(isRecord)
+        .map((t) => ({ text: asString(t.text).trim().slice(0, 200), source: asString(t.source).slice(0, 40) || 'Mine' }))
+        .filter((t, i, a) => t.text && a.findIndex((x) => x.text === t.text) === i)
+        .slice(0, 60)
+    : [];
+  const r = Array.isArray(raw.reflections) ? raw.reflections : [];
+  return {
+    values: strList(raw.values),
+    struggles: strList(raw.struggles),
+    away: strList(raw.away),
+    toward,
+    setupDone: raw.setupDone === true,
+    weeks,
+    shrink: raw.shrink !== false,
+    reflections: [0, 1, 2].map((i) => asString(r[i]).slice(0, 1000)) as [string, string, string],
+    dismissed: strList(raw.dismissed, 200, 200),
   };
 }
 

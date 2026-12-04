@@ -36,7 +36,7 @@ Journal and PIN lock: see the project doc mind-journal-and-lock.md.
 - One optional tap: "Did that help?" Yes / A little / Not really (saved on the session). Then "Why this works" (collapsed, with source badge and Learn more links), Done (back to the section) or Go again, and the 988 line.
 
 ## Data (schema version 11)
-- mindPrefs (one per user): starterSeen, starterAnswers, starterKit, vibrate, skillSettings (last setup picks per skill).
+- mindPrefs (one per user): starterSeen, starterAnswers, starterKit, vibrate, skillSettings (last setup picks per skill), lifeMap (values, struggles, away, toward with source, setupDone, weeks by Monday date { move, done, feel }, shrink, reflections, dismissed).
 - mindSessions: date, skillId, minutes, completed, helped, feelings (chips), note (short private line), details (skill picks, e.g. urge surfing { urge, spot, feel, wave, waveSec, outcome }, STOP { wants, move }, TIPP { method }, ACCEPTS { letter, pick }, radical acceptance { what, change, statement, turns }). Trends reads counts and ratings only, never typed text (see the project doc trends-mind-handoff.md).
 - Both are in backups. Backups made before Mind leave Mind data alone on restore.
 
@@ -58,5 +58,5 @@ Journal and PIN lock: see the project doc mind-journal-and-lock.md.
 3. Ride it out: STOP, TIPP, ACCEPTS, radical acceptance, urge surfing: DONE (Dec 4). Check-back reminders (ACCEPTS, Solve it) wait for the Reminders feature. "Solve it" buttons pass the "Name it" line along (router state `about`) for when Solve it is built.
 4. Figure out what happened: Solve it, chain analysis, Check the facts, thought record, thinking traps deck: DONE (Dec 4). Skill-to-skill links (Solve it, break the chain, Check the facts next steps) only show skills that are built, so Opposite action, PLEASE, Name the emotion and Plan a conversation appear automatically as they ship. Typed text for these skills is saved as a private summary in the session note; Life Map toward moves from Solve it wait for Life Map.
 5. Feelings: Name the emotion, opposite action, PLEASE, ABC (cope ahead read-aloud uses on-device voices only), Wise Mind, Both/and: DONE (Dec 4). PLEASE reads today's body map, Food card, How I feel sleep, movement and water, and only asks what's missing; the optional substances answer is the only new data. Reminders (opposite action check-back, cope ahead reminder) wait for the Reminders feature.
-6. Deal with people + Life Map.
+6. Deal with people + Life Map: Plan a conversation (by text: copyable message; in person: talking points + on-device read-aloud), GIVE and FAST checks, Life Map (saved in mindPrefs.lifeMap; toward-move inbox pulls from Solve it, opposite action values moves, dropping anchor, ABC, and conversations; weekly move + look-back; optional shrinking struggles; Reflection and growth chart): DONE (Dec 4). All 25 skills are now in the app.
 7. Journal + PIN lock (PIN plugs into the app shell).

@@ -306,6 +306,35 @@ export interface MindPrefsRecord extends BaseRecord {
   vibrate: boolean;
   /** Last setup picks per skill (for example long exhale length and pace), so they stick. */
   skillSettings: Record<string, Record<string, string | number | boolean>>;
+  /** Life Map (ACT Matrix). null until it's set up. Added Dec 2026. */
+  lifeMap: LifeMap | null;
+}
+
+/** One week on the Life Map. Key is the Monday of that week (YYYY-MM-DD). */
+export interface LifeMapWeek {
+  /** This week's one toward move. */
+  move: string;
+  done: boolean;
+  /** "The struggles feel...", the user's own weekly rating. */
+  feel: '' | 'bigger' | 'same' | 'smaller';
+}
+
+/** Life Map: values (bottom right), struggles inside (bottom left), away moves (top left), toward moves (top right). */
+export interface LifeMap {
+  values: string[];
+  struggles: string[];
+  away: string[];
+  /** Toward moves, with where each came from ("Solve it", "Mine"...). */
+  toward: { text: string; source: string }[];
+  /** First-time setup finished. */
+  setupDone: boolean;
+  weeks: Record<ISODate, LifeMapWeek>;
+  /** Optional: struggles box grows or shrinks with the weekly rating. */
+  shrink: boolean;
+  /** "Reflection and growth" answers (latest). */
+  reflections: [string, string, string];
+  /** Inbox suggestions the user waved off, so they don't come back. */
+  dismissed: string[];
 }
 
 /** One use of a Mind skill. Trends reads counts and ratings only, never what was typed. */
