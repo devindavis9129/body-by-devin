@@ -29,16 +29,17 @@ Feelings: Name the emotion, opposite action, PLEASE, ABC, Wise Mind, Both/and.
 Deal with people: Plan a conversation (DEARMAN with GIVE and FAST built in), GIVE check, FAST check.
 Live my values: Life Map (ACT Matrix).
 Journal and PIN lock: see mind-journal-and-lock.md.
-- Skill catalog with approved "Why this works" text and links: src/features/mind/skills.ts. BUILT_SKILLS lists what works in the app; the rest show "Coming soon".
+- Skill catalog with approved "Why this works" text and links: src/features/mind/skills.ts. BUILT_SKILLS lists what works in the app (all 25 as of Dec 4).
 - Cues: vibration on by default (Mind settings), user can turn it off.
 
 ## Shared skill ending
 - One optional tap: "Did that help?" Yes / A little / Not really (saved on the session). Then "Why this works" (collapsed, with source badge and Learn more links), Done (back to the section) or Go again, and the 988 line.
 
-## Data (schema version 11)
+## Data (schema version 12)
 - mindPrefs (one per user): starterSeen, starterAnswers, starterKit, vibrate, skillSettings (last setup picks per skill), lifeMap (values, struggles, away, toward with source, setupDone, weeks by Monday date { move, done, feel }, shrink, reflections, dismissed).
 - mindSessions: date, skillId, minutes, completed, helped, feelings (chips), note (short private line), details (skill picks, e.g. urge surfing { urge, spot, feel, wave, waveSec, outcome }, STOP { wants, move }, TIPP { method }, ACCEPTS { letter, pick }, radical acceptance { what, change, statement, turns }). Trends reads counts and ratings only, never typed text (see the project doc trends-mind-handoff.md).
-- Both are in backups. Backups made before Mind leave Mind data alone on restore.
+- journalEntries: date, kind (free/prompt), prompt, text, mood. Private writing.
+- All are in backups. Backups made before Mind or the journal leave that data alone on restore. The PIN is never in backups.
 
 ## Safety
 - Quiet "Need more than this? Call or text 988" on every Mind screen. Louder box for heavy starter answers.
@@ -60,3 +61,10 @@ Journal and PIN lock: see mind-journal-and-lock.md.
 5. Feelings: Name the emotion, opposite action, PLEASE, ABC (cope ahead read-aloud uses on-device voices only), Wise Mind, Both/and: DONE (Dec 4). PLEASE reads today's body map, Food card, How I feel sleep, movement and water, and only asks what's missing; the optional substances answer is the only new data. Reminders (opposite action check-back, cope ahead reminder) wait for the Reminders feature.
 6. Deal with people + Life Map: Plan a conversation (by text: copyable message; in person: talking points + on-device read-aloud), GIVE and FAST checks, Life Map (saved in mindPrefs.lifeMap; toward-move inbox pulls from Solve it, opposite action values moves, dropping anchor, ABC, and conversations; weekly move + look-back; optional shrinking struggles; Reflection and growth chart): DONE (Dec 4). All 25 skills are now in the app.
 7. Journal + PIN lock: DONE (Dec 4). See mind-journal-and-lock.md.
+
+## Still to do
+- Reminders feature: ACCEPTS, Solve it, opposite action and conversation check-backs; cope ahead reminder before the event.
+- How I feel hook (How I feel chat): after the daily check-in, suggest one Mind skill that fits; favor skills rated "Did that help: Yes."
+- 988 gets more visible if Mood is 1 several days in a row (Devin decides prominence).
+- Trends (Trends chat): see trends-mind-handoff.md.
+- Later ideas: safety plan builder, silly-voice defusion, record-your-own-voice, optional feedback survey, parked skills (IMPROVE, self-soothe, pros and cons, worry time, and others).
