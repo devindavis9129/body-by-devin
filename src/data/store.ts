@@ -17,6 +17,9 @@ import type {
   MovementPrefsRecord,
   SavedWorkout,
   RunSession,
+  MindPrefsRecord,
+  MindSession,
+  MindHelped,
   MealEntry,
   MealFeel,
   FoodPrefsRecord,
@@ -39,6 +42,7 @@ export interface ImportCounts {
   mealEntries: number;
   savedWorkouts: number;
   runSessions: number;
+  mindSessions: number;
 }
 
 /**
@@ -143,6 +147,19 @@ export interface DataStore {
   listRunSessions(): Promise<RunSession[]>;
   addRunSession(r: Omit<RunSession, 'id' | 'userId' | 'createdAt' | 'updatedAt'>): Promise<RunSession>;
   deleteRunSession(id: string): Promise<void>;
+
+  // Mind
+  /** Mind settings, or undefined if never saved. */
+  getMindPrefs(): Promise<MindPrefsRecord | undefined>;
+  /** Change some Mind settings; the rest are kept. */
+  saveMindPrefs(
+    p: Partial<Pick<MindPrefsRecord, 'starterSeen' | 'starterAnswers' | 'starterKit' | 'vibrate' | 'skillSettings'>>,
+  ): Promise<MindPrefsRecord>;
+  /** Mind skill sessions, newest first. */
+  listMindSessions(): Promise<MindSession[]>;
+  addMindSession(s: Pick<MindSession, 'date' | 'skillId' | 'minutes' | 'completed' | 'helped'>): Promise<MindSession>;
+  /** Set (or clear, with null) the "Did that help?" answer. */
+  setMindSessionHelped(id: string, helped: MindHelped | null): Promise<void>;
 
   // Food
   /** All of this user's meals, newest date first, then newest logged first. */

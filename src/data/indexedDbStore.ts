@@ -19,6 +19,9 @@ import type {
   MovementPrefsRecord,
   SavedWorkout,
   RunSession,
+  MindPrefsRecord,
+  MindSession,
+  MindHelped,
   MealEntry,
   MealFeel,
   FoodPrefsRecord,
@@ -59,6 +62,9 @@ import {
   normalizeMovementPrefs,
   normalizeSavedWorkout,
   normalizeRunSession,
+  normalizeMindPrefs,
+  normalizeMindSession,
+  mindPrefsId,
   foodPrefsId,
   normalizeMealEntry,
   normalizeFoodPrefs,
@@ -83,6 +89,8 @@ class BodyByDevinDB extends Dexie {
   movementPrefs!: Table<MovementPrefsRecord, string>;
   savedWorkouts!: Table<SavedWorkout, string>;
   runSessions!: Table<RunSession, string>;
+  mindPrefs!: Table<MindPrefsRecord, string>;
+  mindSessions!: Table<MindSession, string>;
   mealEntries!: Table<MealEntry, string>;
   foodPrefs!: Table<FoodPrefsRecord, string>;
 
@@ -174,6 +182,11 @@ class BodyByDevinDB extends Dexie {
     // Version 12: Runner sessions (walk-to-run plan on the Move tab).
     this.version(12).stores({
       runSessions: 'id, userId, [userId+date]',
+    });
+    // Version 13: the Mind tab (settings, starter kit, and one record per skill used).
+    this.version(13).stores({
+      mindPrefs: 'id, userId',
+      mindSessions: 'id, userId, [userId+date]',
     });
   }
 }
@@ -658,6 +671,50 @@ export class IndexedDbStore implements DataStore {
     return record;
   }
 
+  // ---------- Mind ----------
+
+  async getMindPrefs(): Promise<MindPrefsRecord | undefined> {
+    return this.db.mindPrefs.get(mindPrefsId(this.userId));
+  }
+
+  async saveMindPrefs(
+    p: Partial<Pick<MindPrefsRecord, 'starterSeen' | 'starterAnswers' | 'starterKit' | 'vibrate' | 'skillSettings'>>,
+  ): Promise<MindPrefsRecord> {
+    const saved = await this.db.transaction('rw', this.db.mindPrefs, async () => {
+      const now = new Date().toISOString();
+      const existing = await this.getMindPrefs();
+      const record = normalizeMindPrefs(
+        { ...existing, ...p, createdAt: existing?.createdAt ?? now, updatedAt: now },
+        this.userId,
+      )!;
+      await this.db.mindPrefs.put(record);
+      return record;
+    });
+    this.emit('mindPrefs');
+    return saved;
+  }
+
+  async listMindSessions(): Promise<MindSession[]> {
+    const rows = await this.db.mindSessions.where('userId').equals(this.userId).toArray();
+    return rows.sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
+  }
+
+  async addMindSession(m: Pick<MindSession, 'date' | 'skillId' | 'minutes' | 'completed' | 'helped'>): Promise<MindSession> {
+    const now = new Date().toISOString();
+    const record = normalizeMindSession({ ...m, id: newId(), createdAt: now, updatedAt: now }, this.userId);
+    if (!record) throw new Error('That skill session is missing its date or skill.');
+    await this.db.mindSessions.put(record);
+    this.emit('mindSessions');
+    return record;
+  }
+
+  async setMindSessionHelped(id: string, helped: MindHelped | null): Promise<void> {
+    const found = await this.db.mindSessions.get(id);
+    if (!found || found.userId !== this.userId) return;
+    await this.db.mindSessions.put({ ...found, helped, updatedAt: new Date().toISOString() });
+    this.emit('mindSessions');
+  }
+
   async deleteRunSession(id: string): Promise<void> {
     const found = await this.db.runSessions.get(id);
     if (!found || found.userId !== this.userId) return;
@@ -749,6 +806,8 @@ export class IndexedDbStore implements DataStore {
       foodPrefs,
       savedWorkouts,
       runSessions,
+      mindPrefs,
+      mindSessions,
     ] =
       await Promise.all([
         this.listDailyLogs(),
@@ -768,6 +827,8 @@ export class IndexedDbStore implements DataStore {
         mine(this.db.foodPrefs),
         mine(this.db.savedWorkouts),
         mine(this.db.runSessions),
+        mine(this.db.mindPrefs),
+        mine(this.db.mindSessions),
       ]);
     return {
       app: 'body-by-devin',
@@ -779,6 +840,8 @@ export class IndexedDbStore implements DataStore {
         waterSettings, waterDays, movementEntries, movementPrefs, spotCheckIns, mealEntries, foodPrefs,
         savedWorkouts,
         runSessions,
+        mindPrefs,
+        mindSessions,
       },
     };
   }
@@ -888,6 +951,17 @@ export class IndexedDbStore implements DataStore {
     const foodPrefsRaw = parsed.data.foodPrefs[0];
     const foodPrefs = foodPrefsRaw ? normalizeFoodPrefs(foodPrefsRaw, this.userId) : null;
 
+    // Mind. Backups made before the Mind tab keep the Mind data on this device.
+    const hasMind = parsed.hasMind;
+    const mindSessions = new Map(
+      parsed.data.mindSessions
+        .map((r) => normalizeMindSession(r, this.userId))
+        .filter((m): m is MindSession => m !== null)
+        .map((m) => [m.id, m]),
+    );
+    const mindPrefsRaw = parsed.data.mindPrefs[0];
+    const mindPrefs = mindPrefsRaw ? normalizeMindPrefs(mindPrefsRaw, this.userId) : null;
+
     const tables = [
       this.db.dailyLogs,
       this.db.settings,
@@ -906,6 +980,8 @@ export class IndexedDbStore implements DataStore {
       this.db.foodPrefs,
       this.db.savedWorkouts,
       this.db.runSessions,
+      this.db.mindPrefs,
+      this.db.mindSessions,
     ];
     await this.db.transaction('rw', tables, async () => {
       await this.db.dailyLogs.where('userId').equals(this.userId).delete();
@@ -945,6 +1021,11 @@ export class IndexedDbStore implements DataStore {
         await this.db.runSessions.where('userId').equals(this.userId).delete();
         await this.db.runSessions.bulkPut([...runSessions.values()]);
       }
+      if (hasMind) {
+        await this.db.mindSessions.where('userId').equals(this.userId).delete();
+        await this.db.mindSessions.bulkPut([...mindSessions.values()]);
+        if (mindPrefs) await this.db.mindPrefs.put(mindPrefs);
+      }
       if (hasFood) {
         await this.db.mealEntries.where('userId').equals(this.userId).delete();
         await this.db.mealEntries.bulkPut([...mealEntries.values()]);
@@ -970,6 +1051,8 @@ export class IndexedDbStore implements DataStore {
         'foodPrefs',
         'savedWorkouts',
         'runSessions',
+        'mindPrefs',
+        'mindSessions',
       ] as const
     ).forEach((c) => this.emit(c));
     return {
@@ -985,6 +1068,7 @@ export class IndexedDbStore implements DataStore {
       mealEntries: hasFood ? mealEntries.size : 0,
       savedWorkouts: hasSavedWorkouts ? savedWorkouts.size : 0,
       runSessions: hasRuns ? runSessions.size : 0,
+      mindSessions: hasMind ? mindSessions.size : 0,
     };
   }
 
@@ -1009,6 +1093,8 @@ interface RawBackup {
   hasRuns: boolean;
   /** False for backups made before the Food card existed. */
   hasFood: boolean;
+  /** False for backups made before the Mind tab existed. */
+  hasMind: boolean;
   data: {
     dailyLogs: Rows;
     settings: Rows;
@@ -1027,6 +1113,8 @@ interface RawBackup {
     foodPrefs: Rows;
     savedWorkouts: Rows;
     runSessions: Rows;
+    mindPrefs: Rows;
+    mindSessions: Rows;
   };
 }
 
@@ -1060,6 +1148,8 @@ function parseBackup(file: unknown): RawBackup {
     foodPrefs,
     savedWorkouts,
     runSessions,
+    mindPrefs,
+    mindSessions,
   } = file.data;
   const rows = (v: unknown): Rows => (Array.isArray(v) ? v.filter(isObject) : []);
   if (!Array.isArray(dailyLogs)) {
@@ -1072,6 +1162,7 @@ function parseBackup(file: unknown): RawBackup {
     hasFood: Array.isArray(mealEntries),
     hasSavedWorkouts: Array.isArray(savedWorkouts),
     hasRuns: Array.isArray(runSessions),
+    hasMind: Array.isArray(mindSessions) || Array.isArray(mindPrefs),
     hasQuotes: Array.isArray(quotePrefs) || Array.isArray(quoteDays) || Array.isArray(quoteFavorites),
     data: {
       dailyLogs: rows(dailyLogs),
@@ -1091,6 +1182,8 @@ function parseBackup(file: unknown): RawBackup {
       foodPrefs: rows(foodPrefs),
       savedWorkouts: rows(savedWorkouts),
       runSessions: rows(runSessions),
+      mindPrefs: rows(mindPrefs),
+      mindSessions: rows(mindSessions),
     },
   };
 }

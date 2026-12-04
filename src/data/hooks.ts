@@ -12,6 +12,8 @@ import type {
   MovementPrefsRecord,
   SavedWorkout,
   RunSession,
+  MindPrefsRecord,
+  MindSession,
   MealEntry,
   FoodPrefsRecord,
 } from './types';
@@ -29,6 +31,8 @@ const loaders = {
   movementPrefs: async () => (await data.getMovementPrefs()) ?? null,
   savedWorkouts: () => data.listSavedWorkouts(),
   runSessions: () => data.listRunSessions(),
+  mindPrefs: async () => (await data.getMindPrefs()) ?? null,
+  mindSessions: () => data.listMindSessions(),
   mealEntries: () => data.listMealEntries(),
   foodPrefs: async () => (await data.getFoodPrefs()) ?? null,
 } satisfies Partial<Record<CollectionName, () => Promise<unknown>>>;
@@ -119,4 +123,14 @@ export function useSavedWorkouts(): SavedWorkout[] | undefined {
 /** Runner sessions, newest first. undefined while loading. */
 export function useRunSessions(): RunSession[] | undefined {
   return useLive('runSessions');
+}
+
+/** Mind settings. undefined while loading, null if never saved. */
+export function useMindPrefs(): MindPrefsRecord | null | undefined {
+  return useLive('mindPrefs');
+}
+
+/** Mind skill sessions, newest first. undefined while loading. */
+export function useMindSessions(): MindSession[] | undefined {
+  return useLive('mindSessions');
 }

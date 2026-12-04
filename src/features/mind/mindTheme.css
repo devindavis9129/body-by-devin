@@ -1,0 +1,70 @@
+/*
+ * Mind tab palette: lavender and sky (Devin, Dec 4). Only screens inside .mind-theme change.
+ * Light: pale sky page, cards that fade lavender to sky. Dark: deep violet with pastel accents.
+ */
+.mind-theme {
+  --accent: #7a64c2;
+  --accent-text: #ffffff;
+  --accent-soft: #ebe4fa;
+  --surface: #e3e4fa;
+  --surface-2: #f1ecfd;
+  --field: #f6f3fe;
+  --text: #2a2540;
+  --muted: #5f5978;
+  --border: #c9d3ef;
+  --mind-lav: #f1ecfd;
+  --mind-sky: #e2f0fd;
+  --mind-sky-strong: #4f8fc0;
+  --mind-link: #5b46a8;
+  --mind-card: linear-gradient(165deg, #e2dcfa 0%, #d6e3fa 55%, #cfe6fb 100%);
+  --mind-orb: radial-gradient(circle at 38% 32%, #d4ebfc, #a9d3f2 35%, #c6b6ea 72%, #8a76c4 100%);
+  --mind-warn: #c4627a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .mind-theme {
+    --accent: #c6b6ea;
+    --accent-text: #1d1830;
+    --accent-soft: #2d2742;
+    --surface: #1f1c2c;
+    --surface-2: #29243a;
+    --field: #1a1726;
+    --text: #f4f2fb;
+    --muted: #a9a3c0;
+    --border: #302b42;
+    --mind-lav: #29243a;
+    --mind-sky: #22395a;
+    --mind-sky-strong: #a9d3f2;
+    --mind-link: #d6c9f2;
+    --mind-card: #1f1c2c;
+    --mind-warn: #f4b7c5;
+  }
+}
+:root[data-theme='dark'] .mind-theme {
+  --accent: #c6b6ea;
+  --accent-text: #1d1830;
+  --accent-soft: #2d2742;
+  --surface: #1f1c2c;
+  --surface-2: #29243a;
+  --field: #1a1726;
+  --text: #f4f2fb;
+  --muted: #a9a3c0;
+  --border: #302b42;
+  --mind-lav: #29243a;
+  --mind-sky: #22395a;
+  --mind-sky-strong: #a9d3f2;
+  --mind-link: #d6c9f2;
+  --mind-card: #1f1c2c;
+  --mind-warn: #f4b7c5;
+}
+.mind-theme { color: var(--text); }
+.mind-theme .card { background: var(--mind-card); }
+.mind-theme .link-btn,
+.mind-theme a:not(.btn):not(.mind-row):not(.mind-tile) { color: var(--mind-link); }
+.mind-theme .segmented { background: var(--accent-soft); }
+
+/* Page background on Mind screens. */
+html.mind-page { --bg: #d9e9f8; }
+@media (prefers-color-scheme: dark) {
+  html.mind-page:not([data-theme='light']) { --bg: #16141f; }
+}
+html.mind-page[data-theme='dark'] { --bg: #16141f; }

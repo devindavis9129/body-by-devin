@@ -1,0 +1,98 @@
+/* Mind tab layout. Colors come from mindTheme.css. */
+.mind-label { font-weight: 650; margin-bottom: 8px; }
+.mind-muted { color: var(--muted); }
+.mind-small { font-size: 0.9rem; margin-top: 6px; }
+.mind-foot { text-align: center; }
+.mind-988 { color: var(--muted); font-size: 0.9rem; text-align: center; }
+.mind-988--loud {
+  text-align: left; color: var(--text); font-size: 0.95rem;
+  background: var(--surface-2); border: 1.5px solid var(--mind-warn); border-radius: 14px; padding: 12px 14px;
+}
+
+/* Option chips */
+.mind-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.mind-opt {
+  min-height: 48px; padding: 8px 14px; border-radius: 14px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); font-weight: 600; text-align: left; cursor: pointer;
+  display: inline-flex; flex-direction: column; justify-content: center; text-decoration: none;
+}
+.mind-opt span { font-size: 0.78rem; font-weight: 500; color: var(--muted); line-height: 1.2; }
+.mind-opt.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.mind-opt.is-on span { color: var(--accent-text); opacity: 0.85; }
+
+/* Rows and tiles */
+.mind-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 64px;
+  padding: 12px 14px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--text); text-decoration: none;
+}
+.mind-row > span:first-child { display: flex; flex-direction: column; }
+.mind-row--pinned { flex-direction: column; align-items: flex-start; justify-content: center; border: 1.5px solid var(--accent); background: var(--mind-card); }
+.mind-row--soon { opacity: 0.7; flex-direction: column; align-items: flex-start; justify-content: center; }
+.mind-row__name { display: block; font-weight: 650; }
+.mind-row__sub { display: block; color: var(--muted); font-size: 0.9rem; line-height: 1.35; }
+.mind-soon {
+  display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--muted); vertical-align: middle; margin-left: 4px;
+}
+.mind-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.mind-tile {
+  min-height: 132px; padding: 14px 12px; border-radius: 18px; border: 1px solid var(--border);
+  background: var(--mind-lav); color: var(--text); text-decoration: none;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+}
+.mind-tile:nth-child(4n + 2), .mind-tile:nth-child(4n + 3) { background: var(--mind-sky); }
+.mind-tile b { font-size: 1.02rem; line-height: 1.2; }
+.mind-tile span { font-size: 0.82rem; color: var(--muted); line-height: 1.3; }
+.mind-tile i { font-style: normal; font-size: 0.75rem; font-weight: 700; color: var(--mind-link); }
+.mind-tile:active, .mind-row:active { transform: scale(0.98); }
+
+/* Starter kit results */
+.mind-pick { flex-direction: row; align-items: flex-start; gap: 10px; }
+.mind-pick__text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.mind-pick__x { min-height: 44px; padding: 8px 12px; font-size: 0.9rem; }
+.mind-ctrl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Setup */
+.mind-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.mind-tag { font-size: 0.75rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.mind-tag--need { background: var(--mind-sky); color: var(--mind-link); }
+.mind-custom { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+.mind-switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px;
+  border: 0; background: none; padding: 0; text-align: left; cursor: pointer; color: var(--text);
+}
+.mind-switch small { display: block; color: var(--muted); font-size: 0.85rem; }
+.mind-switch__tog { width: 50px; height: 30px; border-radius: 999px; background: var(--border); position: relative; flex: none; transition: background 0.2s; }
+.mind-switch__tog::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+  background: #fff; transition: transform 0.2s;
+}
+.mind-switch[aria-checked='true'] .mind-switch__tog { background: var(--accent); }
+.mind-switch[aria-checked='true'] .mind-switch__tog::after { transform: translateX(20px); }
+
+/* Why this works */
+.mind-why { border-top: 1px solid var(--border); padding-top: 12px; }
+.mind-why summary { font-weight: 650; cursor: pointer; min-height: 32px; }
+.mind-why p { margin-top: 8px; }
+.mind-why__more { font-size: 0.9rem; color: var(--muted); }
+
+/* Breathing circle */
+.mind-run__top { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.9rem; }
+.mind-stage { position: relative; display: grid; place-items: center; min-height: min(80vw, 330px); }
+.mind-ring { position: absolute; width: min(72vw, 300px); aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed var(--border); }
+.mind-orb {
+  width: min(72vw, 300px); aspect-ratio: 1; border-radius: 50%; background: var(--mind-orb);
+  box-shadow: 0 0 60px rgb(185 166 227 / 0.35), inset 0 -18px 40px rgb(74 61 122 / 0.27);
+  transform: scale(0.42); will-change: transform;
+}
+.mind-say { position: absolute; display: flex; flex-direction: column; align-items: center; color: #1d1830; pointer-events: none; }
+.mind-say b { font-size: 1.5rem; }
+.mind-say span { font-size: 2.6rem; font-weight: 800; line-height: 1; }
+.mind-cue { text-align: center; color: var(--muted); min-height: 1.5em; }
+.mind-done__head { font-size: 1.35rem; font-weight: 700; }
+.mind-ack { color: var(--muted); font-size: 0.9rem; min-height: 1.3em; margin-top: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mind-tile:active, .mind-row:active { transform: none; }
+}

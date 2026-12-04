@@ -91,7 +91,8 @@ src/
     settings/           theme, water goal, backup/restore, about
     sources/            list of trusted sources (opened from Settings)
     food/               Food card on Today (Eat better goal): quick-tap meals, saved meals; Food tab still a placeholder; see claude/food-today-spec.md
-    trends/ mind/ reminders/   placeholders ("Coming soon")
+    mind/               Mind tab (lavender and sky look): starter questions, 2 x 3 section grid, skills (long-exhale breathing so far; the rest show "Coming soon"); see claude/mind-tab-spec.md
+    trends/ reminders/  placeholders ("Coming soon")
 ```
 
 Tech: React + TypeScript + Vite, Dexie (IndexedDB), vite-plugin-pwa (offline), React Router with hash URLs (`/#/today`) so it works on GitHub Pages and inside a future Capacitor app without server setup.

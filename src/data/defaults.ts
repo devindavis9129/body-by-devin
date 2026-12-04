@@ -19,6 +19,9 @@ import type {
   SavedWorkout,
   RunSession,
   RunSoreSpot,
+  MindPrefsRecord,
+  MindSession,
+  MindHelped,
   MealEntry,
   MealFeel,
   SavedMeal,
@@ -35,7 +38,7 @@ import type {
 } from './types';
 
 /** Bump this when the shape of stored records changes, and add a migration. */
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 
 /** The only user for now. Replaced by a real account id once logins exist. */
 export const LOCAL_USER_ID = 'local-user';
@@ -566,6 +569,70 @@ export function normalizeRunSession(raw: Record<string, unknown>, userId: string
     completed: raw.completed !== false,
     effort: raw.effort === 'easy' || raw.effort === 'hard' ? raw.effort : 'okay',
     sore: Array.isArray(raw.sore) ? [...new Set(raw.sore.filter((x): x is RunSoreSpot => RUN_SORE.includes(x as RunSoreSpot)))] : [],
+  };
+}
+
+// ---------- Mind ----------
+
+export function mindPrefsId(userId: string): string {
+  return `mindPrefs:${userId}`;
+}
+
+const isHelped = (v: unknown): v is MindHelped => v === 'yes' || v === 'little' || v === 'no';
+
+/** Clean up imported Mind settings. Returns null if it can't be used. */
+export function normalizeMindPrefs(raw: Record<string, unknown>, userId: string): MindPrefsRecord | null {
+  if (!isRecord(raw)) return null;
+  const now = new Date().toISOString();
+  const answers: Record<string, string[]> = {};
+  if (isRecord(raw.starterAnswers)) {
+    for (const [k, v] of Object.entries(raw.starterAnswers)) {
+      if (Array.isArray(v)) answers[k] = v.filter((x): x is string => typeof x === 'string' && x !== '');
+    }
+  }
+  const skillSettings: Record<string, Record<string, string | number | boolean>> = {};
+  if (isRecord(raw.skillSettings)) {
+    for (const [k, v] of Object.entries(raw.skillSettings)) {
+      if (!isRecord(v)) continue;
+      const clean: Record<string, string | number | boolean> = {};
+      for (const [f, x] of Object.entries(v)) {
+        if (typeof x === 'string' || typeof x === 'boolean' || (typeof x === 'number' && Number.isFinite(x))) clean[f] = x;
+      }
+      skillSettings[k] = clean;
+    }
+  }
+  return {
+    id: mindPrefsId(userId),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    starterSeen: raw.starterSeen === true,
+    starterAnswers: answers,
+    starterKit: Array.isArray(raw.starterKit)
+      ? [...new Set(raw.starterKit.filter((x): x is string => typeof x === 'string' && x !== ''))].slice(0, 8)
+      : [],
+    vibrate: raw.vibrate !== false,
+    skillSettings,
+  };
+}
+
+/** Clean up an imported Mind session. Returns null if it can't be used. */
+export function normalizeMindSession(raw: Record<string, unknown>, userId: string): MindSession | null {
+  const date = asString(raw.date);
+  const skillId = asString(raw.skillId);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !skillId) return null;
+  const minutes = asNumberOrNull(raw.minutes);
+  const now = new Date().toISOString();
+  return {
+    id: asString(raw.id) || newId(),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    date,
+    skillId,
+    minutes: minutes && minutes > 0 ? Math.round(minutes) : 0,
+    completed: raw.completed !== false,
+    helped: isHelped(raw.helped) ? raw.helped : null,
   };
 }
 

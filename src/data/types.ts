@@ -289,6 +289,37 @@ export interface SavedWorkout extends BaseRecord {
   steps: { moveId: string; dose: string }[];
 }
 
+// ---------- Mind (Mind tab, written by src/features/mind) ----------
+
+/** "Did that help?" at the end of a Mind skill. null = not answered. */
+export type MindHelped = 'yes' | 'little' | 'no';
+
+/** Mind settings. One per user (id `mindPrefs:<userId>`). */
+export interface MindPrefsRecord extends BaseRecord {
+  /** True once the starter questions were finished or skipped, so they don't open again. */
+  starterSeen: boolean;
+  /** Starter question answers (question id to picked option ids). Empty if skipped. */
+  starterAnswers: Record<string, string[]>;
+  /** Skill ids pinned as "Your starter kit", in order. */
+  starterKit: string[];
+  /** Vibration cues during skills. */
+  vibrate: boolean;
+  /** Last setup picks per skill (for example long exhale length and pace), so they stick. */
+  skillSettings: Record<string, Record<string, string | number | boolean>>;
+}
+
+/** One use of a Mind skill. Trends reads counts and ratings only, never what was typed. */
+export interface MindSession extends BaseRecord {
+  date: ISODate;
+  /** Skill id, for example "lx" (long exhale). */
+  skillId: string;
+  /** Minutes spent, rounded (0 for under 30 seconds). */
+  minutes: number;
+  /** False when ended early. */
+  completed: boolean;
+  helped: MindHelped | null;
+}
+
 // ---------- Food (Today's Food card, written by src/features/food) ----------
 
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
@@ -381,6 +412,9 @@ export interface BackupFile {
     savedWorkouts: SavedWorkout[];
     /** Added in schema version 10. Older backups keep runs on the device. */
     runSessions: RunSession[];
+    /** Added in schema version 11. Older backups keep Mind data on the device. */
+    mindPrefs: MindPrefsRecord[];
+    mindSessions: MindSession[];
   };
 }
 
@@ -419,4 +453,6 @@ export type CollectionName =
   | 'mealEntries'
   | 'foodPrefs'
   | 'savedWorkouts'
-  | 'runSessions';
+  | 'runSessions'
+  | 'mindPrefs'
+  | 'mindSessions';

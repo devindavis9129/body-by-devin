@@ -27,9 +27,24 @@ Every feature chat pulls health and fitness facts from this list. Anything not o
 | Source | Use | Can the app pull data? | License / rules |
 |---|---|---|---|
 | VA Whole Health (va.gov/WHOLEHEALTH) | Mindfulness, grounding, guided meditation ideas | No | US gov. Link out to audio/video rather than rehosting |
+| VA National Center for PTSD apps (Mindfulness Coach, PTSD Coach, CBT-i Coach) | Model for gradual self-guided practice; tool ideas | No | US gov. Paraphrase and cite. Mindfulness Coach has pilot RCT support |
+| VA Moving Forward (veterantraining.va.gov/movingforward) | Problem-solving model and "Learn more" link for Solve it. Added Dec 4 | No | US gov. Free, anonymous. Link out |
+| NCCIH (NIH), meditation, mindfulness and relaxation pages | Evidence check and safety notes (about 8% negative effects, similar to therapy) | No | US gov, cite it |
+| NIMH (nimh.nih.gov) | Plain-language psychoeducation | No | US gov, cite it |
+| SAMHSA / 988 Lifeline | Safety floor and crisis link | No | US gov. Link out |
+| National Domestic Violence Hotline (thehotline.org) | Safety link in radical acceptance ("Someone is hurting me"). Added Dec 4 | No | Link out; show call and text numbers |
+| UCLA Mindful free guided meditations | Audio practices (body scan, working with difficulties, etc.) | Link or stream only | CC BY-NC-ND 4.0: credit, no edits, non-commercial. Revisit if the app charges |
+| Cleveland Clinic Health Essentials (health.clevelandclinic.org) | Plain-language "Learn more" pages (e.g., 5-4-3-2-1 grounding). Added Dec 4 | No | Read only. Link out, don't copy |
+| Greater Good in Action (ggia.berkeley.edu, UC Berkeley) | "Learn more" pages for mindfulness practices (e.g., body scan) with research summaries. Added Dec 4 | No | Read only. Link out, don't copy |
+| ABCT fact sheets (abct.org, Association for Behavioral and Cognitive Therapies) | Plain-language "Learn more" pages for DBT/CBT skills (e.g., STOP links to the DBT fact sheet). Added Dec 4 | No | Read only. Link out, don't copy |
+| UW Addictive Behaviors Research Center, MBRP (depts.washington.edu/abrc/mbrp) | Urge surfing and mindfulness-based relapse prevention "Learn more." Added Dec 4 | No | Read only. Link out, don't copy |
+| Beck Institute (CBT) | Reference for thought records and cognitive restructuring | No | Read only. Write the tool in our own words |
+| Linehan, DBT Skills Training (Guilford) | Reference for STOP, TIPP and other skills | No | Copyrighted, personal use only. Skill names fine; all text in our own words |
+| Russ Harris / ACBS (ACT) | Reference for dropping anchor, defusion, values; free resources page OK as a "Learn more" link | No | Worksheets personal use only. Use the ideas, write our own version |
 
 ## Ground rules
 - Paraphrase in the app's own voice. Always show the source name and link.
 - Never copy text or images from read-only sources.
 - No crash diets, no extreme restriction, no medical diagnosis. Point to a doctor when NIDDK's red flags apply.
+- Mind tools are self-help, not therapy. 988 stays one tap away. Cautions only where there's real physical risk (e.g., TIPP cold water); no generic warning lines on each skill (Devin's call, Dec 4).
 - Skipped on purpose: paid/influencer mobility programs (e.g., GMB). Hip and shoulder progressions are built in-house using ACE and wger as references.

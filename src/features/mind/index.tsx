@@ -1,22 +1,20 @@
 import type { FeatureManifest } from '../../app/featureTypes';
-import { ComingSoon } from '../../ui/ComingSoon';
 import { MindIcon } from '../../ui/icons';
+import { MindTheme } from './MindTheme';
+import { MindHome } from './MindHome';
+import { ShelfScreen } from './ShelfScreen';
+import { SkillScreen } from './SkillScreen';
+import { StarterScreen } from './StarterScreen';
 
-// Placeholder. Replace ComingSoon with this feature's real screens when it's built.
+// The Mind tab: coping skills (DBT, CBT, ACT, mindfulness). Specs: claude/mind-tab-spec.md in the project.
 export const mindFeature: FeatureManifest = {
   id: 'mind',
   title: 'Mind',
   nav: { label: 'Mind', icon: MindIcon, path: '/mind', order: 50 },
   routes: [
-    {
-      path: '/mind',
-      element: (
-        <ComingSoon
-          title="Mind"
-          icon={MindIcon}
-          blurb="Quick tools for a better frame of mind, like breathing and reframes."
-        />
-      ),
-    },
+    { path: '/mind', element: <MindTheme><MindHome /></MindTheme> },
+    { path: '/mind/start', element: <MindTheme><StarterScreen /></MindTheme> },
+    { path: '/mind/shelf/:shelfId', element: <MindTheme><ShelfScreen /></MindTheme> },
+    { path: '/mind/s/:skillId', element: <MindTheme><SkillScreen /></MindTheme> },
   ],
 };
