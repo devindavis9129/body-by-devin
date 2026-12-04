@@ -9,6 +9,11 @@ import { BodyScan } from './tools/BodyScan';
 import { BreathSkill } from './tools/BreathSkill';
 import { DroppingAnchor } from './tools/DroppingAnchor';
 import { Grounding } from './tools/Grounding';
+import { Accepts } from './tools/Accepts';
+import { RadicalAcceptance } from './tools/RadicalAcceptance';
+import { Stop } from './tools/Stop';
+import { Tipp } from './tools/Tipp';
+import { UrgeSurfing } from './tools/UrgeSurfing';
 
 /** Each skill screen gets Mind settings as they were when it opened, so setup starts with your last picks. */
 export type ToolProps = { skill: Skill; initial: MindPrefsRecord | null };
@@ -19,6 +24,11 @@ const TOOLS: Record<string, ComponentType<ToolProps>> = {
   g: Grounding,
   bs: BodyScan,
   da: DroppingAnchor,
+  stop: Stop,
+  tipp: Tipp,
+  acc: Accepts,
+  ra: RadicalAcceptance,
+  urge: UrgeSurfing,
 };
 
 export function SkillScreen() {

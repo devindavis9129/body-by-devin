@@ -429,18 +429,22 @@ describe('mind', () => {
     const s1 = await a.addMindSession({ date: '2026-12-04', skillId: 'lx', minutes: 3, completed: true, helped: null });
     const s2 = await a.addMindSession({ date: '2026-12-04', skillId: 'da', minutes: 1, completed: true, helped: null, feelings: ['Anxious', 'Anxious', ' '], note: ' text a friend ' });
     expect(s2).toMatchObject({ feelings: ['Anxious'], note: 'text a friend' });
-    expect(s1).toMatchObject({ feelings: [], note: '' });
+    expect(s1).toMatchObject({ feelings: [], note: '', details: {} });
+    const s3 = await a.addMindSession({ date: '2026-12-04', skillId: 'urge', minutes: 4, completed: true, helped: null, details: { urge: 'Smoke or vape', wave: [8, 6, 3], rode: true, bad: { x: 1 } as never } });
+    expect(s3.details).toEqual({ urge: 'Smoke or vape', wave: [8, 6, 3], rode: true });
     await a.setMindSessionHelped(s1.id, 'little');
+    await a.setMindSessionNote(s1.id, '  after the call  ');
+    expect((await a.listMindSessions()).find((x) => x.id === s1.id)?.note).toBe('after the call');
     expect((await a.listMindSessions()).find((x) => x.id === s1.id)).toMatchObject({ skillId: 'lx', helped: 'little', userId: 'local-user' });
 
     const file = JSON.parse(JSON.stringify(await a.exportAll()));
     const b = makeStore('other-user');
-    expect(await b.importAll(file)).toMatchObject({ mindSessions: 2 });
+    expect(await b.importAll(file)).toMatchObject({ mindSessions: 3 });
     expect(await b.getMindPrefs()).toMatchObject({ starterKit: ['lx', 'stop'], userId: 'other-user' });
 
     // A backup from before Mind existed leaves Mind data alone.
     const old = { app: 'body-by-devin', backupVersion: 1, schemaVersion: 10, data: { dailyLogs: [], settings: [] } };
     await b.importAll(old);
-    expect(await b.listMindSessions()).toHaveLength(2);
+    expect(await b.listMindSessions()).toHaveLength(3);
   });
 });

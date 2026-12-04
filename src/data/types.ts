@@ -322,7 +322,14 @@ export interface MindSession extends BaseRecord {
   feelings: string[];
   /** A short typed line, like Dropping anchor's "one small thing worth doing next". Private: never shown in Trends. */
   note: string;
+  /**
+   * Skill-specific picks, e.g. urge surfing's { urge, spot, wave: [ratings], waveSec: [seconds], outcome }
+   * or STOP's { move, wants: [...] }. Labels and numbers for Trends; typed text goes in `note`.
+   */
+  details: MindDetails;
 }
+
+export type MindDetails = Record<string, string | number | boolean | string[] | number[]>;
 
 // ---------- Food (Today's Food card, written by src/features/food) ----------
 

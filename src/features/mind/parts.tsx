@@ -1,10 +1,10 @@
 // Small pieces shared by Mind screens.
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { MindHelped } from '../../data';
 import { SourceBadge } from '../../content/SourceBadge';
 import { SKILL_SOURCES, type Skill } from './skills';
-import { setHelped } from './data';
+import { buzz, setHelped } from './data';
 
 /** The quiet 988 line. Always somewhere on Mind screens. */
 export function CrisisLink({ loud = false }: { loud?: boolean }) {
@@ -112,12 +112,17 @@ export function SkillDone({
   detail,
   sessionId,
   onAgain,
+  againLabel = 'Go again',
+  children,
 }: {
   skill: Skill;
   headline: string;
   detail: string;
   sessionId: string | null;
   onAgain: () => void;
+  againLabel?: string;
+  /** Extra things for this skill (next steps, safety boxes), shown above "Did that help?". */
+  children?: ReactNode;
 }) {
   const [helped, setH] = useState<MindHelped | null>(null);
   const pick = (h: MindHelped) => {
@@ -129,6 +134,7 @@ export function SkillDone({
     <section className="card mind-done" aria-live="polite">
       <h2 className="mind-done__head">{headline}</h2>
       <p className="mind-muted">{detail}</p>
+      {children}
       <div>
         <p className="mind-label">Did that help?</p>
         <Options label="Did that help?" options={HELP} value={helped ? [helped] : []} onPick={(id) => pick(id as MindHelped)} />
@@ -140,10 +146,153 @@ export function SkillDone({
           Done
         </Link>
         <button type="button" className="btn btn--block" onClick={onAgain}>
-          Go again
+          {againLabel}
         </button>
       </div>
       <CrisisLink />
     </section>
+  );
+}
+
+/** "You don't have to ride this one alone": shown when someone picks "Hurt myself". They can keep going. */
+export function Safe988() {
+  return (
+    <div className="mind-988 mind-988--loud" role="note">
+      You don't have to ride this one alone.{' '}
+      <strong>
+        <a href="tel:988">Call</a> or <a href="sms:988">text</a> 988
+      </strong>{' '}
+      (Suicide &amp; Crisis Lifeline), any time.{' '}
+      <a href="https://988lifeline.org/" target="_blank" rel="noopener noreferrer">
+        988lifeline.org
+      </a>
+      <br />A safety plan builder is coming to the Mind tab. You can keep going here too.
+    </div>
+  );
+}
+
+/** Radical acceptance, "Someone is hurting me". */
+export function DvHotline() {
+  return (
+    <div className="mind-988 mind-988--loud" role="note">
+      Accepting reality never means putting up with being hurt. You deserve to be safe.
+      <br />
+      <br />
+      <strong>National Domestic Violence Hotline</strong>
+      <br />
+      <a href="tel:18007997233">Call 1-800-799-7233</a> or <a href="sms:88788&body=START">text START to 88788</a>
+      <br />
+      <a href="https://www.thehotline.org/" target="_blank" rel="noopener noreferrer">
+        thehotline.org
+      </a>
+    </div>
+  );
+}
+
+const RING_C = 2 * Math.PI * 88;
+const fmt = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}:${String(Math.ceil(s) % 60).padStart(2, '0')}` : String(Math.ceil(s)));
+
+/** A countdown ring. Calls onTick with seconds passed and onEnd once when it runs out. */
+export function Ring({
+  seconds,
+  vibrate,
+  paused = false,
+  onTick,
+  onEnd,
+}: {
+  seconds: number;
+  vibrate: boolean;
+  paused?: boolean;
+  onTick?: (elapsed: number) => void;
+  onEnd: () => void;
+}) {
+  const [left, setLeft] = useState(seconds);
+  const arc = useRef<SVGCircleElement>(null);
+  const cb = useRef({ onTick, onEnd, paused });
+  useEffect(() => {
+    cb.current = { onTick, onEnd, paused };
+  });
+  useEffect(() => {
+    let elapsed = 0;
+    let last = performance.now();
+    let done = false;
+    const id = window.setInterval(() => {
+      const now = performance.now();
+      if (!cb.current.paused) elapsed += now - last;
+      last = now;
+      const e = elapsed / 1000;
+      setLeft(Math.max(0, seconds - e));
+      arc.current?.setAttribute('stroke-dashoffset', String(RING_C * Math.min(1, e / seconds)));
+      cb.current.onTick?.(e);
+      if (!done && e >= seconds) {
+        done = true;
+        window.clearInterval(id);
+        buzz(vibrate);
+        cb.current.onEnd();
+      }
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [seconds, vibrate]);
+  return (
+    <div className="mind-ring-timer" role="timer" aria-label={`${Math.ceil(left)} seconds left`}>
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="88" fill="none" strokeWidth="12" style={{ stroke: 'var(--surface-2)' }} />
+        <circle
+          ref={arc}
+          cx="100"
+          cy="100"
+          r="88"
+          fill="none"
+          strokeWidth="12"
+          strokeLinecap="round"
+          strokeDasharray={RING_C}
+          strokeDashoffset={0}
+          style={{ stroke: 'var(--accent)' }}
+          transform="rotate(-90 100 100)"
+        />
+      </svg>
+      <span>{fmt(left)}</span>
+    </div>
+  );
+}
+
+/** A small breathing circle: 4 in, 6 out, on repeat (or `cycles` times, then onEnd). */
+export function MiniBreath({ vibrate, cycles, onEnd }: { vibrate: boolean; cycles?: number; onEnd?: () => void }) {
+  const [phase, setPhase] = useState<'in' | 'out'>('in');
+  const [grow, setGrow] = useState(false);
+  const end = useRef(onEnd);
+  useEffect(() => {
+    end.current = onEnd;
+  });
+  useEffect(() => {
+    let n = 0;
+    let t = 0;
+    const inhale = () => {
+      setPhase('in');
+      setGrow(true);
+      buzz(vibrate);
+      t = window.setTimeout(exhale, 4000);
+    };
+    const exhale = () => {
+      setPhase('out');
+      setGrow(false);
+      buzz(vibrate);
+      t = window.setTimeout(() => {
+        n++;
+        if (cycles && n >= cycles) end.current?.();
+        else inhale();
+      }, 6000);
+    };
+    const start = window.setTimeout(inhale, 50);
+    return () => {
+      window.clearTimeout(start);
+      window.clearTimeout(t);
+    };
+  }, [vibrate, cycles]);
+  return (
+    <div className="mind-mini" aria-live="polite">
+      <div className={`mind-mini__orb${grow ? ' is-big' : ''}`} style={{ transitionDuration: phase === 'in' ? '4s' : '6s' }} />
+      <b>{phase === 'in' ? 'In' : 'Out'}</b>
+    </div>
   );
 }

@@ -700,7 +700,7 @@ export class IndexedDbStore implements DataStore {
   }
 
   async addMindSession(
-    m: Pick<MindSession, 'date' | 'skillId' | 'minutes' | 'completed' | 'helped'> & Partial<Pick<MindSession, 'feelings' | 'note'>>,
+    m: Pick<MindSession, 'date' | 'skillId' | 'minutes' | 'completed' | 'helped'> & Partial<Pick<MindSession, 'feelings' | 'note' | 'details'>>,
   ): Promise<MindSession> {
     const now = new Date().toISOString();
     const record = normalizeMindSession({ ...m, id: newId(), createdAt: now, updatedAt: now }, this.userId);
@@ -708,6 +708,13 @@ export class IndexedDbStore implements DataStore {
     await this.db.mindSessions.put(record);
     this.emit('mindSessions');
     return record;
+  }
+
+  async setMindSessionNote(id: string, note: string): Promise<void> {
+    const found = await this.db.mindSessions.get(id);
+    if (!found || found.userId !== this.userId) return;
+    await this.db.mindSessions.put({ ...found, note: note.trim().slice(0, 300), updatedAt: new Date().toISOString() });
+    this.emit('mindSessions');
   }
 
   async setMindSessionHelped(id: string, helped: MindHelped | null): Promise<void> {

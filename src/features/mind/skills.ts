@@ -266,7 +266,7 @@ export const SKILLS: Skill[] = [
  * Skills that work in the app so far. The rest show as "Coming soon" until
  * they're built (Mind is being moved over from the preview section by section).
  */
-export const BUILT_SKILLS: ReadonlySet<string> = new Set(['lx', 'anb', 'g', 'bs', 'da']);
+export const BUILT_SKILLS: ReadonlySet<string> = new Set(['lx', 'anb', 'g', 'bs', 'da', 'stop', 'tipp', 'acc', 'ra', 'urge']);
 
 /** Trusted sources behind each built skill's "Why this works" (see src/content/sources.ts). */
 export const SKILL_SOURCES: Record<string, { sourceIds: SourceId[]; sourceUrl?: string }> = {
@@ -275,6 +275,11 @@ export const SKILL_SOURCES: Record<string, { sourceIds: SourceId[]; sourceUrl?: 
   g: { sourceIds: ['cleveland-clinic'], sourceUrl: 'https://health.clevelandclinic.org/54321-grounding-technique' },
   bs: { sourceIds: ['greater-good', 'ucla-mindful'], sourceUrl: 'https://ggia.berkeley.edu/practice/body_scan_meditation' },
   da: { sourceIds: ['act-harris'], sourceUrl: 'https://www.actmindfully.com.au/free-stuff/' },
+  stop: { sourceIds: ['abct', 'linehan-dbt'], sourceUrl: 'https://www.abct.org/fact-sheets/dialectical-behavior-therapy/' },
+  tipp: { sourceIds: ['abct', 'linehan-dbt'], sourceUrl: 'https://www.abct.org/fact-sheets/dialectical-behavior-therapy/' },
+  acc: { sourceIds: ['abct', 'linehan-dbt'], sourceUrl: 'https://www.abct.org/fact-sheets/dialectical-behavior-therapy/' },
+  ra: { sourceIds: ['abct', 'linehan-dbt'], sourceUrl: 'https://www.abct.org/fact-sheets/dialectical-behavior-therapy/' },
+  urge: { sourceIds: ['uw-mbrp'], sourceUrl: 'https://depts.washington.edu/abrc/mbrp/' },
 };
 
 const byId = new Map(SKILLS.map((s) => [s.id, s]));

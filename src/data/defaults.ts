@@ -22,6 +22,7 @@ import type {
   MindPrefsRecord,
   MindSession,
   MindHelped,
+  MindDetails,
   MealEntry,
   MealFeel,
   SavedMeal,
@@ -637,7 +638,24 @@ export function normalizeMindSession(raw: Record<string, unknown>, userId: strin
       ? [...new Set(raw.feelings.filter((x): x is string => typeof x === 'string' && x.trim() !== '').map((x) => x.trim().slice(0, 40)))].slice(0, 20)
       : [],
     note: asString(raw.note).trim().slice(0, 300),
+    details: normalizeMindDetails(raw.details),
   };
+}
+
+/** Keep only plain labels, numbers, and short lists of them. */
+export function normalizeMindDetails(raw: unknown): MindDetails {
+  const out: MindDetails = {};
+  if (!isRecord(raw)) return out;
+  for (const [k, v] of Object.entries(raw)) {
+    if (typeof v === 'string') out[k] = v.slice(0, 300);
+    else if (typeof v === 'boolean') out[k] = v;
+    else if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
+    else if (Array.isArray(v)) {
+      if (v.every((x) => typeof x === 'number' && Number.isFinite(x))) out[k] = (v as number[]).slice(0, 200);
+      else out[k] = v.filter((x): x is string => typeof x === 'string').map((x) => x.slice(0, 100)).slice(0, 50);
+    }
+  }
+  return out;
 }
 
 /** Clean up an imported saved workout. Returns null if it can't be used. */

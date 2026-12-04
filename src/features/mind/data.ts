@@ -1,5 +1,5 @@
 // Mind: connects the Mind screens to the shared data layer.
-import { data, type MindHelped } from '../../data';
+import { data, type MindDetails, type MindHelped } from '../../data';
 import { todayISO } from '../../lib/dates';
 
 let queue: Promise<unknown> = Promise.resolve();
@@ -33,12 +33,16 @@ export async function logSession(
   skillId: string,
   ms: number,
   completed: boolean,
-  extra: { feelings?: string[]; note?: string } = {},
+  extra: { feelings?: string[]; note?: string; details?: MindDetails } = {},
 ): Promise<string> {
   const s = await inOrder(() =>
     data.addMindSession({ date: todayISO(), skillId, minutes: Math.round(ms / 60000), completed, helped: null, ...extra }),
   );
   return s.id;
+}
+
+export function saveNote(sessionId: string, note: string): Promise<void> {
+  return inOrder(() => data.setMindSessionNote(sessionId, note));
 }
 
 export function setHelped(sessionId: string, helped: MindHelped | null): Promise<void> {

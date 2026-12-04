@@ -158,10 +158,12 @@ export interface DataStore {
   /** Mind skill sessions, newest first. */
   listMindSessions(): Promise<MindSession[]>;
   addMindSession(
-    s: Pick<MindSession, 'date' | 'skillId' | 'minutes' | 'completed' | 'helped'> & Partial<Pick<MindSession, 'feelings' | 'note'>>,
+    s: Pick<MindSession, 'date' | 'skillId' | 'minutes' | 'completed' | 'helped'> & Partial<Pick<MindSession, 'feelings' | 'note' | 'details'>>,
   ): Promise<MindSession>;
   /** Set (or clear, with null) the "Did that help?" answer. */
   setMindSessionHelped(id: string, helped: MindHelped | null): Promise<void>;
+  /** Replace a session's private note (e.g. urge surfing's "What set it off?" typed after the fact). */
+  setMindSessionNote(id: string, note: string): Promise<void>;
 
   // Food
   /** All of this user's meals, newest date first, then newest logged first. */
