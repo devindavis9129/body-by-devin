@@ -266,11 +266,15 @@ export const SKILLS: Skill[] = [
  * Skills that work in the app so far. The rest show as "Coming soon" until
  * they're built (Mind is being moved over from the preview section by section).
  */
-export const BUILT_SKILLS: ReadonlySet<string> = new Set(['lx']);
+export const BUILT_SKILLS: ReadonlySet<string> = new Set(['lx', 'anb', 'g', 'bs', 'da']);
 
 /** Trusted sources behind each built skill's "Why this works" (see src/content/sources.ts). */
 export const SKILL_SOURCES: Record<string, { sourceIds: SourceId[]; sourceUrl?: string }> = {
   lx: { sourceIds: ['nccih'], sourceUrl: 'https://www.nccih.nih.gov/health/relaxation-techniques-what-you-need-to-know' },
+  anb: { sourceIds: ['nccih'], sourceUrl: 'https://www.nccih.nih.gov/health/relaxation-techniques-what-you-need-to-know' },
+  g: { sourceIds: ['cleveland-clinic'], sourceUrl: 'https://health.clevelandclinic.org/54321-grounding-technique' },
+  bs: { sourceIds: ['greater-good', 'ucla-mindful'], sourceUrl: 'https://ggia.berkeley.edu/practice/body_scan_meditation' },
+  da: { sourceIds: ['act-harris'], sourceUrl: 'https://www.actmindfully.com.au/free-stuff/' },
 };
 
 const byId = new Map(SKILLS.map((s) => [s.id, s]));

@@ -699,7 +699,9 @@ export class IndexedDbStore implements DataStore {
     return rows.sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
   }
 
-  async addMindSession(m: Pick<MindSession, 'date' | 'skillId' | 'minutes' | 'completed' | 'helped'>): Promise<MindSession> {
+  async addMindSession(
+    m: Pick<MindSession, 'date' | 'skillId' | 'minutes' | 'completed' | 'helped'> & Partial<Pick<MindSession, 'feelings' | 'note'>>,
+  ): Promise<MindSession> {
     const now = new Date().toISOString();
     const record = normalizeMindSession({ ...m, id: newId(), createdAt: now, updatedAt: now }, this.userId);
     if (!record) throw new Error('That skill session is missing its date or skill.');

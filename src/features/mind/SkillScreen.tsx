@@ -1,15 +1,37 @@
 // Opens one skill by id. Skills not moved over from the preview yet show "Coming soon".
+import type { ComponentType } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { PageHeader } from '../../ui/PageHeader';
-import { BUILT_SKILLS, getSkill } from './skills';
+import { BUILT_SKILLS, getSkill, type Skill } from './skills';
 import { CrisisLink } from './parts';
-import { LongExhale } from './tools/LongExhale';
+import { useMindPrefs, type MindPrefsRecord } from '../../data';
+import { BodyScan } from './tools/BodyScan';
+import { BreathSkill } from './tools/BreathSkill';
+import { DroppingAnchor } from './tools/DroppingAnchor';
+import { Grounding } from './tools/Grounding';
+
+/** Each skill screen gets Mind settings as they were when it opened, so setup starts with your last picks. */
+export type ToolProps = { skill: Skill; initial: MindPrefsRecord | null };
+
+const TOOLS: Record<string, ComponentType<ToolProps>> = {
+  lx: BreathSkill,
+  anb: BreathSkill,
+  g: Grounding,
+  bs: BodyScan,
+  da: DroppingAnchor,
+};
 
 export function SkillScreen() {
   const { skillId = '' } = useParams();
   const skill = getSkill(skillId);
+  const prefs = useMindPrefs();
   if (!skill) return <Navigate to="/mind" replace />;
-  if (BUILT_SKILLS.has(skill.id) && skill.id === 'lx') return <LongExhale skill={skill} />;
+  // Wait for Mind settings so each skill opens with your last picks.
+  if (prefs === undefined) return <PageHeader title={skill.title} back backTo={`/mind/shelf/${skill.shelf}`} />;
+  if (BUILT_SKILLS.has(skill.id)) {
+    const Tool = TOOLS[skill.id];
+    if (Tool) return <Tool key={skill.id} skill={skill} initial={prefs} />;
+  }
   return (
     <>
       <PageHeader title={skill.title} subtitle={skill.kind} back backTo={`/mind/shelf/${skill.shelf}`} />

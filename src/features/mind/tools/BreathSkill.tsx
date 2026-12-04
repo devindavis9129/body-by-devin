@@ -1,32 +1,50 @@
-// Long-exhale breathing: set up, breathe with the circle, then "Did that help?".
-// Design: claude/mind-skill-long-exhale.md (project).
+// Long-exhale breathing and alternate nostril breathing: set up, breathe with the circle,
+// then "Did that help?". Design: claude/mind-skill-long-exhale.md and mind-skill-alternate-nostril.md (project).
 import { useMemo, useState } from 'react';
 import { useMindPrefs } from '../../../data';
 import { PageHeader } from '../../../ui/PageHeader';
 import { Stepper } from '../../../ui/fields';
-import { CUSTOM_LIMITS, DEFAULT_CUSTOM, LENGTHS, PACES, PACE_ORDER, clampCustom, phasesFor, type Custom, type PaceId } from '../breath';
+import { CUSTOM_LIMITS, DEFAULT_CUSTOM, LENGTHS, PACES, PACE_ORDER, clampCustom, nostrilPhases, phasesFor, type Custom, type PaceId } from '../breath';
 import { logSession, saveSkillSettings, setVibrate } from '../data';
 import { CrisisLink, Options, SkillDone, Switch, WhyThisWorks } from '../parts';
-import type { Skill } from '../skills';
+import type { ToolProps } from '../SkillScreen';
 import { BreathRunner } from './BreathRunner';
 
 type Stage = { at: 'setup' } | { at: 'run'; key: number } | { at: 'done'; ms: number; completed: boolean; breaths: number; sessionId: string | null };
 
 const isPace = (v: unknown): v is PaceId => typeof v === 'string' && v in PACES;
 
-export function LongExhale({ skill }: { skill: Skill }) {
-  const prefs = useMindPrefs();
-  const saved = prefs?.skillSettings?.lx ?? {};
+/** The hand picture for alternate nostril. */
+function Hand() {
+  return (
+    <div className="mind-hand">
+      <svg viewBox="0 0 92 92" aria-hidden="true">
+        <circle cx="46" cy="46" r="44" style={{ fill: 'var(--surface)' }} />
+        <path d="M46 14 C40 34 30 50 28 62 C27 70 34 74 40 72 C43 76 49 76 52 72 C58 74 65 70 64 62 C62 50 52 34 46 14Z" strokeWidth="2" style={{ fill: 'var(--accent-soft)', stroke: 'var(--accent)' }} />
+        <ellipse cx="38" cy="66" rx="5" ry="3.2" style={{ fill: 'var(--text)' }} />
+        <ellipse cx="54" cy="66" rx="5" ry="3.2" style={{ fill: 'var(--text)' }} />
+      </svg>
+      <p>
+        Right hand up. <b>Thumb</b> closes your right side. <b>Ring finger</b> closes your left. The circle shows which side is open.
+      </p>
+    </div>
+  );
+}
+
+export function BreathSkill({ skill, initial }: ToolProps) {
+  const prefs = useMindPrefs() ?? initial;
+  const nostril = skill.id === 'anb';
+  const saved = prefs?.skillSettings?.[skill.id] ?? {};
   const [len, setLen] = useState<number>(typeof saved.len === 'number' && LENGTHS.includes(saved.len as 1) ? saved.len : 3);
-  const [pace, setPace] = useState<PaceId>(isPace(saved.pace) ? saved.pace : 'std');
+  const [pace, setPace] = useState<PaceId>(isPace(saved.pace) && !(nostril && saved.pace === 'sigh') ? saved.pace : 'std');
   const [custom, setCustom] = useState<Custom>(clampCustom({ in: saved.cin as number, hold: saved.chold as number, out: saved.cout as number }));
   const [stage, setStage] = useState<Stage>({ at: 'setup' });
   const vibrate = prefs?.vibrate ?? true;
-  const phases = useMemo(() => phasesFor(pace, custom), [pace, custom]);
+  const phases = useMemo(() => (nostril ? nostrilPhases(phasesFor(pace, custom)) : phasesFor(pace, custom)), [nostril, pace, custom]);
 
-  const remember = (p: Record<string, string | number>) => void saveSkillSettings('lx', p);
+  const remember = (p: Record<string, string | number>) => void saveSkillSettings(skill.id, p);
 
-  if (prefs === undefined) return <PageHeader title={skill.title} back backTo="/mind/shelf/calm" />;
+  if (prefs === undefined) return <PageHeader title={skill.title} back backTo={`/mind/shelf/${skill.shelf}`} />;
 
   if (stage.at === 'run') {
     return (
@@ -41,7 +59,7 @@ export function LongExhale({ skill }: { skill: Skill }) {
           vibrate={vibrate}
           onEnd={async (ms, completed, breaths) => {
             setStage({ at: 'done', ms, completed, breaths, sessionId: null });
-            const id = await logSession('lx', ms, completed).catch(() => null);
+            const id = await logSession(skill.id, ms, completed).catch(() => null);
             setStage({ at: 'done', ms, completed, breaths, sessionId: id });
           }}
         />
@@ -76,6 +94,7 @@ export function LongExhale({ skill }: { skill: Skill }) {
           <span className="mind-tag mind-tag--need">Calm down</span>
           <span className="mind-tag">{skill.kind}</span>
         </div>
+        {nostril && <Hand />}
         <div>
           <p className="mind-label">How long?</p>
           <Options
@@ -92,7 +111,7 @@ export function LongExhale({ skill }: { skill: Skill }) {
           <p className="mind-label">Pace</p>
           <Options
             label="Pace"
-            options={PACE_ORDER.map((p) => ({ id: p, label: PACES[p].name, sub: PACES[p].sub }))}
+            options={PACE_ORDER.filter((p) => !(nostril && p === 'sigh')).map((p) => ({ id: p, label: PACES[p].name, sub: PACES[p].sub }))}
             value={[pace]}
             onPick={(id) => {
               setPace(id as PaceId);

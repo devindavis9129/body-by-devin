@@ -96,3 +96,43 @@
 @media (prefers-reduced-motion: reduce) {
   .mind-tile:active, .mind-row:active { transform: none; }
 }
+
+/* Alternate nostril: the closed side of the circle dims. */
+.mind-orb { position: relative; overflow: hidden; }
+.mind-shade { position: absolute; top: 0; bottom: 0; width: 50%; background: rgb(29 24 48 / 0.45); transition: left 0.4s, right 0.4s; }
+.mind-shade--right { right: 0; }
+.mind-shade--left { left: 0; }
+.mind-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; }
+.mind-sides span { padding: 8px 0; border-radius: 12px; background: var(--surface-2); color: var(--muted); font-weight: 700; }
+.mind-sides span.is-on { background: var(--accent); color: var(--accent-text); }
+.mind-hand { display: flex; gap: 12px; align-items: center; background: var(--surface-2); border-radius: 14px; padding: 10px 12px; }
+.mind-hand svg { width: 56px; height: 56px; flex: none; }
+.mind-hand p { font-size: 0.92rem; }
+
+/* 5-4-3-2-1 */
+.mind-ground { text-align: center; }
+.mind-ground .mind-run__top { text-align: left; }
+.mind-ground__num { font-size: 4.5rem; font-weight: 800; line-height: 1; color: var(--mind-link); }
+.mind-ground__ask { font-size: 1.25rem; font-weight: 600; }
+.mind-ground__tip { font-size: 0.95rem; }
+.mind-dots { display: flex; justify-content: center; gap: 10px; }
+.mind-dots span { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--accent); transition: background 0.2s; }
+.mind-dots span.is-on { background: var(--accent); }
+
+/* Body scan */
+.mind-center { text-align: center; }
+.mind-bar { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.mind-bar > div { height: 100%; width: 0; background: var(--accent); }
+.mind-fig { display: block; width: auto; height: min(42vh, 300px); margin: 0 auto; }
+.mind-fig__base { fill: var(--surface-2); }
+.mind-fig__z { fill: var(--accent-soft); transition: fill 0.4s; }
+.mind-fig__z.is-lit { fill: var(--accent); }
+.mind-ctrl--3 { grid-template-columns: 1fr 1fr 1fr; }
+
+/* Dropping anchor */
+.mind-ace { display: flex; gap: 6px; }
+.mind-ace b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; background: var(--surface-2); color: var(--muted); }
+.mind-ace b.is-on { background: var(--accent); color: var(--accent-text); }
+.mind-ace b.is-past { background: var(--accent-soft); color: var(--mind-link); }
+.mind-act { font-size: 1.4rem; font-weight: 700; text-align: center; padding: 18px 0; }
+.mind-reflect { min-height: 1.5em; }

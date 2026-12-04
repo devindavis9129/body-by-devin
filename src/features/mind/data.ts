@@ -29,9 +29,14 @@ export function saveSkillSettings(skillId: string, picks: Record<string, string 
 }
 
 /** Log one use of a skill. Returns the session id (for "Did that help?"). */
-export async function logSession(skillId: string, ms: number, completed: boolean): Promise<string> {
+export async function logSession(
+  skillId: string,
+  ms: number,
+  completed: boolean,
+  extra: { feelings?: string[]; note?: string } = {},
+): Promise<string> {
   const s = await inOrder(() =>
-    data.addMindSession({ date: todayISO(), skillId, minutes: Math.round(ms / 60000), completed, helped: null }),
+    data.addMindSession({ date: todayISO(), skillId, minutes: Math.round(ms / 60000), completed, helped: null, ...extra }),
   );
   return s.id;
 }

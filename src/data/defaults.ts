@@ -633,6 +633,10 @@ export function normalizeMindSession(raw: Record<string, unknown>, userId: strin
     minutes: minutes && minutes > 0 ? Math.round(minutes) : 0,
     completed: raw.completed !== false,
     helped: isHelped(raw.helped) ? raw.helped : null,
+    feelings: Array.isArray(raw.feelings)
+      ? [...new Set(raw.feelings.filter((x): x is string => typeof x === 'string' && x.trim() !== '').map((x) => x.trim().slice(0, 40)))].slice(0, 20)
+      : [],
+    note: asString(raw.note).trim().slice(0, 300),
   };
 }
 

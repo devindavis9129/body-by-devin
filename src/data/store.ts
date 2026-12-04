@@ -157,7 +157,9 @@ export interface DataStore {
   ): Promise<MindPrefsRecord>;
   /** Mind skill sessions, newest first. */
   listMindSessions(): Promise<MindSession[]>;
-  addMindSession(s: Pick<MindSession, 'date' | 'skillId' | 'minutes' | 'completed' | 'helped'>): Promise<MindSession>;
+  addMindSession(
+    s: Pick<MindSession, 'date' | 'skillId' | 'minutes' | 'completed' | 'helped'> & Partial<Pick<MindSession, 'feelings' | 'note'>>,
+  ): Promise<MindSession>;
   /** Set (or clear, with null) the "Did that help?" answer. */
   setMindSessionHelped(id: string, helped: MindHelped | null): Promise<void>;
 

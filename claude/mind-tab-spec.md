@@ -37,7 +37,7 @@ Journal and PIN lock: see the project doc mind-journal-and-lock.md.
 
 ## Data (schema version 11)
 - mindPrefs (one per user): starterSeen, starterAnswers, starterKit, vibrate, skillSettings (last setup picks per skill).
-- mindSessions: date, skillId, minutes, completed, helped. Trends reads counts and ratings only, never typed text (see the project doc trends-mind-handoff.md).
+- mindSessions: date, skillId, minutes, completed, helped, feelings (chips), note (short private line). Trends reads counts and ratings only, never typed text (see the project doc trends-mind-handoff.md).
 - Both are in backups. Backups made before Mind leave Mind data alone on restore.
 
 ## Safety
@@ -54,7 +54,7 @@ Journal and PIN lock: see the project doc mind-journal-and-lock.md.
 
 ## Build order (real app)
 1. Foundation + long-exhale breathing: DONE (Dec 4).
-2. Calm down: alternate nostril, 5-4-3-2-1, body scan, dropping anchor.
+2. Calm down: alternate nostril, 5-4-3-2-1, body scan, dropping anchor: DONE (Dec 4). Body scan Tight/Sore can go on today's body map (Tight = Stiff mild, Sore = Sore mild, never lowers what's already logged). Dropping anchor saves feeling chips and the "one small thing" on the session (feelings, note).
 3. Ride it out.
 4. Figure out what happened.
 5. Feelings.

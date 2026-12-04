@@ -3,9 +3,12 @@
 
 export type PaceId = 'easy' | 'std' | 'deep' | 'sigh' | 'custom';
 export type PhaseKind = 'in' | 'sip' | 'hold' | 'out';
+export type Side = 'L' | 'R';
 export interface Phase {
   kind: PhaseKind;
   seconds: number;
+  /** Alternate nostril only: which side is open. */
+  side?: Side;
 }
 export interface Custom {
   in: number;
@@ -58,6 +61,33 @@ export function phasesFor(pace: PaceId, custom: Custom): Phase[] {
     { kind: 'out', seconds: c.out },
   ];
 }
+
+/**
+ * Alternate nostril: one round is in left, out right, in right, out left
+ * (as in the 2017 pilot study). A hold, if the pace has one, comes after each in-breath.
+ */
+export function nostrilPhases(base: Phase[]): Phase[] {
+  const get = (k: PhaseKind) => base.find((p) => p.kind === k)?.seconds ?? 0;
+  const i = get('in');
+  const h = get('hold');
+  const o = get('out');
+  const out: Phase[] = [];
+  for (const [a, b] of [['L', 'R'], ['R', 'L']] as const) {
+    out.push({ kind: 'in', seconds: i, side: a });
+    if (h) out.push({ kind: 'hold', seconds: h, side: a });
+    out.push({ kind: 'out', seconds: o, side: b });
+  }
+  return out;
+}
+
+export const SIDE_CUE: Record<string, string> = {
+  inL: 'Thumb closes your right side. Breathe in through the left.',
+  inR: 'Breathe in through the right.',
+  holdL: 'Close both sides gently. Soft hold.',
+  holdR: 'Close both sides gently. Soft hold.',
+  outR: 'Ring finger closes the left. Breathe out through the right.',
+  outL: 'Thumb closes the right. Breathe out through the left.',
+};
 
 /** Circle size at the end of each phase (hold keeps the size it had). */
 export function targetScale(kind: PhaseKind, pace: PaceId, current: number): number {

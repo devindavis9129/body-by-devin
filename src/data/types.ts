@@ -318,6 +318,10 @@ export interface MindSession extends BaseRecord {
   /** False when ended early. */
   completed: boolean;
   helped: MindHelped | null;
+  /** Feeling chips picked during the skill (e.g. Dropping anchor: "Anxious"). Empty if none. */
+  feelings: string[];
+  /** A short typed line, like Dropping anchor's "one small thing worth doing next". Private: never shown in Trends. */
+  note: string;
 }
 
 // ---------- Food (Today's Food card, written by src/features/food) ----------
