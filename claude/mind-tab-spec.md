@@ -17,7 +17,7 @@ Mindset tools tab. Goal: evidence-based, state of the art, still casual and no-j
 
 ## Layout (Devin, Dec 4)
 - First open of Mind: the starter questions open first ("Let's find your starter skills", Let's go / Skip for now). See mind-starter-questionnaire.md.
-- Mind home, top to bottom: Life Map pinned card; Your starter kit; 2 x 3 grid of six section tiles (Devin's sketch); Journal wide card; "Retake starter questions"; quiet 988 link. ("Privacy and lock" link comes with the PIN piece.)
+- Mind home, top to bottom: Life Map pinned card; Your starter kit; 2 x 3 grid of six section tiles (Devin's sketch); Journal wide card; "Retake starter questions" · "Privacy and lock"; quiet 988 link.
 - Tap a tile: that section's skills (title + one line). Tap a skill: setup, run, then the shared ending.
 - NO state picker in Mind. "How are you right now" stays in the daily How I feel check-in, which can suggest a Mind skill.
 
