@@ -1,4 +1,4 @@
-# Body By Devin: Move tab library (v1, Dec 2026)
+# Body By Devin: Move tab library (v2, Dec 2026)
 
 The Move tab: ideas and routines. Today's Movement card stays light; anything deeper lives here. Logging a routine drops it onto Today.
 
@@ -23,19 +23,48 @@ The Move tab: ideas and routines. Today's Movement card stays light; anything de
   - Total minutes box (starts at the version's estimate, steps by 5), then Log this.
 - Log this splits by move type: one Weights line (strength moves) and one Stretch line (stretches), minutes split by how many moves each had, body parts from the checked moves. Entries show the routine name on Today.
 
+## Workout builder (v2, Dec 4)
+- "Build a workout" on the Move home. Goals are optional, up to 3; none = balanced full body.
+  - Build strength: pick body parts (same chips as the Today card). Loosen up: same picker, stretches.
+  - Quick picks: Posture reset, Low back relief, Gentle day (easy stretches only), Full body.
+- Time: 10 / 20 / 30 / 45 min. Level: Floor / Middle / Ceiling (starts at the day level). Equipment: Band, Dumbbells, Gym (no-equipment moves always allowed; remembered).
+- Order: easy stretches to warm up, main work taking turns between goals and body parts, stretches to finish (2 each at 30+ min).
+- Only moves at or below the level's difficulty (gentle = easier stretches only); ceiling leans toward harder moves. Shuffle = new mix, same goals.
+- If nothing fits a picked body part, it says so and suggests a higher level or more equipment.
+- Every move tagged easier/medium/harder (DIFFICULTY map in library.ts). Every body part has at least 3 strength moves and at least one no-equipment option.
+
+## Editing and saving
+- Any built workout: Edit (add a move from any area, remove, move up/down), Swap, check-off, Log this.
+- Save with a name → "My workouts" on the Move home. Saved ones: Save changes, Save as new, Delete (asks first).
+- Routines: "Edit a copy" opens the routine in the editor to change and save as your own.
+- Today shows the saved workout's name on entries logged from it.
+
+## For you today (v2)
+- Builds a fresh 20-min workout from goals instead of picking a fixed routine:
+  - Stiff or sore areas → Loosen up those body parts.
+  - Areas not worked in 4+ days (up to 2) → Build strength there (skipped on floor days).
+  - Anything that hurts is left out completely.
+  - Nothing to go on → Loosen up hips and shoulders.
+- Same workout all day until you tap Shuffle. "Open and edit" opens it in the editor.
+
 ## Content
 - Written in-house in the app's own words; form and levels checked against ACE and wger. Nothing copied. Every move shows "Sources: ACE, wger."
 - 6 routines, each with floor/middle/ceiling versions: Hip opener, Shoulder reset, Strong hips and glutes, Strong shoulders and back, Core and low back, Full-body loosen-up.
-- ~70 moves across 10 swap areas (hips, shoulders, glutes, upper back, core, lower back, legs, chest, arms, neck), at least 3 per area. Each has kind (stretch/strength), body parts, equipment (none/band/dumbbells/gym), a default dose, and how-to tips.
+- 92 moves across 10 swap areas (hips, shoulders, glutes, upper back, core, lower back, legs, chest, arms, neck), at least 3 per area. Each has kind (stretch/strength), body parts, equipment (none/band/dumbbells/gym), a default dose, and how-to tips.
 - To tweak: edit src/features/move/library.ts (routine steps, doses, or add moves with the right area).
 
 ## Data
+- SavedWorkout table (IndexedDB v11, schema 9): name, level, minutes, steps [{moveId, dose}]. In backups.
+- MovementPrefs.equipment: the builder's equipment picks.
 - MovementPrefs gained routineSwaps (key `<routineId>:<level>:<step index>` → move id) and dayLevel ({date, level} or null). Both are in backups.
 - Routine logs use logMovement() with moveId = routine id (source "move").
 
 ## Built (Dec 3, 2026)
 - src/features/move/: library.ts, routine.ts (swaps, log split), suggest.ts, useMoveContext.ts, MoveHome.tsx, RoutineScreen.tsx, LevelPicker.tsx, move.css, library.test.ts.
 - Routes: /move and /move/:routineId?level=0|1|2.
+
+## Built (Dec 4, 2026)
+- builder.ts, BuildScreen.tsx, WorkoutEditor.tsx, SavedWorkoutScreen.tsx, parts.tsx (shared step list, move picker, log card), builder.test.ts. Routes /move/build (?today=1) and /move/w/:id.
 
 ## Later
 - wger pictures in "How to"; exercise search (wger).

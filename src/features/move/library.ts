@@ -54,7 +54,27 @@ export interface Move {
   dose: string;
   /** "How to": 2 or 3 short form tips. */
   howTo: string[];
+  /** 0 = easier (fits a floor day), 1 = medium, 2 = harder (ceiling only). */
+  difficulty: Difficulty;
 }
+
+export type Difficulty = 0 | 1 | 2;
+
+/**
+ * Moves that aren't the default difficulty. Default: stretches are easier (0),
+ * strength moves are medium (1). Change a move's level here.
+ */
+const DIFFICULTY: Record<string, Difficulty> = {
+  // Easier strength moves
+  'glute-bridge': 0, clamshell: 0, 'side-leg-raise': 0, 'fire-hydrant': 0, 'bodyweight-squat': 0,
+  'calf-raise': 0, 'dead-bug': 0, 'bird-dog': 0, 'chin-tuck': 0, 'scap-push-up': 0, 'incline-push-up': 0,
+  ytw: 0, 'band-pull-apart': 0, 'band-external-rotation': 0, 'towel-squeeze': 0, 'neck-isometric': 0,
+  superman: 0, 'prone-lat-pull': 0, 'seated-calf-raise': 0, 'standing-oblique-crunch': 0, 'band-curl': 0,
+  // Medium stretches
+  pigeon: 1, 'couch-stretch': 1, 'sleeper-stretch': 1, 'frog-stretch': 1, 'downward-dog': 1,
+  // Harder strength moves
+  'split-squat': 2, 'hip-thrust': 2, rdl: 2, 'overhead-press': 2, 'hip-airplane': 2, 'single-leg-calf-raise': 2,
+};
 
 export const LIBRARY_CITATION: Citation = { sourceIds: ['ace', 'wger'] };
 
@@ -67,7 +87,7 @@ const m = (
   equipment: Equipment,
   dose: string,
   howTo: string[],
-): Move => ({ id, name, kind, area, parts, equipment, dose, howTo });
+): Move => ({ id, name, kind, area, parts, equipment, dose, howTo, difficulty: DIFFICULTY[id] ?? (kind === 'stretch' ? 0 : 1) });
 
 export const MOVES: Move[] = [
   // ---------- Hips ----------
@@ -319,6 +339,14 @@ export const MOVES: Move[] = [
     'One hand and knee on a bench, back flat.',
     'Pull the weight toward your hip, then lower it all the way.',
   ]),
+  m('doorframe-row', 'Doorframe row', 'strength', 'upper-back', ['lats', 'upper-back', 'biceps'], 'none', '3 x 10', [
+    'Hold both sides of a sturdy doorframe at chest height, feet close to the door.',
+    'Lean back with straight arms, then pull your chest toward the frame. Walk your feet back to make it harder.',
+  ]),
+  m('prone-lat-pull', 'Lying lat pull', 'strength', 'upper-back', ['lats', 'upper-back'], 'none', '2 x 10', [
+    'Lie face down, arms reaching overhead, forehead on a towel.',
+    'Lift your arms a little and pull your elbows down to your sides like a pull-down, then reach back out.',
+  ]),
   m('lat-pulldown', 'Lat pulldown', 'strength', 'upper-back', ['lats', 'upper-back', 'biceps'], 'gym', '3 x 10', [
     'Grip a bit wider than your shoulders, chest up.',
     'Pull the bar to your upper chest, then let it rise with control.',
@@ -376,6 +404,96 @@ export const MOVES: Move[] = [
   m('neck-side-stretch', 'Neck side stretch', 'stretch', 'neck', ['neck', 'shoulders'], 'none', '30 sec each side', [
     'Sit tall and tip one ear toward your shoulder.',
     'Let the other shoulder relax down. Gentle, no pulling on your head.',
+  ]),
+
+  // ---------- More options (so every body part has at least 3 strength moves) ----------
+  m('hammer-curl', 'Hammer curl', 'strength', 'arms', ['biceps', 'forearms'], 'dumbbells', '3 x 10', [
+    'Hold the weights with palms facing each other, elbows at your sides.',
+    'Curl up without swinging, then lower slowly.',
+  ]),
+  m('band-curl', 'Band curl', 'strength', 'arms', ['biceps'], 'band', '3 x 12', [
+    'Stand on the middle of a band and hold the ends, palms forward.',
+    'Curl your hands up toward your shoulders, then lower with control.',
+  ]),
+  m('towel-squeeze', 'Towel wring', 'strength', 'arms', ['forearms'], 'none', '2 x 20 sec', [
+    'Roll up a towel and hold it with both hands like a handlebar.',
+    'Twist your hands in opposite directions as hard as is comfortable, then switch.',
+  ]),
+  m('farmer-carry', 'Farmer carry', 'strength', 'arms', ['forearms', 'upper-back', 'abs'], 'dumbbells', '3 x 30 sec walk', [
+    'Hold a heavy dumbbell in each hand, shoulders back.',
+    'Walk tall with short steps. Set them down before your grip gives out.',
+  ]),
+  m('wrist-curl', 'Wrist curl', 'strength', 'arms', ['forearms'], 'dumbbells', '2 x 15', [
+    'Rest your forearms on your thighs, palms up, a light weight in each hand.',
+    'Curl just your wrists up, then lower slowly. Flip palms down for the other side.',
+  ]),
+  m('suitcase-carry', 'Suitcase carry', 'strength', 'core', ['obliques', 'forearms'], 'dumbbells', '2 x 30 sec each side', [
+    'Hold one heavy dumbbell at your side like a suitcase.',
+    'Walk without leaning toward the weight. Switch hands.',
+  ]),
+  m('standing-oblique-crunch', 'Standing side crunch', 'strength', 'core', ['obliques'], 'none', '2 x 10 each side', [
+    'Hands behind your head, stand tall.',
+    'Lift one knee out to the side as you bring that elbow down to meet it.',
+  ]),
+  m('superman', 'Superman', 'strength', 'lower-back', ['lower-back', 'glutes', 'upper-back'], 'none', '2 x 8', [
+    'Lie face down, arms reaching forward.',
+    'Lift your arms, chest, and legs a little off the floor, hold 2 seconds, and lower. Keep your neck long.',
+  ]),
+  m('back-extension', 'Back extension', 'strength', 'lower-back', ['lower-back', 'glutes', 'hamstrings'], 'gym', '3 x 10', [
+    'Set the pad just below your hips on a back extension bench.',
+    'Lower your chest with a flat back, then rise until your body is straight. Don\'t over-arch.',
+  ]),
+  m('neck-isometric', 'Neck holds', 'strength', 'neck', ['neck'], 'none', '5 sec each way x 3', [
+    'Press your palm into your forehead while your neck gently pushes back. Nothing moves.',
+    'Repeat on the back and both sides of your head. Easy pressure only.',
+  ]),
+  m('shrug', 'Dumbbell shrug', 'strength', 'neck', ['neck', 'upper-back'], 'dumbbells', '3 x 12', [
+    'Hold weights at your sides.',
+    'Lift your shoulders straight up toward your ears, pause, and lower slowly. No rolling.',
+  ]),
+  m('single-leg-calf-raise', 'Single-leg calf raise', 'strength', 'legs', ['calves'], 'none', '2 x 10 each side', [
+    'Stand on one foot on a step, holding a wall.',
+    'Lower your heel below the step, then rise all the way up.',
+  ]),
+  m('seated-calf-raise', 'Seated calf raise', 'strength', 'legs', ['calves'], 'dumbbells', '3 x 15', [
+    'Sit with feet flat and a dumbbell resting on your knees.',
+    'Lift your heels as high as you can, pause, and lower.',
+  ]),
+  m('behind-back-clasp', 'Behind-the-back chest opener', 'stretch', 'chest', ['chest', 'biceps', 'shoulders'], 'none', '1 min', [
+    'Clasp your hands behind your back (hold a towel if they don\'t reach).',
+    'Straighten your arms and lift your chest. Keep your chin level.',
+  ]),
+  m('wall-bicep-stretch', 'Wall bicep stretch', 'stretch', 'arms', ['biceps', 'chest'], 'none', '1 min each side', [
+    'Put your palm flat on a wall behind you at shoulder height, thumb up.',
+    'Slowly turn your body away from the wall until you feel the front of your arm.',
+  ]),
+  m('overhead-tricep-stretch', 'Overhead tricep stretch', 'stretch', 'arms', ['triceps', 'lats'], 'none', '1 min each side', [
+    'Reach one arm overhead and bend the elbow so your hand drops behind your head.',
+    'Use the other hand to ease the elbow back. Keep your ribs down.',
+  ]),
+  m('prayer-stretch', 'Prayer stretch', 'stretch', 'arms', ['forearms'], 'none', '1 min', [
+    'Press your palms together in front of your chest.',
+    'Lower your hands toward your waist, keeping palms together, until you feel your wrists.',
+  ]),
+  m('lat-stretch', 'Doorframe lat stretch', 'stretch', 'upper-back', ['lats', 'triceps'], 'none', '1 min each side', [
+    'Hold a doorframe at head height with one hand.',
+    'Sit your hips back and away until you feel it along the side of your back.',
+  ]),
+  m('sphinx', 'Sphinx', 'stretch', 'core', ['abs', 'lower-back'], 'none', '1 min', [
+    'Lie face down and prop yourself up on your forearms.',
+    'Let your belly relax toward the floor. Stay where your lower back feels okay.',
+  ]),
+  m('standing-side-bend', 'Standing side bend', 'stretch', 'core', ['obliques', 'lats'], 'none', '30 sec each side', [
+    'Stand tall, reach one arm overhead.',
+    'Lean gently to the other side without twisting.',
+  ]),
+  m('forward-fold', 'Standing forward fold', 'stretch', 'legs', ['hamstrings', 'lower-back'], 'none', '1 min', [
+    'Feet hip-width, knees soft.',
+    'Hinge forward and let your upper body hang. Bend your knees as much as you need.',
+  ]),
+  m('downward-dog', 'Downward dog', 'stretch', 'legs', ['calves', 'hamstrings', 'shoulders'], 'none', '1 min', [
+    'From hands and knees, lift your hips up and back into an upside-down V.',
+    'Pedal your heels toward the floor one at a time. Knees can stay bent.',
   ]),
 ];
 

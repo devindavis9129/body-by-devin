@@ -248,6 +248,20 @@ export interface MovementPrefsRecord extends BaseRecord {
   routineSwaps: Record<string, string>;
   /** The day level picked on the Move tab, for one date. null = use the suggestion. */
   dayLevel: { date: ISODate; level: DayLevel } | null;
+  /** Equipment picked in the workout builder (no equipment is always allowed). null = never picked. */
+  equipment: WorkoutEquipment[] | null;
+}
+
+export type WorkoutEquipment = 'band' | 'dumbbells' | 'gym';
+
+/** A workout built or edited on the Move tab and saved with a name. */
+export interface SavedWorkout extends BaseRecord {
+  name: string;
+  level: DayLevel;
+  /** About how long it takes, in minutes. */
+  minutes: number;
+  /** Moves from the Move library (src/features/move/library.ts), in order. */
+  steps: { moveId: string; dose: string }[];
 }
 
 // ---------- Food (Today's Food card, written by src/features/food) ----------
@@ -336,6 +350,8 @@ export interface BackupFile {
     /** Added in schema version 8. Older backups keep the food data on the device. */
     mealEntries: MealEntry[];
     foodPrefs: FoodPrefsRecord[];
+    /** Added in schema version 9. Older backups keep saved workouts on the device. */
+    savedWorkouts: SavedWorkout[];
   };
 }
 
@@ -372,4 +388,5 @@ export type CollectionName =
   | 'movementEntries'
   | 'movementPrefs'
   | 'mealEntries'
-  | 'foodPrefs';
+  | 'foodPrefs'
+  | 'savedWorkouts';

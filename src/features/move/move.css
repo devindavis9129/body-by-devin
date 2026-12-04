@@ -110,3 +110,33 @@
 .move-keep input { width: 22px; height: 22px; accent-color: var(--accent); }
 
 .move-preview { list-style: none; margin: -4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+
+/* Builder and editor */
+.move-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.move-actions .btn { flex: 1 1 auto; text-decoration: none; text-align: center; }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: var(--text); }
+a.btn.btn--primary { color: var(--accent-text); }
+.btn--danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+.move-goals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.move-goal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 60px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.move-goal.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.move-goal__label { font-weight: 600; }
+.move-goal__hint { font-size: 0.8rem; opacity: 0.8; }
+
+.move-order { display: flex; flex-direction: column; flex: none; }
+.move-order .icon-btn { width: 36px; height: 32px; min-height: 32px; font-size: 1.1rem; }
+.move-order .icon-btn:disabled { opacity: 0.3; }

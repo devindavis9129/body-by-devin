@@ -10,6 +10,7 @@ import type {
   UserSettings,
   MovementEntry,
   MovementPrefsRecord,
+  SavedWorkout,
   MealEntry,
   FoodPrefsRecord,
 } from './types';
@@ -25,6 +26,7 @@ const loaders = {
   waterSettings: async () => (await data.getWaterSettings()) ?? null,
   movementEntries: () => data.listMovementEntries(),
   movementPrefs: async () => (await data.getMovementPrefs()) ?? null,
+  savedWorkouts: () => data.listSavedWorkouts(),
   mealEntries: () => data.listMealEntries(),
   foodPrefs: async () => (await data.getFoodPrefs()) ?? null,
 } satisfies Partial<Record<CollectionName, () => Promise<unknown>>>;
@@ -105,4 +107,9 @@ export function useMealEntries(): MealEntry[] | undefined {
 /** Food settings (saved meals). undefined while loading, null if never saved. */
 export function useFoodPrefs(): FoodPrefsRecord | null | undefined {
   return useLive('foodPrefs');
+}
+
+/** Saved workouts (Move tab), newest changed first. undefined while loading. */
+export function useSavedWorkouts(): SavedWorkout[] | undefined {
+  return useLive('savedWorkouts');
 }

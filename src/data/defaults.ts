@@ -15,6 +15,8 @@ import type {
   MovementEntry,
   MovementPrefsRecord,
   DayLevel,
+  WorkoutEquipment,
+  SavedWorkout,
   MealEntry,
   MealFeel,
   SavedMeal,
@@ -31,7 +33,7 @@ import type {
 } from './types';
 
 /** Bump this when the shape of stored records changes, and add a migration. */
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 
 /** The only user for now. Replaced by a real account id once logins exist. */
 export const LOCAL_USER_ID = 'local-user';
@@ -518,6 +520,34 @@ export function normalizeMovementPrefs(raw: Record<string, unknown>, userId: str
     customCardio: stringList(customCardio.map((x) => (typeof x === 'string' ? x.trim() : x))),
     routineSwaps,
     dayLevel,
+    equipment: Array.isArray(raw.equipment)
+      ? [...new Set(raw.equipment.filter((e): e is WorkoutEquipment => e === 'band' || e === 'dumbbells' || e === 'gym'))]
+      : null,
+  };
+}
+
+/** Clean up an imported saved workout. Returns null if it can't be used. */
+export function normalizeSavedWorkout(raw: Record<string, unknown>, userId: string): SavedWorkout | null {
+  const name = asString(raw.name).trim();
+  const steps = Array.isArray(raw.steps)
+    ? raw.steps
+        .filter(isRecord)
+        .map((st) => ({ moveId: asString(st.moveId), dose: asString(st.dose) }))
+        .filter((st) => st.moveId)
+    : [];
+  if (!name || steps.length === 0) return null;
+  const level = raw.level === 0 || raw.level === 2 ? raw.level : 1;
+  const minutes = asNumberOrNull(raw.minutes);
+  const now = new Date().toISOString();
+  return {
+    id: asString(raw.id) || newId(),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    name: name.slice(0, 60),
+    level,
+    minutes: minutes && minutes > 0 ? Math.round(minutes) : 20,
+    steps,
   };
 }
 

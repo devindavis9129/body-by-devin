@@ -6,6 +6,7 @@ import {
   useDailyLogs,
   useMovementEntries,
   useMovementPrefs,
+  useSavedWorkouts,
   type BodyPartId,
   type MovementType,
 } from "../../data";
@@ -41,6 +42,16 @@ const freshDraft = (type: MovementType, minutes: number): Draft => ({
 export function MovementCard({ date }: { date: string }) {
   const all = useMovementEntries();
   const prefs = useMovementPrefs();
+  const savedWorkouts = useSavedWorkouts();
+  /** Routine or saved workout name for entries logged from the Move tab. */
+  const sourceName = (moveId?: string) =>
+    !moveId
+      ? undefined
+      : moveId === "built"
+        ? "Workout"
+        : moveId.startsWith("saved:")
+          ? (savedWorkouts?.find((w) => `saved:${w.id}` === moveId)?.name ?? "Workout")
+          : getRoutine(moveId)?.name;
   const logs = useDailyLogs();
   const [draft, setDraft] = useState<Draft>(() =>
     freshDraft("cardio", DEFAULT_MINUTES),
@@ -143,12 +154,11 @@ export function MovementCard({ date }: { date: string }) {
                 <li key={e.id} className="movement__entry">
                   <div className="movement__entry-text">
                     <span className="movement__entry-title">
-                      {(e.moveId && getRoutine(e.moveId)?.name) ||
-                        entryTitle(e)}
+                      {sourceName(e.moveId) || entryTitle(e)}
                       <span className="movement__entry-sub">
                         {e.type === "cardio"
                           ? " · Cardio"
-                          : e.moveId && getRoutine(e.moveId)
+                          : sourceName(e.moveId)
                             ? ` · ${entryTitle(e)}`
                             : ""}{" "}
                         · {e.minutes} min

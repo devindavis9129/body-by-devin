@@ -70,14 +70,14 @@ describe('routine rules', () => {
 });
 
 describe('for you today', () => {
-  it('starts with hips at the middle level when there is nothing to go on', () => {
+  it('loosens up hips and shoulders at the middle level when there is nothing to go on', () => {
     const s = suggest(noData());
-    expect(s).toMatchObject({ level: 1, routine: { id: 'hip-opener' } });
+    expect(s).toMatchObject({ level: 1, goals: [{ kind: 'loosen', parts: ['hips', 'shoulders'] }], avoid: [] });
   });
 
-  it('picks a mobility routine for stiff shoulders', () => {
+  it('loosens up whatever feels stiff', () => {
     const s = suggest({ ...noData(), checkIns: { shoulders: checkIn('shoulders', { stiff: 'moderate' }) } });
-    expect(s.routine.id).toBe('shoulder-reset');
+    expect(s.goals[0]).toEqual({ kind: 'loosen', parts: ['shoulders'] });
     expect(s.reasons[0]).toMatch(/Shoulders feels stiff/);
   });
 
@@ -87,17 +87,17 @@ describe('for you today', () => {
     expect(suggest({ ...noData(), mood: 5, bloat: 1 }).level).toBe(1);
   });
 
-  it('skips anything that hurts', () => {
+  it('leaves out anything that hurts', () => {
     const s = suggest({ ...noData(), checkIns: { hips: checkIn('hips', { pain: 'mild' }) } });
     expect(s.level).toBe(0);
-    expect(s.routine.zones).not.toContain('hips');
+    expect(s.avoid).toEqual(['hips']);
     expect(s.reasons.join(' ')).toMatch(/Hips hurts today/);
   });
 
-  it('suggests strength for areas not worked in a while', () => {
-    const days = daysSinceWorked([{ id: 'w', userId: 'u', createdAt: '', updatedAt: '', date: '2026-11-27', zones: ['shoulders', 'back', 'chest', 'arms'], source: 't' }], '2026-12-03');
+  it('builds strength where it has been a while', () => {
+    const days = daysSinceWorked([{ id: 'w', userId: 'u', createdAt: '', updatedAt: '', date: '2026-11-27', zones: ['shoulders', 'back'], source: 't' }], '2026-12-03');
     const s = suggest({ ...noData(), days });
-    expect(s.routine.id).toBe('strong-shoulders');
-    expect(s.reasons[0]).toMatch(/days since worked/);
+    expect(s.goals).toContainEqual({ kind: 'strength', parts: ['shoulders', 'upper-back', 'lats', 'lower-back'] });
+    expect(s.reasons.join(' ')).toMatch(/6 days since worked/);
   });
 });

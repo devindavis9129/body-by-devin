@@ -15,6 +15,7 @@ import type {
   SpotCheckIn,
   MovementEntry,
   MovementPrefsRecord,
+  SavedWorkout,
   MealEntry,
   MealFeel,
   FoodPrefsRecord,
@@ -35,6 +36,7 @@ export interface ImportCounts {
   spotCheckIns: number;
   movementEntries: number;
   mealEntries: number;
+  savedWorkouts: number;
 }
 
 /**
@@ -128,8 +130,13 @@ export interface DataStore {
   getMovementPrefs(): Promise<MovementPrefsRecord | undefined>;
   /** Change some movement settings; the rest stay as they are. */
   saveMovementPrefs(
-    p: Partial<Pick<MovementPrefsRecord, 'customCardio' | 'routineSwaps' | 'dayLevel'>>,
+    p: Partial<Pick<MovementPrefsRecord, 'customCardio' | 'routineSwaps' | 'dayLevel' | 'equipment'>>,
   ): Promise<MovementPrefsRecord>;
+  /** Saved workouts (Move tab), newest changed first. */
+  listSavedWorkouts(): Promise<SavedWorkout[]>;
+  /** Create (no id) or update (id) a saved workout. */
+  saveWorkoutPlan(w: Pick<SavedWorkout, 'name' | 'level' | 'minutes' | 'steps'> & { id?: string }): Promise<SavedWorkout>;
+  deleteSavedWorkout(id: string): Promise<void>;
 
   // Food
   /** All of this user's meals, newest date first, then newest logged first. */

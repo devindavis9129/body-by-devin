@@ -32,9 +32,9 @@ export function resolveSteps(
   });
 }
 
-/** Swap options for a move: same area first; or another area's moves. */
-export function swapOptions(current: Move, area: MoveArea = current.area): Move[] {
-  return MOVES.filter((mv) => mv.area === area && mv.id !== current.id);
+/** Moves in an area, leaving out the one being swapped (if any). */
+export function swapOptions(current: Move | undefined, area: MoveArea): Move[] {
+  return MOVES.filter((mv) => mv.area === area && mv.id !== current?.id);
 }
 
 export interface LogLine {

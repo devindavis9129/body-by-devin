@@ -17,6 +17,7 @@ import type {
   SpotCheckIn,
   MovementEntry,
   MovementPrefsRecord,
+  SavedWorkout,
   MealEntry,
   MealFeel,
   FoodPrefsRecord,
@@ -55,6 +56,7 @@ import {
   movementPrefsId,
   normalizeMovementEntry,
   normalizeMovementPrefs,
+  normalizeSavedWorkout,
   foodPrefsId,
   normalizeMealEntry,
   normalizeFoodPrefs,
@@ -77,6 +79,7 @@ class BodyByDevinDB extends Dexie {
   spotCheckIns!: Table<SpotCheckIn, string>;
   movementEntries!: Table<MovementEntry, string>;
   movementPrefs!: Table<MovementPrefsRecord, string>;
+  savedWorkouts!: Table<SavedWorkout, string>;
   mealEntries!: Table<MealEntry, string>;
   foodPrefs!: Table<FoodPrefsRecord, string>;
 
@@ -160,6 +163,10 @@ class BodyByDevinDB extends Dexie {
     this.version(10).stores({
       mealEntries: 'id, userId, [userId+date]',
       foodPrefs: 'id, userId',
+    });
+    // Version 11: workouts built or edited on the Move tab and saved with a name.
+    this.version(11).stores({
+      savedWorkouts: 'id, userId',
     });
   }
 }
@@ -591,7 +598,7 @@ export class IndexedDbStore implements DataStore {
   }
 
   async saveMovementPrefs(
-    p: Partial<Pick<MovementPrefsRecord, 'customCardio' | 'routineSwaps' | 'dayLevel'>>,
+    p: Partial<Pick<MovementPrefsRecord, 'customCardio' | 'routineSwaps' | 'dayLevel' | 'equipment'>>,
   ): Promise<MovementPrefsRecord> {
     const saved = await this.db.transaction('rw', this.db.movementPrefs, async () => {
       const now = new Date().toISOString();
@@ -605,6 +612,34 @@ export class IndexedDbStore implements DataStore {
     });
     this.emit('movementPrefs');
     return saved;
+  }
+
+  async listSavedWorkouts(): Promise<SavedWorkout[]> {
+    const rows = await this.db.savedWorkouts.where('userId').equals(this.userId).toArray();
+    return rows.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
+  }
+
+  async saveWorkoutPlan(
+    w: Pick<SavedWorkout, 'name' | 'level' | 'minutes' | 'steps'> & { id?: string },
+  ): Promise<SavedWorkout> {
+    const now = new Date().toISOString();
+    const existing = w.id ? await this.db.savedWorkouts.get(w.id) : undefined;
+    const keep = existing && existing.userId === this.userId ? existing : undefined;
+    const record = normalizeSavedWorkout(
+      { ...w, id: keep?.id ?? newId(), createdAt: keep?.createdAt ?? now, updatedAt: now },
+      this.userId,
+    );
+    if (!record) throw new Error('A saved workout needs a name and at least one move.');
+    await this.db.savedWorkouts.put(record);
+    this.emit('savedWorkouts');
+    return record;
+  }
+
+  async deleteSavedWorkout(id: string): Promise<void> {
+    const found = await this.db.savedWorkouts.get(id);
+    if (!found || found.userId !== this.userId) return;
+    await this.db.savedWorkouts.delete(id);
+    this.emit('savedWorkouts');
   }
 
   // ---------- Food ----------
@@ -682,6 +717,7 @@ export class IndexedDbStore implements DataStore {
       movementPrefs,
       mealEntries,
       foodPrefs,
+      savedWorkouts,
     ] =
       await Promise.all([
         this.listDailyLogs(),
@@ -699,6 +735,7 @@ export class IndexedDbStore implements DataStore {
         mine(this.db.movementPrefs),
         mine(this.db.mealEntries),
         mine(this.db.foodPrefs),
+        mine(this.db.savedWorkouts),
       ]);
     return {
       app: 'body-by-devin',
@@ -708,6 +745,7 @@ export class IndexedDbStore implements DataStore {
       data: {
         dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites, goalPrefs,
         waterSettings, waterDays, movementEntries, movementPrefs, spotCheckIns, mealEntries, foodPrefs,
+        savedWorkouts,
       },
     };
   }
@@ -783,6 +821,13 @@ export class IndexedDbStore implements DataStore {
     );
     // Movement. Backups made before the Movement card keep the movement data on this device.
     const hasMovement = parsed.hasMovement;
+    const hasSavedWorkouts = parsed.hasSavedWorkouts;
+    const savedWorkouts = new Map(
+      parsed.data.savedWorkouts
+        .map((r) => normalizeSavedWorkout(r, this.userId))
+        .filter((w): w is SavedWorkout => w !== null)
+        .map((w) => [w.id, w]),
+    );
     const movementEntries = new Map(
       parsed.data.movementEntries
         .map((r) => normalizeMovementEntry(r, this.userId))
@@ -819,6 +864,7 @@ export class IndexedDbStore implements DataStore {
       this.db.movementPrefs,
       this.db.mealEntries,
       this.db.foodPrefs,
+      this.db.savedWorkouts,
     ];
     await this.db.transaction('rw', tables, async () => {
       await this.db.dailyLogs.where('userId').equals(this.userId).delete();
@@ -850,6 +896,10 @@ export class IndexedDbStore implements DataStore {
         await this.db.movementEntries.bulkPut([...movementEntries.values()]);
         if (movementPrefs) await this.db.movementPrefs.put(movementPrefs);
       }
+      if (hasSavedWorkouts) {
+        await this.db.savedWorkouts.where('userId').equals(this.userId).delete();
+        await this.db.savedWorkouts.bulkPut([...savedWorkouts.values()]);
+      }
       if (hasFood) {
         await this.db.mealEntries.where('userId').equals(this.userId).delete();
         await this.db.mealEntries.bulkPut([...mealEntries.values()]);
@@ -873,6 +923,7 @@ export class IndexedDbStore implements DataStore {
         'movementPrefs',
         'mealEntries',
         'foodPrefs',
+        'savedWorkouts',
       ] as const
     ).forEach((c) => this.emit(c));
     return {
@@ -886,6 +937,7 @@ export class IndexedDbStore implements DataStore {
       spotCheckIns: parsed.hasSpots ? spots.size : 0,
       movementEntries: hasMovement ? movementEntries.size : 0,
       mealEntries: hasFood ? mealEntries.size : 0,
+      savedWorkouts: hasSavedWorkouts ? savedWorkouts.size : 0,
     };
   }
 
@@ -904,6 +956,8 @@ interface RawBackup {
   hasSpots: boolean;
   /** False for backups made before the Movement card existed. */
   hasMovement: boolean;
+  /** False for backups made before saved workouts existed. */
+  hasSavedWorkouts: boolean;
   /** False for backups made before the Food card existed. */
   hasFood: boolean;
   data: {
@@ -922,6 +976,7 @@ interface RawBackup {
     movementPrefs: Rows;
     mealEntries: Rows;
     foodPrefs: Rows;
+    savedWorkouts: Rows;
   };
 }
 
@@ -953,6 +1008,7 @@ function parseBackup(file: unknown): RawBackup {
     movementPrefs,
     mealEntries,
     foodPrefs,
+    savedWorkouts,
   } = file.data;
   const rows = (v: unknown): Rows => (Array.isArray(v) ? v.filter(isObject) : []);
   if (!Array.isArray(dailyLogs)) {
@@ -963,6 +1019,7 @@ function parseBackup(file: unknown): RawBackup {
     hasSpots: Array.isArray(spotCheckIns),
     hasMovement: Array.isArray(movementEntries),
     hasFood: Array.isArray(mealEntries),
+    hasSavedWorkouts: Array.isArray(savedWorkouts),
     hasQuotes: Array.isArray(quotePrefs) || Array.isArray(quoteDays) || Array.isArray(quoteFavorites),
     data: {
       dailyLogs: rows(dailyLogs),
@@ -980,6 +1037,7 @@ function parseBackup(file: unknown): RawBackup {
       movementPrefs: rows(movementPrefs),
       mealEntries: rows(mealEntries),
       foodPrefs: rows(foodPrefs),
+      savedWorkouts: rows(savedWorkouts),
     },
   };
 }

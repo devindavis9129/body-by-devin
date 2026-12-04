@@ -1,11 +1,13 @@
-// Move tab home: day level, "For you today", and the routine list.
+// Move tab home: day level, "For you today", Build a workout, My workouts, and routines.
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useMovementPrefs, type DayLevel } from '../../data';
+import { useMovementPrefs, useSavedWorkouts, type DayLevel } from '../../data';
 import { todayISO } from '../../lib/dates';
 import { PageHeader } from '../../ui/PageHeader';
 import { ChevronRightIcon } from '../../ui/icons';
 import { ZONES } from '../bodymap';
-import { LEVEL_HINTS, LEVEL_LABELS, ROUTINES, type Routine } from './library';
+import { buildWorkout, seedFor } from './builder';
+import { LEVEL_HINTS, LEVEL_LABELS, ROUTINES, getMove, type Routine } from './library';
 import { saveDayLevel } from './data';
 import { suggest } from './suggest';
 import { useMoveContext } from './useMoveContext';
@@ -18,16 +20,31 @@ export function MoveHome() {
   const today = todayISO();
   const ctx = useMoveContext(today);
   const prefs = useMovementPrefs();
-  if (!ctx || prefs === undefined) return <PageHeader title="Move" />;
+  const saved = useSavedWorkouts();
+  const [shuffle, setShuffle] = useState(0);
+  const s = useMemo(() => (ctx ? suggest(ctx) : null), [ctx]);
 
-  const s = suggest(ctx);
+  if (!s || prefs === undefined) return <PageHeader title="Move" />;
+
   const picked = prefs?.dayLevel?.date === today ? prefs.dayLevel.level : null;
   const level: DayLevel = picked ?? s.level;
-  const version = s.routine.versions[level];
+  const fresh = buildWorkout({
+    goals: s.goals,
+    minutes: 20,
+    level,
+    equipment: prefs?.equipment ?? [],
+    avoid: s.avoid,
+    seed: seedFor(today, shuffle),
+  });
+  const preview = fresh.steps
+    .slice(0, 4)
+    .map((st) => getMove(st.moveId)?.name)
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <>
-      <PageHeader title="Move" subtitle="Ideas and routines" />
+      <PageHeader title="Move" subtitle="Ideas, routines, and your workouts" />
       <div className="stack">
         <section className="card">
           <h2 className="card__title">What kind of day?</h2>
@@ -47,16 +64,50 @@ export function MoveHome() {
               </li>
             ))}
           </ul>
-          <Link to={`/move/${s.routine.id}?level=${level}`} className="move-row move-row--featured">
+          <Link to="/move/build?today=1" state={{ shuffle }} className="move-row move-row--featured">
             <span>
-              <span className="move-row__name">{s.routine.name}</span>
+              <span className="move-row__name">{fresh.name}</span>
               <span className="move-row__sub">
-                {LEVEL_LABELS[level]} version · about {version.minutes} min
+                {LEVEL_LABELS[level]} · about {fresh.minutes} min · {preview}
+                {fresh.steps.length > 4 ? '...' : ''}
               </span>
             </span>
             <ChevronRightIcon />
           </Link>
+          <div className="move-actions">
+            <button type="button" className="btn" onClick={() => setShuffle((n) => n + 1)}>
+              Shuffle
+            </button>
+            <Link to="/move/build?today=1" state={{ shuffle }} className="btn">
+              Open and edit
+            </Link>
+          </div>
         </section>
+
+        <Link to="/move/build" className="btn btn--primary btn--block">
+          Build a workout
+        </Link>
+
+        {saved && saved.length > 0 && (
+          <section className="card">
+            <h2 className="card__title">My workouts</h2>
+            <ul className="move-list">
+              {saved.map((w) => (
+                <li key={w.id}>
+                  <Link to={`/move/w/${w.id}`} className="move-row">
+                    <span>
+                      <span className="move-row__name">{w.name}</span>
+                      <span className="move-row__sub">
+                        {LEVEL_LABELS[w.level]} · about {w.minutes} min · {w.steps.length} moves
+                      </span>
+                    </span>
+                    <ChevronRightIcon />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="card">
           <h2 className="card__title">Routines</h2>
@@ -75,9 +126,7 @@ export function MoveHome() {
               </li>
             ))}
           </ul>
-          <p className="card__hint move-hint">
-            Open one to check off moves, swap any you want, and log it to Today.
-          </p>
+          <p className="card__hint move-hint">Open one to check off moves, swap any you want, or edit a copy to save as your own.</p>
         </section>
       </div>
     </>

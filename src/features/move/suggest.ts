@@ -1,8 +1,9 @@
 // Move tab: "For you today". Reads the body map, bloat, and mood and
-// suggests a day level and a routine, with plain reasons why.
-import type { BodyCheckIn, DayLevel, Rating, ZoneId } from '../../data';
+// suggests a day level and goals for a fresh workout, with plain reasons why.
+import type { BodyCheckIn, BodyPartId, DayLevel, Rating, ZoneId } from '../../data';
 import { ZONES, todaysFocus } from '../bodymap';
-import { ROUTINES, type Routine } from './library';
+import { BODY_PART_ZONE } from './bodyParts';
+import type { Goal } from './builder';
 
 export interface MoveContext {
   /** Today's body check-ins by zone. */
@@ -15,18 +16,29 @@ export interface MoveContext {
 
 export interface Suggestion {
   level: DayLevel;
-  routine: Routine;
+  goals: Goal[];
+  /** Body parts in areas that hurt today; the builder leaves them out. */
+  avoid: BodyPartId[];
   reasons: string[];
 }
+
+/** Body parts in each Body Map zone, main ones first. */
+export const ZONE_PARTS = Object.entries(BODY_PART_ZONE).reduce(
+  (acc, [part, zone]) => {
+    (acc[zone] ??= []).push(part as BodyPartId);
+    return acc;
+  },
+  {} as Record<ZoneId, BodyPartId[]>,
+);
 
 const hurts = (c?: BodyCheckIn) => !!c && (!!c.feel.pain || Object.values(c.feel).includes('bad'));
 
 /**
  * Level: middle by default, floor on a rough day (low mood, a lot of bloat,
  * or pain somewhere). Ceiling is never suggested; gym days are your call.
- * Routine: stiff or sore areas get a mobility routine; areas not worked in
- * a while get a strength routine; anything that hurts is skipped. With
- * nothing to go on, hips first.
+ * Goals: loosen up whatever feels stiff or sore, build strength where it's
+ * been a while (up to 2 areas), and leave out anything that hurts. With
+ * nothing to go on: loosen up hips and shoulders.
  */
 export function suggest(ctx: MoveContext): Suggestion {
   const reasons: string[] = [];
@@ -44,34 +56,28 @@ export function suggest(ctx: MoveContext): Suggestion {
   }
   if (hurting.length > 0) {
     level = 0;
-    reasons.push(`${list(hurting)} ${hurting.length === 1 ? 'hurts' : 'hurt'} today, so skipping ${hurting.length === 1 ? 'it' : 'them'}`);
+    reasons.push(`${list(hurting)} ${hurting.length === 1 ? 'hurts' : 'hurt'} today, so leaving ${hurting.length === 1 ? 'it' : 'them'} out`);
   }
 
-  const score = (r: Routine) => {
-    if (r.zones.some((z) => hurting.includes(z))) return -100;
-    let n = 0;
-    if (r.focus === 'mobility') n += 3 * r.zones.filter((z) => focus.stretch.includes(z)).length;
-    if (r.focus === 'strength') {
-      n += 2 * r.zones.filter((z) => focus.train.includes(z)).length;
-      n -= 2 * r.zones.filter((z) => focus.rest.includes(z)).length;
-    }
-    if (level === 0 && r.focus === 'mobility') n += 1;
-    return n;
-  };
-  // ROUTINES order breaks ties, so hips come first.
-  const routine = ROUTINES.reduce((best, r) => (score(r) > score(best) ? r : best), ROUTINES[0]);
-
-  const stiff = routine.zones.filter((z) => focus.stretch.includes(z));
-  if (stiff.length) reasons.unshift(`${list(stiff)} ${stiff.length === 1 ? 'feels' : 'feel'} stiff or sore`);
-  if (routine.focus === 'strength') {
-    const stale = routine.zones.filter((z) => focus.train.includes(z));
-    for (const z of stale.slice(0, 2)) {
+  const goals: Goal[] = [];
+  const stiff = focus.stretch.filter((z) => !hurting.includes(z));
+  if (stiff.length) {
+    goals.push({ kind: 'loosen', parts: stiff.flatMap((z) => ZONE_PARTS[z]).slice(0, 4) });
+    reasons.unshift(`${list(stiff)} ${stiff.length === 1 ? 'feels' : 'feel'} stiff or sore`);
+  }
+  const stale = focus.train.filter((z) => !hurting.includes(z)).slice(0, 2);
+  if (stale.length && level > 0) {
+    goals.push({ kind: 'strength', parts: stale.flatMap((z) => ZONE_PARTS[z]).slice(0, 4) });
+    for (const z of stale) {
       const d = ctx.days[z];
-      reasons.unshift(d === null ? `${ZONES[z]}: not worked in a while` : `${ZONES[z]}: ${d} days since worked`);
+      reasons.push(d === null ? `${ZONES[z]}: not worked in a while` : `${ZONES[z]}: ${d} days since worked`);
     }
   }
-  if (reasons.length === 0) reasons.push('Hips and shoulders first');
-  return { level, routine, reasons };
+  if (goals.length === 0) {
+    goals.push({ kind: 'loosen', parts: ['hips', 'shoulders'] });
+    reasons.push('Hips and shoulders first');
+  }
+  return { level, goals, avoid: hurting.flatMap((z) => ZONE_PARTS[z]), reasons };
 }
 
 function list(zones: ZoneId[]): string {
