@@ -1,5 +1,5 @@
 // Food: connects the Today card (and later the Food tab) to the shared data layer.
-import { data, type MealEntry, type MealFeel, type NewMealEntry, type SavedMeal } from '../../data';
+import { data, type FoodTag, type MealEntry, type MealFeel, type NewMealEntry, type SavedMeal } from '../../data';
 import { rememberMeal } from './food';
 
 let queue: Promise<unknown> = Promise.resolve();
@@ -53,5 +53,30 @@ export function unsaveMeal(name: string): Promise<void> {
 export function setFoodCardOpen(open: boolean): Promise<void> {
   return inOrder(async () => {
     await data.saveFoodPrefs({ open });
+  });
+}
+
+/**
+ * Change a saved meal (name, tags, grams). Renaming doesn't touch meals
+ * already logged. Returns an error message, or null when saved.
+ */
+export function updateSavedMeal(oldName: string, meal: SavedMeal): Promise<string | null> {
+  return inOrder(async () => {
+    const name = meal.name.trim().replace(/\s+/g, ' ');
+    if (!name) return 'Give it a name.';
+    const current = (await data.getFoodPrefs())?.savedMeals ?? [];
+    const clash = current.some((m) => m.name !== oldName && m.name.toLowerCase() === name.toLowerCase());
+    if (clash) return 'You already have a saved meal with that name.';
+    await data.saveFoodPrefs({
+      savedMeals: current.map((m) => (m.name === oldName ? { name, tags: meal.tags, proteinGrams: meal.proteinGrams } : m)),
+    });
+    return null;
+  });
+}
+
+/** Set which tags the recipe list skips. */
+export function setAvoid(avoid: FoodTag[]): Promise<void> {
+  return inOrder(async () => {
+    await data.saveFoodPrefs({ avoid });
   });
 }

@@ -712,7 +712,7 @@ export class IndexedDbStore implements DataStore {
     return found ? (normalizeFoodPrefs({ ...found }, this.userId) ?? undefined) : undefined;
   }
 
-  async saveFoodPrefs(p: Partial<Pick<FoodPrefsRecord, 'savedMeals' | 'open'>>): Promise<FoodPrefsRecord> {
+  async saveFoodPrefs(p: Partial<Pick<FoodPrefsRecord, 'savedMeals' | 'open' | 'avoid'>>): Promise<FoodPrefsRecord> {
     const saved = await this.db.transaction('rw', this.db.foodPrefs, async () => {
       const now = new Date().toISOString();
       const existing = await this.getFoodPrefs();

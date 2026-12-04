@@ -669,5 +669,6 @@ export function normalizeFoodPrefs(raw: Record<string, unknown>, userId: string)
     updatedAt: asString(raw.updatedAt) || now,
     savedMeals,
     open: raw.open === true,
+    avoid: listOf(FOOD_TAGS, raw.avoid),
   };
 }

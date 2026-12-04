@@ -2,7 +2,7 @@
 // Reads meals from the Food card. Patterns, not proof: one meal has many things in it.
 import type { FoodTag, MealEntry, MealFeel, Portion } from '../../data';
 import { toISODate, parseISODate } from '../../lib/dates';
-import { CULPRIT_TAGS, FEEL_LABELS, PORTION_LABELS, TAG_LABELS, feltOff } from '../food';
+import { CULPRIT_TAGS, FEEL_LABELS, PORTION_LABELS, TAG_LABELS, feltOff } from '../food/food';
 
 /** A pattern needs at least this many rated meals with the thing in it. */
 export const MIN_MEALS = 3;
@@ -73,6 +73,13 @@ export function tagPatterns(meals: Meal[], today: string): Pattern[] {
     if (p) out.push(p);
   }
   return sortPatterns(out);
+}
+
+/** Tags that have a "sitting rough" pattern right now. The Food tab uses these to steer recipes. */
+export function roughTags(meals: Meal[], today: string): FoodTag[] {
+  const recent = meals.filter((m) => inWindow(m, today, PATTERN_DAYS));
+  const tags = new Set(recent.flatMap((m) => m.tags));
+  return [...tags].filter((t) => patternFor(recent.filter((m) => m.tags.includes(t)), '')?.kind === 'off');
 }
 
 /** Portion patterns ("Felt off after 3 of 4 big meals"). */

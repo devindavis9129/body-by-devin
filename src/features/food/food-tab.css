@@ -1,0 +1,78 @@
+/* Food tab (recipes, saved meals, habits). Same chip look as the Food card. */
+.ftab-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.ftab-pick {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ftab-pick--small { min-height: 40px; padding: 6px 12px; font-size: 0.875rem; }
+.ftab-pick.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.ftab-pick.is-rough { border-style: dashed; border-color: var(--danger); }
+.ftab-pick.is-avoid { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); text-decoration: line-through; }
+.ftab-pick:focus-visible, .ftab-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.ftab-avoid { margin: 16px 0 8px; padding-top: 14px; border-top: 1px solid var(--border); }
+.ftab-avoid__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ftab-avoid__head .link-btn { margin: 0; min-height: 44px; }
+.ftab-hint { margin: 10px 0 0; }
+.ftab-gap { margin-top: 14px; }
+.ftab-error { color: var(--danger); margin: 10px 0 0; }
+
+.ftab-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.ftab-list > li + li { border-top: 1px solid var(--border); }
+.ftab-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 0;
+  color: var(--text);
+  text-decoration: none;
+}
+.ftab-row--button { width: 100%; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.ftab-row--plain { padding: 0; }
+.ftab-row__text { display: flex; flex-direction: column; min-width: 0; }
+.ftab-row__title { font-weight: 600; overflow-wrap: anywhere; }
+.ftab-row__sub { color: var(--muted); font-size: 0.875rem; }
+.ftab-flat { margin: 0; }
+.ftab-edit { color: var(--accent); font-weight: 600; font-size: 0.9rem; flex: none; }
+
+.ftab-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.ftab-facts div { text-align: center; padding: 10px 4px; border-radius: 12px; background: var(--field); }
+.ftab-facts dt { color: var(--muted); font-size: 0.8rem; }
+.ftab-facts dd { margin: 2px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ftab-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; }
+.ftab-ingredients, .ftab-steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.ftab-done {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); font-weight: 600;
+}
+.ftab-done .link-btn { color: var(--text); text-decoration: underline; margin: 0; min-height: 44px; }
+.ftab-credit { margin: 0 4px; text-align: center; }
+
+.ftab-habits summary { cursor: pointer; list-style: none; display: flex; align-items: center; min-height: 44px; }
+.ftab-habits summary::-webkit-details-marker { display: none; }
+.ftab-habits summary::after { content: '+'; margin-left: auto; color: var(--muted); font-size: 1.4rem; }
+.ftab-habits[open] summary::after { content: '−'; }
+.ftab-habits ul { margin: 8px 0 12px; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.ftab-source { margin-top: 8px; }
+
+.ftab-editor { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 16px; }
+.ftab-input {
+  width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 14px;
+  border: 1px solid var(--border); background: var(--field); color: var(--text); font: inherit; font-size: 16px;
+}
+.ftab-input--short { width: 120px; }
+.ftab-editor__actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ftab-editor__actions .link-btn { margin: 0; min-height: 44px; }
+.ftab-danger { color: var(--danger); margin-left: auto; }
+.ftab-habits p { margin: 10px 0 0; line-height: 1.45; }

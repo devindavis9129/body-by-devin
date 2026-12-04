@@ -155,7 +155,7 @@ export interface DataStore {
   /** Food settings, or undefined if never saved. */
   getFoodPrefs(): Promise<FoodPrefsRecord | undefined>;
   /** Change some food settings; the rest are kept. */
-  saveFoodPrefs(p: Partial<Pick<FoodPrefsRecord, 'savedMeals' | 'open'>>): Promise<FoodPrefsRecord>;
+  saveFoodPrefs(p: Partial<Pick<FoodPrefsRecord, 'savedMeals' | 'open' | 'avoid'>>): Promise<FoodPrefsRecord>;
 
   // Cache for outside sources (used by src/services, never by screens)
   getCached<T>(key: string): Promise<CachedRecord<T> | undefined>;

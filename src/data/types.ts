@@ -340,6 +340,8 @@ export interface FoodPrefsRecord extends BaseRecord {
   savedMeals: SavedMeal[];
   /** Whether the Food card on Today was left open. */
   open: boolean;
+  /** Tags the Food tab's recipe list skips. */
+  avoid: FoodTag[];
 }
 
 /** The shape of an exported backup file. */
