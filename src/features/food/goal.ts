@@ -9,6 +9,6 @@ registerGoal({
   id: PLANNED_GOAL_IDS.eatBetter,
   label: 'Eat better',
   icon: '🍽️',
-  description: 'Log meals in a few taps: protein and how it sat.',
+  description: 'Track what you eat and how it makes you feel.',
   order: 30,
 });

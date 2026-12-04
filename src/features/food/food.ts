@@ -1,5 +1,5 @@
 // Food: plain rules for the Today card (no storage, easy to test).
-import type { MealEntry, MealSat, MealSlot, ProteinLevel } from '../../data';
+import type { FoodTag, MealEntry, MealFeel, MealSlot, Portion, SavedMeal } from '../../data';
 
 export const SLOTS: MealSlot[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 
@@ -10,22 +10,80 @@ export const SLOT_LABELS: Record<MealSlot, string> = {
   snack: 'Snack',
 };
 
-export const PROTEIN_LABELS: Record<ProteinLevel, string> = { yes: 'Yes', some: 'Some', nah: 'Nah' };
+/** The good stuff. */
+export const GOOD_TAGS: FoodTag[] = ['protein', 'veggies', 'fruit', 'whole-grains'];
+/** Common culprits for bloating, gas, heartburn, or feeling sluggish. */
+export const CULPRIT_TAGS: FoodTag[] = [
+  'dairy',
+  'gluten',
+  'fried',
+  'sugar',
+  'spicy',
+  'beans',
+  'onion-garlic',
+  'processed',
+  'salty',
+  'fizzy',
+  'sweeteners',
+  'alcohol',
+  'caffeine',
+];
 
-export const SAT_LABELS: Record<MealSat, string> = { good: 'Good', meh: 'Meh', bloated: 'Bloated' };
+export const TAG_LABELS: Record<FoodTag, string> = {
+  protein: 'Protein',
+  veggies: 'Veggies',
+  fruit: 'Fruit',
+  'whole-grains': 'Whole grains',
+  dairy: 'Dairy',
+  gluten: 'Bread/gluten',
+  fried: 'Fried',
+  sugar: 'Sugar/sweets',
+  spicy: 'Spicy',
+  beans: 'Beans',
+  'onion-garlic': 'Onion/garlic',
+  processed: 'Processed',
+  salty: 'Salty',
+  fizzy: 'Fizzy drinks',
+  sweeteners: 'Sweeteners',
+  alcohol: 'Alcohol',
+  caffeine: 'Caffeine',
+};
 
-/** What the tag on a logged meal says. */
-export function satTag(sat: MealSat | null): string {
-  if (sat === 'good') return 'Sat good';
-  if (sat === 'meh') return 'Sat meh';
-  if (sat === 'bloated') return 'Bloated';
-  return "How'd it sit?";
+export const PORTIONS: Portion[] = ['light', 'regular', 'big'];
+export const PORTION_LABELS: Record<Portion, string> = { light: 'Light', regular: 'Regular', big: 'Big' };
+
+/** Choices for "How'd it feel?". Good can't be picked with the others. */
+export const FEELS: MealFeel[] = ['good', 'bloated', 'sluggish', 'heartburn', 'gassy'];
+export const FEEL_LABELS: Record<MealFeel, string> = {
+  good: 'Good',
+  bloated: 'Bloated',
+  sluggish: 'Sluggish',
+  heartburn: 'Heartburn',
+  gassy: 'Gassy',
+  meh: 'Meh',
+};
+
+/** Quick picks for protein grams. */
+export const GRAM_PICKS = [10, 20, 30, 40];
+
+/** Tap one feel: Good clears the others, the others clear Good. */
+export function toggleFeel(current: MealFeel[], f: MealFeel): MealFeel[] {
+  if (current.includes(f)) return current.filter((x) => x !== f);
+  if (f === 'good') return ['good'];
+  return [...current.filter((x) => x !== 'good'), f];
 }
 
-/** Tapping a meal's tag steps through: not yet, good, meh, bloated, then back. */
-export function nextSat(sat: MealSat | null): MealSat | null {
-  const order: (MealSat | null)[] = [null, 'good', 'meh', 'bloated'];
-  return order[(order.indexOf(sat) + 1) % order.length];
+export function toggleTag(current: FoodTag[], t: FoodTag): FoodTag[] {
+  return current.includes(t) ? current.filter((x) => x !== t) : [...current, t];
+}
+
+/** Felt off = anything picked other than Good. */
+export const feltOff = (feel: MealFeel[] | null) => !!feel && feel.some((f) => f !== 'good');
+
+/** What the tag on a logged meal says. */
+export function feelTag(feel: MealFeel[] | null): string {
+  if (!feel || feel.length === 0) return "How'd it feel?";
+  return feel.map((f) => FEEL_LABELS[f]).join(', ');
 }
 
 /** The meal picked when the card opens, by time of day. */
@@ -38,17 +96,32 @@ export function slotForHour(hour: number): MealSlot {
 
 const key = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 
-/** Tidy a typed name. If it matches a saved meal (any capitalization), that spelling is used. */
-export function matchSaved(typed: string, saved: string[]): string {
-  const t = typed.trim().replace(/\s+/g, ' ');
-  return saved.find((m) => key(m) === key(t)) ?? t;
+/** The saved meal with this name (any capitalization), if there is one. */
+export function findSaved(saved: SavedMeal[], name: string): SavedMeal | undefined {
+  return saved.find((m) => key(m.name) === key(name));
 }
 
-/** The saved list after adding a meal (unchanged if it's already there). */
-export function withSavedMeal(saved: string[], name: string): string[] {
-  const t = name.trim().replace(/\s+/g, ' ');
-  if (!t || saved.some((m) => key(m) === key(t))) return saved;
-  return [...saved, t];
+/** Tidy a typed name. If it matches a saved meal, that spelling is used. */
+export function matchSaved(typed: string, saved: SavedMeal[]): string {
+  return findSaved(saved, typed)?.name ?? typed.trim().replace(/\s+/g, ' ');
+}
+
+/**
+ * The saved list after logging a meal: a new meal is added at the end (when
+ * addIfNew), and an existing one remembers this time's tags and grams.
+ */
+export function rememberMeal(saved: SavedMeal[], meal: SavedMeal, addIfNew: boolean): SavedMeal[] {
+  const name = meal.name.trim().replace(/\s+/g, ' ');
+  if (!name) return saved;
+  const i = saved.findIndex((m) => key(m.name) === key(name));
+  if (i === -1) return addIfNew ? [...saved, { ...meal, name }] : saved;
+  const old = saved[i];
+  const same =
+    old.proteinGrams === meal.proteinGrams &&
+    old.tags.length === meal.tags.length &&
+    old.tags.every((t) => meal.tags.includes(t));
+  if (same) return saved;
+  return saved.map((m, j) => (j === i ? { ...m, tags: meal.tags, proteinGrams: meal.proteinGrams } : m));
 }
 
 export interface Draft {
@@ -59,9 +132,12 @@ export interface Draft {
   isNew: boolean;
   newText: string;
   keep: boolean;
-  protein: ProteinLevel | null;
+  tags: FoodTag[];
+  portion: Portion;
+  /** Typed text, so the box can be empty. '' = not tracked. */
+  grams: string;
   /** null = Ask me later. */
-  sat: MealSat | null;
+  feel: MealFeel[] | null;
 }
 
 export const freshDraft = (slot: MealSlot): Draft => ({
@@ -70,65 +146,86 @@ export const freshDraft = (slot: MealSlot): Draft => ({
   isNew: false,
   newText: '',
   keep: true,
-  protein: null,
-  sat: null,
+  tags: [],
+  portion: 'regular',
+  grams: '',
+  feel: null,
 });
+
+/** Typed grams as a whole number from 1 to 300, or null if blank or not usable. */
+export function gramsValue(text: string): number | null {
+  const t = text.trim();
+  const n = Number(t);
+  return t && Number.isFinite(n) && n >= 1 && n <= 300 ? Math.round(n) : null;
+}
 
 /** What's missing before Log it can save, or null when it's ready. */
 export function draftProblem(d: Draft): string | null {
   if (d.isNew ? !d.newText.trim() : !d.meal) return d.isNew ? 'Type what you had.' : 'Pick what you had, or tap + New.';
-  if (!d.protein) return 'Was there protein in it?';
+  if (d.tags.length === 0) return 'Tap at least one thing that was in it.';
+  if (d.grams.trim() && !gramsValue(d.grams)) return 'Protein grams should be a number from 1 to 300.';
   return null;
 }
 
-/** Meals that had at least some protein. */
-export function proteinCount(meals: Pick<MealEntry, 'protein'>[]): number {
-  return meals.filter((m) => m.protein !== 'nah').length;
-}
+type Counted = Pick<MealEntry, 'tags' | 'proteinGrams' | 'feel'>;
 
-/** "Protein in 2 of 3", or '' before anything is logged. */
-export function tally(meals: Pick<MealEntry, 'protein'>[]): string {
-  return meals.length ? `Protein in ${proteinCount(meals)} of ${meals.length}` : '';
-}
+export const proteinGramsTotal = (meals: Counted[]) => meals.reduce((sum, m) => sum + (m.proteinGrams ?? 0), 0);
 
-const CHEERS = ['Nice. That counts.', 'Logged. Keep it rolling.', 'Got it. Easy win.', 'Solid. Your future self says thanks.'];
-
-/** The line shown right after logging. `meals` includes the one just logged. */
-export function nodText(meals: Pick<MealEntry, 'protein'>[], savedNew: boolean): string {
-  const last = meals[meals.length - 1];
-  const base =
-    !last || last.protein === 'nah'
-      ? 'Logged. No stress, next meal is a fresh shot.'
-      : `${CHEERS[meals.length % CHEERS.length]} ${tally(meals)} today.`;
-  return savedNew ? `${base} Saved to your meals.` : base;
+/** "2 meals · 45 g protein · 1 felt off". Grams show once some are tracked. */
+export function summary(meals: Counted[]): string {
+  if (meals.length === 0) return 'Nothing logged yet';
+  const parts = [`${meals.length} ${meals.length === 1 ? 'meal' : 'meals'}`];
+  const grams = proteinGramsTotal(meals);
+  if (grams > 0) parts.push(`${grams} g protein`);
+  else parts.push(`protein in ${meals.filter((m) => m.tags.includes('protein')).length}`);
+  const off = meals.filter((m) => feltOff(m.feel)).length;
+  if (off > 0) parts.push(`${off} felt off`);
+  return parts.join(' · ');
 }
 
 /**
- * Meals still waiting on "How'd it sit?", oldest first. For the check-ins
- * (noon nudge, 5 pm wrap-up) to ask about.
+ * The straight-talk line shown right after logging. `meals` is the day so far,
+ * including the one just logged (last). No cushioning, no shaming.
  */
-export function mealsToRate<T extends Pick<MealEntry, 'date' | 'sat' | 'createdAt'>>(meals: T[], date: string): T[] {
-  return meals
-    .filter((m) => m.date === date && m.sat === null)
-    .sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
+export function nodText(meals: (Counted & Pick<MealEntry, 'portion'>)[], savedNew: boolean): string {
+  const m = meals[meals.length - 1];
+  if (!m) return 'Logged.';
+  const count = (t: FoodTag) => meals.filter((x) => x.tags.includes(t)).length;
+  const culprits = m.tags.filter((t) => CULPRIT_TAGS.includes(t));
+  let line: string;
+  if (m.tags.includes('fried') && count('fried') >= 2) line = `Fried #${count('fried')} today. Keep an eye on how it sits.`;
+  else if (m.tags.includes('alcohol') && count('alcohol') >= 2) line = `Alcohol #${count('alcohol')} today. Water in between helps.`;
+  else if (m.portion === 'big' && culprits.length >= 2)
+    line = `Big plate with ${culprits.length} culprits in it. Watch how this one sits.`;
+  else if (!m.tags.includes('protein')) line = 'No protein that time. Get some in next meal.';
+  else if (m.proteinGrams) line = `Logged. ${proteinGramsTotal(meals)} g protein today.`;
+  else if (m.tags.includes('veggies')) line = 'Protein and veggies. That one counts.';
+  else line = `Logged. Protein in ${count('protein')} of ${meals.length} today.`;
+  return savedNew ? `${line} Saved to your meals.` : line;
 }
 
-/** How long after eating before the card asks how a meal sat. */
+/** How long after eating before the card asks how a meal felt. */
 export const RATE_AFTER_MS = 60 * 60 * 1000;
 
 /**
- * The meal the card should ask about now: the oldest one on this day still
- * on "Ask me later", logged at least an hour ago (any time on a past day).
+ * Meals still waiting on "How'd it feel?", oldest first. For the check-ins
+ * (noon nudge, 5 pm wrap-up) to ask about too.
  */
-export function mealToAsk<T extends Pick<MealEntry, 'id' | 'date' | 'sat' | 'createdAt'>>(
+export function mealsToRate<T extends Pick<MealEntry, 'date' | 'feel' | 'createdAt'>>(meals: T[], date: string): T[] {
+  return meals
+    .filter((m) => m.date === date && m.feel === null)
+    .sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
+}
+
+/** The meal to ask about now: the oldest one on this day still waiting, logged an hour ago or more. */
+export function mealToAsk<T extends Pick<MealEntry, 'id' | 'date' | 'feel' | 'createdAt'>>(
   meals: T[],
   date: string,
   now: number,
   skipped: string[] = [],
 ): T | null {
   return (
-    mealsToRate(meals, date).find(
-      (m) => !skipped.includes(m.id) && now - Date.parse(m.createdAt) >= RATE_AFTER_MS,
-    ) ?? null
+    mealsToRate(meals, date).find((m) => !skipped.includes(m.id) && now - Date.parse(m.createdAt) >= RATE_AFTER_MS) ??
+    null
   );
 }

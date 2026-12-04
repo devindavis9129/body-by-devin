@@ -16,6 +16,8 @@ import type {
   MovementPrefsRecord,
   DayLevel,
   MealEntry,
+  MealFeel,
+  SavedMeal,
   FoodPrefsRecord,
   QuoteDayRecord,
   QuoteFavoriteRecord,
@@ -526,18 +528,44 @@ export function foodPrefsId(userId: string): string {
 }
 
 const SLOTS = ['breakfast', 'lunch', 'dinner', 'snack'] as const;
-const PROTEIN = ['yes', 'some', 'nah'] as const;
-const SAT = ['good', 'meh', 'bloated'] as const;
+export const FOOD_TAGS = [
+  'protein', 'veggies', 'fruit', 'whole-grains',
+  'dairy', 'gluten', 'fried', 'sugar', 'spicy', 'beans', 'onion-garlic',
+  'processed', 'salty', 'fizzy', 'sweeteners', 'alcohol', 'caffeine',
+] as const;
+const PORTIONS = ['light', 'regular', 'big'] as const;
+const FEELS = ['good', 'bloated', 'sluggish', 'heartburn', 'gassy', 'meh'] as const;
 const oneOf = <T extends string>(list: readonly T[], v: unknown): T | null =>
   list.includes(v as T) ? (v as T) : null;
+const listOf = <T extends string>(list: readonly T[], v: unknown): T[] =>
+  Array.isArray(v) ? list.filter((x) => v.includes(x)) : [];
+const tidyName = (v: unknown) => asString(v).trim().replace(/\s+/g, ' ');
 
-/** Clean up an imported (or new) meal entry. Returns null if it can't be used. */
+/** Grams of protein: a whole number from 1 to 300, or null. */
+export function cleanGrams(v: unknown): number | null {
+  const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v;
+  if (typeof n !== 'number' || !Number.isFinite(n)) return null;
+  const g = Math.round(n);
+  return g >= 1 && g <= 300 ? g : null;
+}
+
+/**
+ * Clean up a meal entry (new, imported, or stored). Meals logged before
+ * Dec 4, 2026 had protein yes/some/nah and one "sat" answer; those turn into
+ * a protein tag and a one-item feel list. Returns null if it can't be used.
+ */
 export function normalizeMealEntry(raw: Record<string, unknown>, userId: string): MealEntry | null {
   const date = asString(raw.date);
   const slot = oneOf(SLOTS, raw.slot);
-  const protein = oneOf(PROTEIN, raw.protein);
-  const name = asString(raw.name).trim().replace(/\s+/g, ' ');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !slot || !protein || !name) return null;
+  const name = tidyName(raw.name);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !slot || !name) return null;
+  const tags = listOf(FOOD_TAGS, raw.tags);
+  if (!Array.isArray(raw.tags) && (raw.protein === 'yes' || raw.protein === 'some')) tags.push('protein');
+  let feel: MealFeel[] | null;
+  if (Array.isArray(raw.feel)) feel = listOf(FEELS, raw.feel);
+  else if (raw.feel === undefined && oneOf(FEELS, raw.sat)) feel = [raw.sat as MealFeel];
+  else feel = null;
+  if (feel && feel.length === 0) feel = null;
   const now = new Date().toISOString();
   return {
     id: asString(raw.id) || newId(),
@@ -547,21 +575,33 @@ export function normalizeMealEntry(raw: Record<string, unknown>, userId: string)
     date,
     slot,
     name,
-    protein,
-    sat: oneOf(SAT, raw.sat),
+    tags,
+    portion: oneOf(PORTIONS, raw.portion) ?? 'regular',
+    proteinGrams: cleanGrams(raw.proteinGrams),
+    feel,
   };
 }
 
-/** Clean up imported food settings. Returns null if it can't be used. */
+/** Clean up food settings. Old saved meals were plain names; they get no tags. */
 export function normalizeFoodPrefs(raw: Record<string, unknown>, userId: string): FoodPrefsRecord | null {
   if (!isRecord(raw)) return null;
   const now = new Date().toISOString();
-  const saved = Array.isArray(raw.savedMeals) ? raw.savedMeals : [];
+  const list = Array.isArray(raw.savedMeals) ? raw.savedMeals : [];
+  const seen = new Set<string>();
+  const savedMeals: SavedMeal[] = [];
+  for (const item of list) {
+    const r: Record<string, unknown> = typeof item === 'string' ? { name: item } : isRecord(item) ? item : {};
+    const name = tidyName(r.name);
+    if (!name || seen.has(name.toLowerCase())) continue;
+    seen.add(name.toLowerCase());
+    savedMeals.push({ name, tags: listOf(FOOD_TAGS, r.tags), proteinGrams: cleanGrams(r.proteinGrams) });
+  }
   return {
     id: foodPrefsId(userId),
     userId,
     createdAt: asString(raw.createdAt) || now,
     updatedAt: asString(raw.updatedAt) || now,
-    savedMeals: stringList(saved.map((x) => (typeof x === 'string' ? x.trim() : x))),
+    savedMeals,
+    open: raw.open === true,
   };
 }

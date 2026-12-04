@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { DataStore, ImportCounts } from './store';
+import type { DataStore, ImportCounts, NewMealEntry } from './store';
 import type {
   BackupFile,
   BodyCheckIn,
@@ -18,7 +18,7 @@ import type {
   MovementEntry,
   MovementPrefsRecord,
   MealEntry,
-  MealSat,
+  MealFeel,
   FoodPrefsRecord,
   QuoteDayRecord,
   QuoteFavoriteRecord,
@@ -610,25 +610,28 @@ export class IndexedDbStore implements DataStore {
   // ---------- Food ----------
 
   async listMealEntries(): Promise<MealEntry[]> {
-    const rows = await this.db.mealEntries.where('userId').equals(this.userId).toArray();
+    const stored = await this.db.mealEntries.where('userId').equals(this.userId).toArray();
+    // Normalizing on read turns meals logged in the first version into the current shape.
+    const rows = stored.map((r) => normalizeMealEntry({ ...r }, this.userId)).filter((m): m is MealEntry => m !== null);
     return rows.sort((a, b) =>
       a.date !== b.date ? (a.date < b.date ? 1 : -1) : a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0,
     );
   }
 
-  async addMealEntry(entry: Pick<MealEntry, 'date' | 'slot' | 'name' | 'protein' | 'sat'>): Promise<MealEntry> {
+  async addMealEntry(entry: NewMealEntry): Promise<MealEntry> {
     const now = new Date().toISOString();
     const record = normalizeMealEntry({ ...entry, id: newId(), createdAt: now, updatedAt: now }, this.userId);
-    if (!record) throw new Error('That meal is missing something (date, meal, what it was, or protein).');
+    if (!record) throw new Error('That meal is missing something (date, which meal, or what it was).');
     await this.db.mealEntries.put(record);
     this.emit('mealEntries');
     return record;
   }
 
-  async setMealSat(id: string, sat: MealSat | null): Promise<void> {
+  async setMealFeel(id: string, feel: MealFeel[] | null): Promise<void> {
     const found = await this.db.mealEntries.get(id);
     if (!found || found.userId !== this.userId) return;
-    await this.db.mealEntries.put({ ...found, sat, updatedAt: new Date().toISOString() });
+    const record = normalizeMealEntry({ ...found, feel: feel ?? null, sat: undefined, updatedAt: new Date().toISOString() }, this.userId);
+    if (record) await this.db.mealEntries.put(record);
     this.emit('mealEntries');
   }
 
@@ -640,10 +643,11 @@ export class IndexedDbStore implements DataStore {
   }
 
   async getFoodPrefs(): Promise<FoodPrefsRecord | undefined> {
-    return this.db.foodPrefs.get(foodPrefsId(this.userId));
+    const found = await this.db.foodPrefs.get(foodPrefsId(this.userId));
+    return found ? (normalizeFoodPrefs({ ...found }, this.userId) ?? undefined) : undefined;
   }
 
-  async saveFoodPrefs(p: Pick<FoodPrefsRecord, 'savedMeals'>): Promise<FoodPrefsRecord> {
+  async saveFoodPrefs(p: Partial<Pick<FoodPrefsRecord, 'savedMeals' | 'open'>>): Promise<FoodPrefsRecord> {
     const saved = await this.db.transaction('rw', this.db.foodPrefs, async () => {
       const now = new Date().toISOString();
       const existing = await this.getFoodPrefs();

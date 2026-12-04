@@ -1,6 +1,6 @@
 // Food: connects the Today card (and later the Food tab) to the shared data layer.
-import { data, type MealEntry, type MealSat } from '../../data';
-import { withSavedMeal } from './food';
+import { data, type MealEntry, type MealFeel, type NewMealEntry, type SavedMeal } from '../../data';
+import { rememberMeal } from './food';
 
 let queue: Promise<unknown> = Promise.resolve();
 /** Run saves one at a time so fast taps never step on each other. */
@@ -10,7 +10,7 @@ function inOrder<T>(job: () => Promise<T>): Promise<T> {
   return run;
 }
 
-export type NewMeal = Pick<MealEntry, 'date' | 'slot' | 'name' | 'protein' | 'sat'>;
+export type NewMeal = NewMealEntry;
 
 /** Log one meal. The Today card uses this, and the Food tab can too. */
 export function logMeal(meal: NewMeal): Promise<MealEntry> {
@@ -21,27 +21,37 @@ export function removeMeal(id: string): Promise<void> {
   return inOrder(() => data.deleteMealEntry(id));
 }
 
-/** Answer (or clear) "How'd it sit?" for a logged meal. Check-ins use this too. */
-export function rateMeal(id: string, sat: MealSat | null): Promise<void> {
-  return inOrder(() => data.setMealSat(id, sat));
+/** Answer (or clear) "How'd it feel?" for a logged meal. Check-ins use this too. */
+export function rateMeal(id: string, feel: MealFeel[] | null): Promise<void> {
+  return inOrder(() => data.setMealFeel(id, feel && feel.length ? feel : null));
 }
 
-/** Save a meal for one-tap logging. Returns true if it was new. */
-export function saveMeal(name: string): Promise<boolean> {
+/**
+ * Remember a meal's tags and grams. A meal that isn't saved yet is added only
+ * when addIfNew is true. Returns true if it was newly added.
+ */
+export function saveMeal(meal: SavedMeal, addIfNew = true): Promise<boolean> {
   return inOrder(async () => {
     const current = (await data.getFoodPrefs())?.savedMeals ?? [];
-    const next = withSavedMeal(current, name);
+    const next = rememberMeal(current, meal, addIfNew);
     if (next === current) return false;
     await data.saveFoodPrefs({ savedMeals: next });
-    return true;
+    return next.length > current.length;
   });
 }
 
-/** Take a meal back off the saved list (used by Undo, and later the Food tab). */
+/** Take a meal back off the saved list (Edit, Undo, and later the Food tab). */
 export function unsaveMeal(name: string): Promise<void> {
   return inOrder(async () => {
     const current = (await data.getFoodPrefs())?.savedMeals ?? [];
-    const next = current.filter((m) => m !== name);
+    const next = current.filter((m) => m.name !== name);
     if (next.length !== current.length) await data.saveFoodPrefs({ savedMeals: next });
+  });
+}
+
+/** Remember whether the Food card was left open. */
+export function setFoodCardOpen(open: boolean): Promise<void> {
+  return inOrder(async () => {
+    await data.saveFoodPrefs({ open });
   });
 }

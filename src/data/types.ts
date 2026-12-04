@@ -253,26 +253,56 @@ export interface MovementPrefsRecord extends BaseRecord {
 // ---------- Food (Today's Food card, written by src/features/food) ----------
 
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
-/** Was there protein in it? */
-export type ProteinLevel = 'yes' | 'some' | 'nah';
-/** How it sat afterward. */
-export type MealSat = 'good' | 'meh' | 'bloated';
+/** What was in a meal. The first four are the good stuff; the rest are common culprits. */
+export type FoodTag =
+  | 'protein'
+  | 'veggies'
+  | 'fruit'
+  | 'whole-grains'
+  | 'dairy'
+  | 'gluten'
+  | 'fried'
+  | 'sugar'
+  | 'spicy'
+  | 'beans'
+  | 'onion-garlic'
+  | 'processed'
+  | 'salty'
+  | 'fizzy'
+  | 'sweeteners'
+  | 'alcohol'
+  | 'caffeine';
+export type Portion = 'light' | 'regular' | 'big';
+/** How it felt afterward. 'meh' only appears on meals logged before Dec 4, 2026. */
+export type MealFeel = 'good' | 'bloated' | 'sluggish' | 'heartburn' | 'gassy' | 'meh';
 
-/** One meal or snack logged on one day: "Bison burger at Logan's · Lunch · protein: yes". */
+/** One meal or snack logged on one day: "Bison burger at Logan's · Lunch · Big · protein, gluten". */
 export interface MealEntry extends BaseRecord {
   date: ISODate;
   slot: MealSlot;
   /** What it was, as tapped from a saved meal or typed. */
   name: string;
-  protein: ProteinLevel;
-  /** null = "Ask me later" (a check-in asks once there's been time to tell). */
-  sat: MealSat | null;
+  tags: FoodTag[];
+  portion: Portion;
+  /** Optional. null = not tracked for this meal. */
+  proteinGrams: number | null;
+  /** null = "Ask me later" (the card asks an hour after eating). */
+  feel: MealFeel[] | null;
+}
+
+/** A meal saved for one-tap logging. Its tags and grams fill in when tapped. */
+export interface SavedMeal {
+  name: string;
+  tags: FoodTag[];
+  proteinGrams: number | null;
 }
 
 /** Food settings. One per user (id `foodPrefs:<userId>`). */
 export interface FoodPrefsRecord extends BaseRecord {
   /** Meals saved for one-tap logging, oldest first. The Food tab edits these. */
-  savedMeals: string[];
+  savedMeals: SavedMeal[];
+  /** Whether the Food card on Today was left open. */
+  open: boolean;
 }
 
 /** The shape of an exported backup file. */

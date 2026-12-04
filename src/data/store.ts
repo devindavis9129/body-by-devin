@@ -16,7 +16,7 @@ import type {
   MovementEntry,
   MovementPrefsRecord,
   MealEntry,
-  MealSat,
+  MealFeel,
   FoodPrefsRecord,
   QuoteDayRecord,
   QuotePrefsRecord,
@@ -45,6 +45,9 @@ export interface ImportCounts {
  * cloud database with logins later, write another class that implements
  * DataStore and swap it in ./index.ts. No screens need to change.
  */
+/** What it takes to log a meal. */
+export type NewMealEntry = Pick<MealEntry, 'date' | 'slot' | 'name' | 'tags' | 'portion' | 'proteinGrams' | 'feel'>;
+
 export interface DataStore {
   /** The id of whoever is using the app right now. */
   getUserId(): string;
@@ -132,13 +135,14 @@ export interface DataStore {
   /** All of this user's meals, newest date first, then newest logged first. */
   listMealEntries(): Promise<MealEntry[]>;
   /** Log one meal. Bookkeeping fields are filled in. */
-  addMealEntry(entry: Pick<MealEntry, 'date' | 'slot' | 'name' | 'protein' | 'sat'>): Promise<MealEntry>;
-  /** Set (or clear, with null) how a meal sat. */
-  setMealSat(id: string, sat: MealSat | null): Promise<void>;
+  addMealEntry(entry: NewMealEntry): Promise<MealEntry>;
+  /** Set (or clear, with null) how a meal felt afterward. */
+  setMealFeel(id: string, feel: MealFeel[] | null): Promise<void>;
   deleteMealEntry(id: string): Promise<void>;
   /** Food settings, or undefined if never saved. */
   getFoodPrefs(): Promise<FoodPrefsRecord | undefined>;
-  saveFoodPrefs(p: Pick<FoodPrefsRecord, 'savedMeals'>): Promise<FoodPrefsRecord>;
+  /** Change some food settings; the rest are kept. */
+  saveFoodPrefs(p: Partial<Pick<FoodPrefsRecord, 'savedMeals' | 'open'>>): Promise<FoodPrefsRecord>;
 
   // Cache for outside sources (used by src/services, never by screens)
   getCached<T>(key: string): Promise<CachedRecord<T> | undefined>;

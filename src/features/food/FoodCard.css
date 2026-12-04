@@ -19,10 +19,58 @@
 .food__head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
 }
-.food__tally { color: var(--warm); font-weight: 700; font-size: 0.9rem; }
+.food--closed { padding-block: 8px; }
+.food__toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  min-height: var(--tap);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.food__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.food__chevron {
+  width: 9px;
+  height: 9px;
+  border-right: 2.5px solid var(--muted);
+  border-bottom: 2.5px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+}
+.food__toggle[aria-expanded='true'] .food__chevron { transform: rotate(45deg) translate(-2px, -2px); }
+@media (prefers-reduced-motion: reduce) { .food__chevron { transition: none; } }
+.food__summary { color: var(--muted); font-size: 0.9rem; text-align: right; }
+.food__open {
+  margin: 6px 0 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px dashed var(--accent);
+}
+.food__sub { display: block; color: var(--muted); font-size: 0.85rem; margin: 8px 0 6px; }
+.food__sub:first-of-type { margin-top: 2px; }
+.food__optional { color: var(--muted); font-weight: 400; }
+.food__grams { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.food__gram-input {
+  width: 88px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+.food__gram-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.food__ask-actions { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
 
 .food__form {
   display: flex;
@@ -112,12 +160,12 @@
 
 .food__list { list-style: none; margin: 0; padding: 0; }
 .food__entry {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   padding: 8px 0;
   border-top: 1px solid var(--border);
 }
+.food__entry-row { display: flex; align-items: flex-start; gap: 8px; }
+.food__entry-text .food__tag { align-self: flex-start; margin-top: 6px; }
+.food__entry .food__ask { margin: 8px 0 4px; }
 .food__entry:first-child { border-top: 0; }
 .food__entry-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .food__entry-title { font-weight: 600; overflow-wrap: anywhere; }

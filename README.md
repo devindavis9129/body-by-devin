@@ -175,9 +175,9 @@ Restoring **replaces** all current data (after a confirm). Imported records are 
 
 **`movementPrefs`**: one per user (id `movementPrefs:<userId>`). `customCardio`: names typed through Other, shown as quick picks after Walk, Run, Bike, and Chores. Backups made before these existed leave the movement data on the device alone.
 
-**`mealEntries`**: one per meal (Food card on Today, or later the Food tab). `date`, `slot` (breakfast/lunch/dinner/snack), `name`, `protein` (yes/some/nah), `sat` (good/meh/bloated, or null for "Ask me later"). Log through `logMeal()` from `src/features/food`.
+**`mealEntries`**: one per meal (Food card on Today, or later the Food tab). `date`, `slot` (breakfast/lunch/dinner/snack), `name`, `tags` (protein, veggies, dairy, gluten, fried, ...), `portion` (light/regular/big), `proteinGrams` (optional), `feel` (good/bloated/sluggish/heartburn/gassy, or null for "Ask me later"). First-version meals convert when read. Log through `logMeal()` from `src/features/food`.
 
-**`foodPrefs`**: one per user (id `foodPrefs:<userId>`). `savedMeals`: meals saved for one-tap logging. Backups made before these existed leave the food data on the device alone.
+**`foodPrefs`**: one per user (id `foodPrefs:<userId>`). `savedMeals`: meals saved for one-tap logging ({name, tags, proteinGrams}). `open`: whether the Food card was left open. Backups made before these existed leave the food data on the device alone.
 
 **`quoteFavorites`**: one per saved quote (id `<userId>:<quoteId>`). Restoring a backup made before Daily Quote existed leaves the quote data on the device alone.
 
