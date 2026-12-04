@@ -93,3 +93,28 @@ export function resetSwaps(prefix: string): Promise<void> {
     await data.saveMovementPrefs({ routineSwaps: swaps });
   });
 }
+
+// ---------- Runner ----------
+
+/** Start the plan at week 1, or jump to a week (also used to repeat one). */
+export function setRunnerWeek(week: number, today: string): Promise<void> {
+  return inOrder(async () => {
+    await data.saveMovementPrefs({ runner: { week: Math.min(9, Math.max(1, Math.round(week))), since: today } });
+  });
+}
+
+/** Save a finished run and log it to Today as cardio. */
+export async function saveRun(
+  run: Omit<import('../../data').RunSession, 'id' | 'userId' | 'createdAt' | 'updatedAt'>,
+): Promise<void> {
+  await data.addRunSession(run);
+  if (run.minutes > 0) {
+    await logMovement({
+      date: run.date,
+      type: 'cardio',
+      activity: run.mode === 'elliptical' ? 'Elliptical' : 'Run',
+      minutes: run.minutes,
+      bodyParts: [],
+    });
+  }
+}

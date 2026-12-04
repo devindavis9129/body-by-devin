@@ -250,6 +250,29 @@ export interface MovementPrefsRecord extends BaseRecord {
   dayLevel: { date: ISODate; level: DayLevel } | null;
   /** Equipment picked in the workout builder (no equipment is always allowed). null = never picked. */
   equipment: WorkoutEquipment[] | null;
+  /** The Runner plan week you're on (1 to 9) and the date you started it. null = not started. */
+  runner: { week: number; since: ISODate } | null;
+}
+
+export type RunEffort = 'easy' | 'okay' | 'hard';
+/** Spots that can get sore from running. */
+export type RunSoreSpot = 'knees' | 'shins' | 'calves' | 'feet' | 'hips' | 'back';
+
+/** One Runner session (Move tab). Trends reads these to spot too much running. */
+export interface RunSession extends BaseRecord {
+  date: ISODate;
+  /** Plan week (1 to 9). */
+  week: number;
+  /** Plan session number (1 to 3), or null for an optional extra run. */
+  session: number | null;
+  mode: 'run' | 'elliptical';
+  /** Minutes the plan called for, and minutes actually done. */
+  plannedMinutes: number;
+  minutes: number;
+  /** False when ended early. */
+  completed: boolean;
+  effort: RunEffort;
+  sore: RunSoreSpot[];
 }
 
 export type WorkoutEquipment = 'band' | 'dumbbells' | 'gym';
@@ -352,6 +375,8 @@ export interface BackupFile {
     foodPrefs: FoodPrefsRecord[];
     /** Added in schema version 9. Older backups keep saved workouts on the device. */
     savedWorkouts: SavedWorkout[];
+    /** Added in schema version 10. Older backups keep runs on the device. */
+    runSessions: RunSession[];
   };
 }
 
@@ -389,4 +414,5 @@ export type CollectionName =
   | 'movementPrefs'
   | 'mealEntries'
   | 'foodPrefs'
-  | 'savedWorkouts';
+  | 'savedWorkouts'
+  | 'runSessions';

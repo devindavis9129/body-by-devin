@@ -1,7 +1,7 @@
 // Move tab home: day level, "For you today", Build a workout, My workouts, and routines.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useMovementPrefs, useSavedWorkouts, type DayLevel } from '../../data';
+import { useMovementPrefs, useRunSessions, useSavedWorkouts, type DayLevel } from '../../data';
 import { todayISO } from '../../lib/dates';
 import { PageHeader } from '../../ui/PageHeader';
 import { ChevronRightIcon } from '../../ui/icons';
@@ -9,6 +9,7 @@ import { ZONES } from '../bodymap';
 import { buildWorkout, seedFor } from './builder';
 import { LEVEL_HINTS, LEVEL_LABELS, ROUTINES, getMove, type Routine } from './library';
 import { saveDayLevel } from './data';
+import { PLAN_WEEKS, RUNS_PER_WEEK, weekStatus } from './runner';
 import { suggest } from './suggest';
 import { useMoveContext } from './useMoveContext';
 import { LevelPicker } from './LevelPicker';
@@ -21,6 +22,7 @@ export function MoveHome() {
   const ctx = useMoveContext(today);
   const prefs = useMovementPrefs();
   const saved = useSavedWorkouts();
+  const runs = useRunSessions();
   const [shuffle, setShuffle] = useState(0);
   const s = useMemo(() => (ctx ? suggest(ctx) : null), [ctx]);
 
@@ -36,6 +38,8 @@ export function MoveHome() {
     avoid: s.avoid,
     seed: seedFor(today, shuffle),
   });
+  const runner = prefs?.runner ?? null;
+  const runStatus = runner && runs ? weekStatus(runs, runner) : null;
   const preview = fresh.steps
     .slice(0, 4)
     .map((st) => getMove(st.moveId)?.name)
@@ -87,6 +91,23 @@ export function MoveHome() {
         <Link to="/move/build" className="btn btn--primary btn--block">
           Build a workout
         </Link>
+
+        <section className="card">
+          <h2 className="card__title">Runner</h2>
+          <Link to="/move/run" className="move-row">
+            <span>
+              <span className="move-row__name">Walk to 30 minutes of running</span>
+              <span className="move-row__sub">
+                {!runner
+                  ? '9 weeks, 3 runs a week. Elliptical works too.'
+                  : runStatus?.next
+                    ? `Week ${runner.week} of ${PLAN_WEEKS} · next: run ${runStatus.next} of ${RUNS_PER_WEEK}`
+                    : `Week ${runner.week} done · pick what's next`}
+              </span>
+            </span>
+            <ChevronRightIcon />
+          </Link>
+        </section>
 
         {saved && saved.length > 0 && (
           <section className="card">

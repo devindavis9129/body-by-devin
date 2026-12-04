@@ -73,6 +73,18 @@ export const SOURCES = [
       'Pull through src/services/wger.ts only. Keep each exercise\'s and image\'s author and license, and show them wherever the exercise is shown.',
     lastChecked: '2026-12-03',
   },
+  {
+    id: 'nhs-c25k',
+    name: 'NHS Couch to 5K',
+    shortName: 'NHS Couch to 5K',
+    url: 'https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan/',
+    category: 'movement',
+    canFetchData: false,
+    license: 'UK gov (NHS). Read only; cite and link it',
+    use: 'Reference for the walk-to-run plan: 9 weeks, 3 runs a week with rest days, ending at 30 minutes of running',
+    rules: `${READ_ONLY} The Runner plan is written in-house; it uses this only as a reference for pacing the weeks.`,
+    lastChecked: '2026-12-04',
+  },
 
   // ---------- Food and nutrition ----------
   {

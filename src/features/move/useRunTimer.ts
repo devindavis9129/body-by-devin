@@ -1,0 +1,99 @@
+// Runner timer. Time is worked out from the clock, not counted tick by tick,
+// so it stays right if the phone was locked for a bit.
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { cue, keepAwake, unlockAudio } from './cues';
+import { phaseAt, phaseLabel, totalSeconds, type Phase, type RunMode } from './runner';
+
+export type TimerStatus = 'ready' | 'running' | 'paused' | 'done';
+
+export function useRunTimer(phases: Phase[], mode: RunMode, voice: boolean) {
+  const [status, setStatus] = useState<TimerStatus>('ready');
+  const [now, setNow] = useState(() => Date.now());
+  /** When it started, when it was paused, and how long it's been paused in all (ms). */
+  const [clock, setClock] = useState({ startedAt: 0, pausedAt: 0, pausedTotal: 0 });
+  const lastIndex = useRef(-1);
+  const release = useRef<(() => void) | null>(null);
+  const total = totalSeconds(phases);
+
+  const elapsedAt = useCallback(
+    (t: number) => {
+      if (status === 'ready') return 0;
+      const end = status === 'paused' || status === 'done' ? clock.pausedAt : t;
+      return Math.min(total, Math.max(0, (end - clock.startedAt - clock.pausedTotal) / 1000));
+    },
+    [status, total, clock],
+  );
+  const elapsed = elapsedAt(now);
+  const at = phaseAt(phases, elapsed);
+
+  // Tick while running; cue at each switch; finish at the end.
+  useEffect(() => {
+    if (status !== 'running') return;
+    const id = setInterval(() => {
+      const t = Date.now();
+      setNow(t);
+      const pos = phaseAt(phases, elapsedAt(t));
+      if (pos.done) {
+        cue('done', 'Done. Nice work.', voice);
+        setClock((c) => ({ ...c, pausedAt: t }));
+        setStatus('done');
+        return;
+      }
+      if (pos.index !== lastIndex.current) {
+        lastIndex.current = pos.index;
+        const kind = phases[pos.index].kind;
+        cue(kind, phaseLabel(kind, mode), voice);
+      }
+    }, 250);
+    return () => clearInterval(id);
+  }, [status, phases, mode, voice, elapsedAt]);
+
+  // Keep the screen awake only while running.
+  useEffect(() => {
+    if (status !== 'running') return;
+    let cancelled = false;
+    void keepAwake().then((r) => {
+      if (cancelled) r();
+      else release.current = r;
+    });
+    return () => {
+      cancelled = true;
+      release.current?.();
+      release.current = null;
+    };
+  }, [status]);
+
+  const start = () => {
+    unlockAudio();
+    const t = Date.now();
+    setClock({ startedAt: t, pausedAt: 0, pausedTotal: 0 });
+    lastIndex.current = 0;
+    setNow(t);
+    setStatus('running');
+    cue(phases[0].kind, phaseLabel(phases[0].kind, mode), voice);
+  };
+  const pause = () => {
+    setClock((c) => ({ ...c, pausedAt: Date.now() }));
+    setStatus('paused');
+  };
+  const resume = () => {
+    unlockAudio();
+    const t = Date.now();
+    setClock((c) => ({ ...c, pausedTotal: c.pausedTotal + (t - c.pausedAt) }));
+    setNow(t);
+    setStatus('running');
+  };
+  /** Jump to the start of the next phase. */
+  const skip = () => {
+    const next = phases.slice(0, at.index + 1).reduce((s, p) => s + p.seconds, 0);
+    const shift = (next - elapsed) * 1000;
+    setClock((c) => ({ ...c, startedAt: c.startedAt - shift }));
+    setNow(Date.now());
+  };
+  const finish = () => {
+    if (status === 'running') setClock((c) => ({ ...c, pausedAt: Date.now() }));
+    setStatus('done');
+  };
+
+  return { status, elapsed, total, index: at.index, left: at.left, start, pause, resume, skip, finish };
+}

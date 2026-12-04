@@ -16,6 +16,7 @@ import type {
   MovementEntry,
   MovementPrefsRecord,
   SavedWorkout,
+  RunSession,
   MealEntry,
   MealFeel,
   FoodPrefsRecord,
@@ -37,6 +38,7 @@ export interface ImportCounts {
   movementEntries: number;
   mealEntries: number;
   savedWorkouts: number;
+  runSessions: number;
 }
 
 /**
@@ -130,13 +132,17 @@ export interface DataStore {
   getMovementPrefs(): Promise<MovementPrefsRecord | undefined>;
   /** Change some movement settings; the rest stay as they are. */
   saveMovementPrefs(
-    p: Partial<Pick<MovementPrefsRecord, 'customCardio' | 'routineSwaps' | 'dayLevel' | 'equipment'>>,
+    p: Partial<Pick<MovementPrefsRecord, 'customCardio' | 'routineSwaps' | 'dayLevel' | 'equipment' | 'runner'>>,
   ): Promise<MovementPrefsRecord>;
   /** Saved workouts (Move tab), newest changed first. */
   listSavedWorkouts(): Promise<SavedWorkout[]>;
   /** Create (no id) or update (id) a saved workout. */
   saveWorkoutPlan(w: Pick<SavedWorkout, 'name' | 'level' | 'minutes' | 'steps'> & { id?: string }): Promise<SavedWorkout>;
   deleteSavedWorkout(id: string): Promise<void>;
+  /** Runner sessions, newest first. */
+  listRunSessions(): Promise<RunSession[]>;
+  addRunSession(r: Omit<RunSession, 'id' | 'userId' | 'createdAt' | 'updatedAt'>): Promise<RunSession>;
+  deleteRunSession(id: string): Promise<void>;
 
   // Food
   /** All of this user's meals, newest date first, then newest logged first. */

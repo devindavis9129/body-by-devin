@@ -11,6 +11,7 @@ import type {
   MovementEntry,
   MovementPrefsRecord,
   SavedWorkout,
+  RunSession,
   MealEntry,
   FoodPrefsRecord,
 } from './types';
@@ -27,6 +28,7 @@ const loaders = {
   movementEntries: () => data.listMovementEntries(),
   movementPrefs: async () => (await data.getMovementPrefs()) ?? null,
   savedWorkouts: () => data.listSavedWorkouts(),
+  runSessions: () => data.listRunSessions(),
   mealEntries: () => data.listMealEntries(),
   foodPrefs: async () => (await data.getFoodPrefs()) ?? null,
 } satisfies Partial<Record<CollectionName, () => Promise<unknown>>>;
@@ -112,4 +114,9 @@ export function useFoodPrefs(): FoodPrefsRecord | null | undefined {
 /** Saved workouts (Move tab), newest changed first. undefined while loading. */
 export function useSavedWorkouts(): SavedWorkout[] | undefined {
   return useLive('savedWorkouts');
+}
+
+/** Runner sessions, newest first. undefined while loading. */
+export function useRunSessions(): RunSession[] | undefined {
+  return useLive('runSessions');
 }

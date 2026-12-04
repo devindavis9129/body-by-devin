@@ -86,7 +86,7 @@ src/
     goals/              Your goals picker (setup step 1, Settings > Your goals)
     smart-entry/        Enter buttons on Today's text boxes: finds workouts, sore spots, water, bloat
     water/              Water row on Today (only when the Water goal is on), opens the Water screen
-    move/               Move tab (routine library, "For you today", swaps) + Movement card on Today (Move more goal); see claude/move-library-spec.md
+    move/               Move tab (routine library, "For you today", swaps) + Movement card on Today (Move more goal); see claude/move-library-spec.md and claude/runner-spec.md
     history/            past days list (working, opened from Today)
     settings/           theme, water goal, backup/restore, about
     sources/            list of trusted sources (opened from Settings)

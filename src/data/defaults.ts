@@ -17,6 +17,8 @@ import type {
   DayLevel,
   WorkoutEquipment,
   SavedWorkout,
+  RunSession,
+  RunSoreSpot,
   MealEntry,
   MealFeel,
   SavedMeal,
@@ -33,7 +35,7 @@ import type {
 } from './types';
 
 /** Bump this when the shape of stored records changes, and add a migration. */
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 
 /** The only user for now. Replaced by a real account id once logins exist. */
 export const LOCAL_USER_ID = 'local-user';
@@ -523,6 +525,40 @@ export function normalizeMovementPrefs(raw: Record<string, unknown>, userId: str
     equipment: Array.isArray(raw.equipment)
       ? [...new Set(raw.equipment.filter((e): e is WorkoutEquipment => e === 'band' || e === 'dumbbells' || e === 'gym'))]
       : null,
+    runner:
+      isRecord(raw.runner) &&
+      typeof raw.runner.week === 'number' &&
+      raw.runner.week >= 1 &&
+      /^\d{4}-\d{2}-\d{2}$/.test(asString(raw.runner.since))
+        ? { week: Math.min(9, Math.round(raw.runner.week)), since: asString(raw.runner.since) }
+        : null,
+  };
+}
+
+const RUN_SORE: RunSoreSpot[] = ['knees', 'shins', 'calves', 'feet', 'hips', 'back'];
+
+/** Clean up an imported run session. Returns null if it can't be used. */
+export function normalizeRunSession(raw: Record<string, unknown>, userId: string): RunSession | null {
+  const date = asString(raw.date);
+  const week = asNumberOrNull(raw.week);
+  const minutes = asNumberOrNull(raw.minutes);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !week || week < 1 || minutes === null || minutes < 0) return null;
+  const session = asNumberOrNull(raw.session);
+  const now = new Date().toISOString();
+  return {
+    id: asString(raw.id) || newId(),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    date,
+    week: Math.min(9, Math.round(week)),
+    session: session && session >= 1 && session <= 3 ? Math.round(session) : null,
+    mode: raw.mode === 'elliptical' ? 'elliptical' : 'run',
+    plannedMinutes: Math.max(0, Math.round(asNumberOrNull(raw.plannedMinutes) ?? minutes)),
+    minutes: Math.round(minutes),
+    completed: raw.completed !== false,
+    effort: raw.effort === 'easy' || raw.effort === 'hard' ? raw.effort : 'okay',
+    sore: Array.isArray(raw.sore) ? [...new Set(raw.sore.filter((x): x is RunSoreSpot => RUN_SORE.includes(x as RunSoreSpot)))] : [],
   };
 }
 

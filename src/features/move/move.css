@@ -140,3 +140,34 @@ a.btn.btn--primary { color: var(--accent-text); }
 .move-order { display: flex; flex-direction: column; flex: none; }
 .move-order .icon-btn { width: 36px; height: 32px; min-height: 32px; font-size: 1.1rem; }
 .move-order .icon-btn:disabled { opacity: 0.3; }
+
+/* Runner */
+.move-bullets { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.move-row--button { width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left; flex-direction: column; align-items: flex-start; }
+.run-dots { display: flex; gap: 10px; }
+.run-dot {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid var(--border); color: var(--muted); font-weight: 600;
+}
+.run-dot.is-done { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.run-next { margin: 0; }
+.run-plan { list-style: none; margin: 8px 0 0; padding: 0; }
+.run-plan li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid var(--border); }
+.run-plan li.is-current { background: var(--accent-soft); margin: 0 -12px; padding: 10px 12px; border-radius: 10px; border-top: 0; }
+.run-plan .link-btn { align-self: flex-start; min-height: 36px; }
+.run-log { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; }
+
+.run-timer { text-align: center; gap: 6px; }
+.run-timer__label { margin: 0; font-size: 1.6rem; font-weight: 700; }
+.run-timer__clock { margin: 0; font-size: 4.5rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.run-timer__next { margin: 0; color: var(--muted); }
+.run-timer__total { margin: 0; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.card.run-timer--run { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.run-timer--run .run-timer__next, .run-timer--run .run-timer__total { color: var(--accent-text); opacity: 0.85; }
+.run-bar { height: 8px; border-radius: 999px; background: var(--field); overflow: hidden; margin-top: 6px; }
+.run-bar span { display: block; height: 100%; background: var(--accent); transition: width 0.25s linear; }
+.run-timer--run .run-bar { background: rgba(255, 255, 255, 0.3); }
+.run-timer--run .run-bar span { background: var(--accent-text); }
+.run-big { min-height: 64px; font-size: 1.2rem; }
+.notice--heads { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; }

@@ -8,6 +8,7 @@ Every feature chat pulls health and fitness facts from this list. Anything not o
 | Physical Activity Guidelines for Americans, 2nd ed. (HHS, odphp.health.gov) | Weekly activity targets, baseline advice | No, reference only | US gov, cite it. Note: from 2018 |
 | ACE Exercise Library (acefitness.org) | Checking form, cues, beginner/intermediate/advanced levels | No | Read only. Do NOT copy text or photos into the app |
 | wger (wger.de) | Exercise data: names, muscles, equipment, images | Yes, free REST API | Open source. Each exercise has its own author/license fields; keep attribution |
+| NHS Couch to 5K (nhs.uk) | Reference for the walk-to-run plan: 9 weeks, 3 runs a week with rest days, ending at 30 minutes of running | No | UK gov (NHS). Read only; cite and link it |
 
 ## Food and nutrition
 | Source | Use | Can the app pull data? | License / rules |
