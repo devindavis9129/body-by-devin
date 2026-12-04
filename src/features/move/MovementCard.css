@@ -6,6 +6,32 @@
   align-items: baseline;
   gap: 12px;
 }
+.movement__head { align-items: center; }
+.movement--closed { padding-block: 8px; }
+.movement__toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  min-height: var(--tap);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.movement__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movement__chevron {
+  width: 9px;
+  height: 9px;
+  border-right: 2.5px solid var(--muted);
+  border-bottom: 2.5px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+}
+.movement__toggle[aria-expanded='true'] .movement__chevron { transform: rotate(45deg) translate(-2px, -2px); }
+@media (prefers-reduced-motion: reduce) { .movement__chevron { transition: none; } }
 .movement__total { color: var(--muted); }
 .movement__total strong { color: var(--text); font-size: 1.3rem; }
 
