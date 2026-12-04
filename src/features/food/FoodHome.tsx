@@ -11,6 +11,7 @@ import { CULPRIT_TAGS, SLOTS, SLOT_LABELS, TAG_LABELS, toggleTag } from './food'
 import { setAvoid } from './data';
 import { RECIPES, filterRecipes, recipeMeta } from './recipes';
 import './food-tab.css';
+import { useCitrus } from './useCitrus';
 
 const NIDDK = 'https://www.niddk.nih.gov/health-information/digestive-diseases/gas-digestive-tract/treatment';
 const NIDDK_DOCTOR = 'https://www.niddk.nih.gov/health-information/digestive-diseases/gas-digestive-tract/symptoms-causes';
@@ -27,6 +28,7 @@ const HABITS = [
 ];
 
 export function FoodHome() {
+  useCitrus();
   const prefs = useFoodPrefs();
   const meals = useMealEntries();
   const [slot, setSlot] = useState<'all' | MealSlot>('all');

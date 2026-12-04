@@ -42,6 +42,7 @@ import {
 } from './food';
 import { logMeal, rateMeal, removeMeal, saveMeal, setFoodCardOpen, unsaveMeal } from './data';
 import './FoodCard.css';
+import './citrus.css';
 
 /** A row of tap-to-toggle chips. */
 function Chips<T extends string>(props: {
@@ -187,7 +188,7 @@ export function FoodCard({ date }: { date: string }) {
     if (nod.savedNew) await unsaveMeal(nod.entry.name);
   };
 
-  if (all === undefined) return <section className="card food food--loading" aria-hidden="true" />;
+  if (all === undefined) return <section className="card food citrus food--loading" aria-hidden="true" />;
 
   const tagChips = (items: FoodTag[], group: string, tone: string) => (
     <Chips
@@ -201,7 +202,7 @@ export function FoodCard({ date }: { date: string }) {
   );
 
   return (
-    <section className={open ? 'card food' : 'card food food--closed'} aria-labelledby={`food-${date}`}>
+    <section className={open ? 'card food citrus' : 'card food citrus food--closed'} aria-labelledby={`food-${date}`}>
       <div className="food__head">
         <button type="button" className="food__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
           <h2 className="card__title" id={`food-${date}`}>

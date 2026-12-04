@@ -8,8 +8,10 @@ import { PORTIONS, PORTION_LABELS, SLOTS, SLOT_LABELS, TAG_LABELS, slotForHour }
 import { logMeal, removeMeal, saveMeal, unsaveMeal } from './data';
 import { NHLBI_CREDIT, findRecipe, recipeMeta } from './recipes';
 import './food-tab.css';
+import { useCitrus } from './useCitrus';
 
 export function RecipeScreen() {
+  useCitrus();
   const { id } = useParams();
   const r = findRecipe(id);
   const prefs = useFoodPrefs();

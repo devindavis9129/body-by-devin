@@ -6,6 +6,7 @@ import { PageHeader } from '../../ui/PageHeader';
 import { CULPRIT_TAGS, GOOD_TAGS, TAG_LABELS, gramsValue, toggleTag } from './food';
 import { unsaveMeal, updateSavedMeal } from './data';
 import './food-tab.css';
+import { useCitrus } from './useCitrus';
 
 function Editor({ meal, onClose }: { meal: SavedMeal; onClose: () => void }) {
   const [name, setName] = useState(meal.name);
@@ -32,7 +33,7 @@ function Editor({ meal, onClose }: { meal: SavedMeal; onClose: () => void }) {
           key={t}
           type="button"
           aria-pressed={tags.includes(t)}
-          className={`ftab-pick ftab-pick--small ${tags.includes(t) ? 'is-on' : ''}`}
+          className={`ftab-pick ftab-pick--small ${GOOD_TAGS.includes(t) ? 'ftab-pick--good' : ''} ${tags.includes(t) ? 'is-on' : ''}`}
           onClick={() => setTags(toggleTag(tags, t))}
         >
           {TAG_LABELS[t]}
@@ -92,6 +93,7 @@ function Editor({ meal, onClose }: { meal: SavedMeal; onClose: () => void }) {
 }
 
 export function SavedMealsScreen() {
+  useCitrus();
   const prefs = useFoodPrefs();
   const [open, setOpen] = useState<string | null>(null);
   const saved = prefs?.savedMeals ?? [];

@@ -1,0 +1,74 @@
+/* Citrus: the Food color scheme (Dec 4 2026). Navy, orange, lime, sunny yellow.
+   Used on the whole page while you're in the Food tab (:root.citrus), and on
+   the Food card on Today (.food.citrus). Everything else keeps the app's greens. */
+:root.citrus,
+.food.citrus {
+  --bg: #fff5ea;
+  --surface: #ffffff;
+  --surface-2: #fde8d2;
+  --field: #fffaf4;
+  --text: #1c2233;
+  --muted: #5a6377;
+  --border: #f0dcc6;
+  --accent: #b8580a;
+  --accent-text: #ffffff;
+  --accent-soft: #fde6cd;
+  --danger: #b03a2e;
+  --danger-soft: #f9e1dc;
+  --good: #4a7a10;
+  --good-soft: #e8f4d2;
+  --warm: #8f6400;
+  --warm-soft: #fbefc8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root.citrus:not([data-theme='light']),
+  :root:not([data-theme='light']) .food.citrus {
+    --bg: #121826;
+    --surface: #1b2233;
+    --surface-2: #242d42;
+    --field: #151c2b;
+    --text: #f4f6fa;
+    --muted: #a4aec3;
+    --border: #2b3549;
+    --accent: #ffa53b;
+    --accent-text: #1a1206;
+    --accent-soft: #3a2a17;
+    --danger: #ff7d6e;
+    --danger-soft: #3b2224;
+    --good: #b8e05a;
+    --good-soft: #283318;
+    --warm: #ffd166;
+    --warm-soft: #3a3218;
+  }
+}
+:root.citrus[data-theme='dark'],
+:root[data-theme='dark'] .food.citrus {
+  --bg: #121826;
+  --surface: #1b2233;
+  --surface-2: #242d42;
+  --field: #151c2b;
+  --text: #f4f6fa;
+  --muted: #a4aec3;
+  --border: #2b3549;
+  --accent: #ffa53b;
+  --accent-text: #1a1206;
+  --accent-soft: #3a2a17;
+  --danger: #ff7d6e;
+  --danger-soft: #3b2224;
+  --good: #b8e05a;
+  --good-soft: #283318;
+  --warm: #ffd166;
+  --warm-soft: #3a3218;
+}
+
+/* The card needs its own background and text since it sits on a green page. */
+.food.citrus { background: var(--surface); color: var(--text); border-color: var(--border); }
+
+/* Good stuff tags go lime. */
+.citrus .food__pick--good.is-on,
+.citrus .ftab-pick--good.is-on {
+  background: var(--good-soft);
+  border-color: var(--good);
+  color: var(--good);
+}
