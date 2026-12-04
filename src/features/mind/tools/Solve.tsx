@@ -131,7 +131,7 @@ export function Solve({ skill }: ToolProps) {
               </p>
               <Options label="What matters" options={[...new Set([...VALUES, ...vals])].map((v) => ({ id: v, label: v }))} value={vals} onPick={(v) => setVals(toggleIn(vals, v))} />
               <div className="mind-addrow">
-                <input className="field__input" value={ownVal} maxLength={40} onChange={(e) => setOwnVal(e.target.value)} placeholder="Your own" aria-label="Add your own value" />
+                <input className="input" value={ownVal} maxLength={40} onChange={(e) => setOwnVal(e.target.value)} placeholder="Your own" aria-label="Add your own value" />
                 <button
                   type="button"
                   className="btn"
@@ -153,7 +153,7 @@ export function Solve({ skill }: ToolProps) {
               <Options label="Starter options" options={SOLVE_STARTERS.filter((x) => !opts.some((o) => o.text === x)).map((x) => ({ id: x, label: `+ ${x}` }))} value={[]} onPick={addOpt} />
               <div className="mind-addrow">
                 <input
-                  className="field__input"
+                  className="input"
                   value={add}
                   maxLength={120}
                   onChange={(e) => setAdd(e.target.value)}

@@ -170,7 +170,7 @@ export function Chain({ skill, initial }: ToolProps) {
               <p className="mind-muted">What came next, step by step? Add as many as you need.</p>
               <Options label="Link type" options={LINK_TYPES.map((x) => ({ id: x.id, label: x.label }))} value={[lt]} onPick={(x) => setLt(x as LinkType)} />
               <div className="mind-addrow">
-                <input className="field__input" value={linkText} maxLength={160} onChange={(e) => setLinkText(e.target.value)} placeholder={'"They don\'t care", chest got tight...'} aria-label="Link" />
+                <input className="input" value={linkText} maxLength={160} onChange={(e) => setLinkText(e.target.value)} placeholder={'"They don\'t care", chest got tight...'} aria-label="Link" />
                 <button
                   type="button"
                   className="btn"

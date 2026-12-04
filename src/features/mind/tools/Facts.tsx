@@ -119,7 +119,7 @@ export function Facts({ skill, initial }: ToolProps) {
             <>
               <h2 className="mind-done__head">Just the facts</h2>
               <p className="mind-muted">What happened? Only what a camera would see.</p>
-              <textarea className="field__input" rows={3} value={facts} maxLength={500} onChange={(e) => setFacts(e.target.value)} placeholder="She didn't text back for 4 hours." aria-label="Just the facts" />
+              <textarea className="input" rows={3} value={facts} maxLength={500} onChange={(e) => setFacts(e.target.value)} placeholder="She didn't text back for 4 hours." aria-label="Just the facts" />
               {flags.length > 0 && (
                 <p className="mind-reflect">
                   {flags.map((w) => (

@@ -149,7 +149,7 @@ function Letter({
     return (
       <>
         <Head h="You've gotten through hard things before" s="Think of a time you got through something hard. What got you through?" />
-        <textarea className="field__input" rows={4} value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="Only if you want to. This stays on your phone." aria-label="What got you through" />
+        <textarea className="input" rows={4} value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="Only if you want to. This stays on your phone." aria-label="What got you through" />
       </>
     );
   }
@@ -221,7 +221,7 @@ function ShelfIt({ note, setNote, pick, setPick, vibrate }: { note: string; setN
   return (
     <>
       <Head h="Shelf it" s="Name it in a word or two. It's not gone, it's just on the shelf for now." />
-      <input className="field__input" value={note} maxLength={60} onChange={(e) => setNote(e.target.value)} placeholder="The argument, work stuff..." aria-label="What you're shelving" disabled={shut} />
+      <input className="input" value={note} maxLength={60} onChange={(e) => setNote(e.target.value)} placeholder="The argument, work stuff..." aria-label="What you're shelving" disabled={shut} />
       <p className="mind-group">Until</p>
       <Options label="Until" options={SHELF_UNTIL.map((x) => ({ id: x, label: x }))} value={[until]} onPick={(x) => !shut && setPick(x)} />
       <div className="mind-shelfbox" aria-hidden="true">

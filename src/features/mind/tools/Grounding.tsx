@@ -118,7 +118,7 @@ export function Grounding({ skill, initial }: ToolProps) {
             </button>
           ) : (
             <textarea
-              className="field__input"
+              className="input"
               rows={2}
               value={jot}
               onChange={(e) => setJot(e.target.value)}

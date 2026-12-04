@@ -111,7 +111,7 @@ export function Stop({ skill, initial }: ToolProps) {
                 <span className="field__label">
                   What's actually happening? <span className="mind-muted">Optional</span>
                 </span>
-                <input className="field__input" value={what} maxLength={300} onChange={(e) => setWhat(e.target.value)} placeholder="Just the facts" />
+                <input className="input" value={what} maxLength={300} onChange={(e) => setWhat(e.target.value)} placeholder="Just the facts" />
               </label>
             </>
           )}

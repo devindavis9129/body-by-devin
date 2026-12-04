@@ -193,3 +193,25 @@
 .mind-link small { display: block; color: var(--muted); font-size: 0.75rem; font-weight: 600; }
 .mind-link.is-on { outline: 2px solid var(--accent); }
 a.mind-opt { text-decoration: none; }
+
+/* Feelings */
+.mind-fams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.mind-fams button { min-height: 44px; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); border-left: 5px solid; background: var(--surface-2); color: var(--text); font-weight: 600; }
+.mind-fams button.is-on { color: #1d1830; }
+.mind-fam-msg { border-left: 4px solid; padding-left: 10px; }
+.mind-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mind-ptile { border-radius: 12px; padding: 10px; border: 1px solid var(--border); background: var(--surface-2); display: flex; flex-direction: column; gap: 2px; }
+.mind-ptile b { font-size: 0.9rem; }
+.mind-ptile small { color: var(--muted); font-size: 0.8rem; line-height: 1.3; }
+.mind-ptile.is-ok { border-color: #7fc9a8; background: color-mix(in srgb, #7fc9a8 18%, var(--surface-2)); }
+.mind-ptile.is-low { border-color: #d6a94a; background: color-mix(in srgb, #e6c27a 24%, var(--surface-2)); }
+.mind-abc { font-size: 1.1rem; font-weight: 650; }
+.mind-abc b { color: var(--mind-link); font-size: 1.3rem; margin-right: 4px; }
+.mind-venn { width: 100%; height: auto; display: block; }
+.mind-and { text-align: center; font-weight: 800; color: var(--mind-link); }
+.mind-pond { position: relative; height: 220px; border-radius: 16px; overflow: hidden; background: linear-gradient(#a9d3f2 0%, #7fa3c9 55%, #4a5a8a 100%); display: grid; place-items: center; }
+.mind-pond b { position: relative; color: #fff; font-size: 1.2rem; text-shadow: 0 1px 4px rgb(0 0 0 / 0.35); }
+.mind-stone { position: absolute; left: calc(50% - 14px); top: 10px; width: 28px; height: 20px; border-radius: 50%; background: #3e3858; transition: top 30s linear; }
+.mind-stone.is-sunk { top: 190px; }
+.mind-rehearse { min-height: 110px; display: grid; place-items: center; }
+@media (prefers-reduced-motion: reduce) { .mind-stone { transition: none; } }

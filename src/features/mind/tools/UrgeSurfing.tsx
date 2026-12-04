@@ -117,7 +117,7 @@ export function UrgeSurfing({ skill, initial }: ToolProps) {
                 What set it off? <span className="mind-muted">Optional</span>
               </span>
               <input
-                className="field__input"
+                className="input"
                 value={why}
                 maxLength={300}
                 onChange={(e) => setWhy(e.target.value)}

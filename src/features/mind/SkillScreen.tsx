@@ -18,6 +18,11 @@ import { Chain } from './tools/Chain';
 import { Facts } from './tools/Facts';
 import { Solve } from './tools/Solve';
 import { ThoughtRecord, TrapsDeck } from './tools/ThoughtRecord';
+import { Abc } from './tools/Abc';
+import { NameEmotion } from './tools/NameEmotion';
+import { OppositeAction } from './tools/OppositeAction';
+import { Please } from './tools/Please';
+import { BothAndTool, WiseMind } from './tools/WiseMind';
 
 /** Each skill screen gets Mind settings as they were when it opened, so setup starts with your last picks. */
 export type ToolProps = { skill: Skill; initial: MindPrefsRecord | null };
@@ -38,6 +43,12 @@ const TOOLS: Record<string, ComponentType<ToolProps>> = {
   facts: Facts,
   tr: ThoughtRecord,
   traps: TrapsDeck,
+  name: NameEmotion,
+  opp: OppositeAction,
+  please: Please,
+  abc: Abc,
+  wm: WiseMind,
+  ba: BothAndTool,
 };
 
 export function SkillScreen() {

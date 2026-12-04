@@ -146,7 +146,7 @@ export function DroppingAnchor({ skill, initial }: ToolProps) {
                     What's one small thing worth doing next? <span className="mind-muted">Optional</span>
                   </span>
                   <input
-                    className="field__input"
+                    className="input"
                     value={next}
                     maxLength={300}
                     onChange={(e) => setNext(e.target.value)}

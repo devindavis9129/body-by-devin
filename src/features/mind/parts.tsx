@@ -5,6 +5,7 @@ import type { MindHelped } from '../../data';
 import { SourceBadge } from '../../content/SourceBadge';
 import { SKILL_SOURCES, type Skill } from './skills';
 import { rateColor } from './ride';
+import { FAMILIES } from './feelings';
 import { buzz, setHelped } from './data';
 
 /** The quiet 988 line. Always somewhere on Mind screens. */
@@ -341,7 +342,7 @@ export function TextLine({
       <span className="field__label">
         {label} {optional && <span className="mind-muted">Optional</span>}
       </span>
-      <input className="field__input" value={value} maxLength={max} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
+      <input className="input" value={value} maxLength={max} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
     </label>
   );
 }
@@ -357,3 +358,21 @@ export function PercentRow({ label, value, onPick }: { label: string; value: num
     />
   );
 }
+
+/** A color-coded grid of feeling families. */
+export function FamilyGrid({ names, value, onPick }: { names: string[]; value: string; onPick: (n: string) => void }) {
+  return (
+    <div className="mind-fams" role="group" aria-label="Feeling families">
+      {names.map((n) => {
+        const c = FAMILIES.find((f) => f.name === n)?.color ?? '#f08c75';
+        const on = value === n;
+        return (
+          <button key={n} type="button" aria-pressed={on} className={on ? 'is-on' : ''} style={{ borderLeftColor: c, ...(on ? { background: c } : {}) }} onClick={() => onPick(n)}>
+            {n}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+

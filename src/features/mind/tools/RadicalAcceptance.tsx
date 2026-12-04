@@ -84,7 +84,7 @@ export function RadicalAcceptance({ skill, initial }: ToolProps) {
                 <span className="field__label">
                   Name it <span className="mind-muted">Optional</span>
                 </span>
-                <input className="field__input" value={name} maxLength={300} onChange={(e) => setName(e.target.value)} placeholder="One line" />
+                <input className="input" value={name} maxLength={300} onChange={(e) => setName(e.target.value)} placeholder="One line" />
               </label>
             </>
           )}
@@ -116,7 +116,7 @@ export function RadicalAcceptance({ skill, initial }: ToolProps) {
               <Options label="Pick one" options={RA_STATEMENTS.map((x) => ({ id: x, label: x }))} value={stmt ? [stmt] : []} onPick={(x) => setStmt(stmt === x ? '' : x)} />
               <label className="field">
                 <span className="field__label">Or your own words</span>
-                <input className="field__input" value={own} maxLength={200} onChange={(e) => setOwn(e.target.value)} />
+                <input className="input" value={own} maxLength={200} onChange={(e) => setOwn(e.target.value)} />
               </label>
             </>
           )}
