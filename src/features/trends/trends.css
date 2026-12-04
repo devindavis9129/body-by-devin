@@ -1,0 +1,46 @@
+/* Trends tab. Uses the app's colors, plus the Food card's warm peach. */
+.trends-section { margin: 4px 2px 0; font-size: 1.25rem; }
+.trends-loading { min-height: 160px; }
+.trends-empty, .trends-note { margin: 0; }
+.trends-note { margin-top: 10px; }
+.trends-fine { margin: 0 4px; text-align: center; }
+
+.trends-patterns { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.trends-pattern {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+}
+.trends-pattern--off { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+.trends-pattern--good { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.trends-early {
+  flex: none;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  opacity: 0.85;
+}
+
+.trends-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.trends-bar { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) 2em; align-items: center; gap: 10px; }
+.trends-bar__label { font-size: 0.95rem; overflow-wrap: anywhere; }
+.trends-bar__track { height: 12px; border-radius: 999px; background: var(--field); overflow: hidden; }
+.trends-bar__fill { display: block; height: 100%; border-radius: 999px; background: var(--danger); }
+.trends-bar__num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+.trends-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.trends-avg { color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
+.trends-cols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; height: 150px; margin-top: 12px; }
+.trends-col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; }
+.trends-col__num { font-size: 0.8rem; font-weight: 700; min-height: 1.2em; font-variant-numeric: tabular-nums; }
+.trends-col__track { flex: 1; width: 100%; max-width: 28px; display: flex; align-items: flex-end; border-radius: 8px; background: var(--field); overflow: hidden; }
+.trends-col__fill { display: block; width: 100%; border-radius: 8px; background: var(--accent); }
+.trends-col__day { font-size: 0.8rem; color: var(--muted); }
+.trends-col.is-today .trends-col__day { color: var(--text); font-weight: 700; }
