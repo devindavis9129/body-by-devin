@@ -28,7 +28,7 @@ Figure out what happened: Solve it (with values), chain analysis, Check the fact
 Feelings: Name the emotion, opposite action, PLEASE, ABC, Wise Mind, Both/and.
 Deal with people: Plan a conversation (DEARMAN with GIVE and FAST built in), GIVE check, FAST check.
 Live my values: Life Map (ACT Matrix).
-Journal and PIN lock: see the project doc mind-journal-and-lock.md.
+Journal and PIN lock: see mind-journal-and-lock.md.
 - Skill catalog with approved "Why this works" text and links: src/features/mind/skills.ts. BUILT_SKILLS lists what works in the app; the rest show "Coming soon".
 - Cues: vibration on by default (Mind settings), user can turn it off.
 
@@ -59,4 +59,4 @@ Journal and PIN lock: see the project doc mind-journal-and-lock.md.
 4. Figure out what happened: Solve it, chain analysis, Check the facts, thought record, thinking traps deck: DONE (Dec 4). Skill-to-skill links (Solve it, break the chain, Check the facts next steps) only show skills that are built, so Opposite action, PLEASE, Name the emotion and Plan a conversation appear automatically as they ship. Typed text for these skills is saved as a private summary in the session note; Life Map toward moves from Solve it wait for Life Map.
 5. Feelings: Name the emotion, opposite action, PLEASE, ABC (cope ahead read-aloud uses on-device voices only), Wise Mind, Both/and: DONE (Dec 4). PLEASE reads today's body map, Food card, How I feel sleep, movement and water, and only asks what's missing; the optional substances answer is the only new data. Reminders (opposite action check-back, cope ahead reminder) wait for the Reminders feature.
 6. Deal with people + Life Map: Plan a conversation (by text: copyable message; in person: talking points + on-device read-aloud), GIVE and FAST checks, Life Map (saved in mindPrefs.lifeMap; toward-move inbox pulls from Solve it, opposite action values moves, dropping anchor, ABC, and conversations; weekly move + look-back; optional shrinking struggles; Reflection and growth chart): DONE (Dec 4). All 25 skills are now in the app.
-7. Journal + PIN lock (PIN plugs into the app shell).
+7. Journal + PIN lock: DONE (Dec 4). See mind-journal-and-lock.md.

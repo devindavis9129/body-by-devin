@@ -50,13 +50,13 @@ export function MindHome() {
           })}
         </nav>
 
-        <div className="mind-row mind-row--soon" aria-disabled="true">
+        <Link to="/mind/journal" className="mind-row mind-row--wide">
           <span className="mind-row__name">Journal</span>
-          <span className="mind-row__sub">Free write, prompts, and everything you've done in the skills. Coming soon.</span>
-        </div>
+          <span className="mind-row__sub">Free write, prompts, and everything you've done in the skills.</span>
+        </Link>
 
         <p className="mind-foot">
-          <Link to="/mind/start">Retake starter questions</Link>
+          <Link to="/mind/start">Retake starter questions</Link> · <Link to="/settings/lock">Privacy and lock</Link>
         </p>
         <CrisisLink />
       </div>

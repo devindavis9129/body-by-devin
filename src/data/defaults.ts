@@ -24,6 +24,7 @@ import type {
   MindHelped,
   MindDetails,
   LifeMap,
+  JournalEntry,
   MealEntry,
   MealFeel,
   SavedMeal,
@@ -40,7 +41,7 @@ import type {
 } from './types';
 
 /** Bump this when the shape of stored records changes, and add a migration. */
-export const SCHEMA_VERSION = 11;
+export const SCHEMA_VERSION = 12;
 
 /** The only user for now. Replaced by a real account id once logins exist. */
 export const LOCAL_USER_ID = 'local-user';
@@ -693,6 +694,28 @@ export function normalizeMindDetails(raw: unknown): MindDetails {
     }
   }
   return out;
+}
+
+const MOODS = ['Good', 'Okay', 'Low', 'Rough'] as const;
+
+/** Clean up a journal entry. Returns null if it can't be used. */
+export function normalizeJournalEntry(raw: Record<string, unknown>, userId: string): JournalEntry | null {
+  const date = asString(raw.date);
+  const text = asString(raw.text).slice(0, 20000);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !text.trim()) return null;
+  const now = new Date().toISOString();
+  const mood = MOODS.find((m) => m === raw.mood) ?? '';
+  return {
+    id: asString(raw.id) || newId(),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    date,
+    kind: raw.kind === 'prompt' ? 'prompt' : 'free',
+    prompt: asString(raw.prompt).slice(0, 300),
+    text,
+    mood,
+  };
 }
 
 /** Clean up an imported saved workout. Returns null if it can't be used. */

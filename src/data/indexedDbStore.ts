@@ -22,6 +22,7 @@ import type {
   MindPrefsRecord,
   MindSession,
   MindHelped,
+  JournalEntry,
   MealEntry,
   MealFeel,
   FoodPrefsRecord,
@@ -64,6 +65,7 @@ import {
   normalizeRunSession,
   normalizeMindPrefs,
   normalizeMindSession,
+  normalizeJournalEntry,
   mindPrefsId,
   foodPrefsId,
   normalizeMealEntry,
@@ -91,6 +93,7 @@ class BodyByDevinDB extends Dexie {
   runSessions!: Table<RunSession, string>;
   mindPrefs!: Table<MindPrefsRecord, string>;
   mindSessions!: Table<MindSession, string>;
+  journalEntries!: Table<JournalEntry, string>;
   mealEntries!: Table<MealEntry, string>;
   foodPrefs!: Table<FoodPrefsRecord, string>;
 
@@ -187,6 +190,10 @@ class BodyByDevinDB extends Dexie {
     this.version(13).stores({
       mindPrefs: 'id, userId',
       mindSessions: 'id, userId, [userId+date]',
+    });
+    // Version 14: the Mind tab's journal.
+    this.version(14).stores({
+      journalEntries: 'id, userId, [userId+date]',
     });
   }
 }
@@ -724,6 +731,37 @@ export class IndexedDbStore implements DataStore {
     this.emit('mindSessions');
   }
 
+  // ---------- Journal ----------
+
+  async listJournalEntries(): Promise<JournalEntry[]> {
+    const rows = await this.db.journalEntries.where('userId').equals(this.userId).toArray();
+    return rows.sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
+  }
+
+  async saveJournalEntry(e: Pick<JournalEntry, 'date' | 'kind' | 'prompt' | 'text' | 'mood'> & { id?: string }): Promise<JournalEntry> {
+    const saved = await this.db.transaction('rw', this.db.journalEntries, async () => {
+      const now = new Date().toISOString();
+      const old = e.id ? await this.db.journalEntries.get(e.id) : undefined;
+      const mine = old && old.userId === this.userId ? old : undefined;
+      const record = normalizeJournalEntry(
+        { ...e, id: mine?.id ?? newId(), createdAt: mine?.createdAt ?? now, updatedAt: now },
+        this.userId,
+      );
+      if (!record) throw new Error('A journal entry needs some text.');
+      await this.db.journalEntries.put(record);
+      return record;
+    });
+    this.emit('journalEntries');
+    return saved;
+  }
+
+  async deleteJournalEntry(id: string): Promise<void> {
+    const found = await this.db.journalEntries.get(id);
+    if (!found || found.userId !== this.userId) return;
+    await this.db.journalEntries.delete(id);
+    this.emit('journalEntries');
+  }
+
   async deleteRunSession(id: string): Promise<void> {
     const found = await this.db.runSessions.get(id);
     if (!found || found.userId !== this.userId) return;
@@ -817,6 +855,7 @@ export class IndexedDbStore implements DataStore {
       runSessions,
       mindPrefs,
       mindSessions,
+      journalEntries,
     ] =
       await Promise.all([
         this.listDailyLogs(),
@@ -838,6 +877,7 @@ export class IndexedDbStore implements DataStore {
         mine(this.db.runSessions),
         mine(this.db.mindPrefs),
         mine(this.db.mindSessions),
+        mine(this.db.journalEntries),
       ]);
     return {
       app: 'body-by-devin',
@@ -851,6 +891,7 @@ export class IndexedDbStore implements DataStore {
         runSessions,
         mindPrefs,
         mindSessions,
+        journalEntries,
       },
     };
   }
@@ -971,6 +1012,15 @@ export class IndexedDbStore implements DataStore {
     const mindPrefsRaw = parsed.data.mindPrefs[0];
     const mindPrefs = mindPrefsRaw ? normalizeMindPrefs(mindPrefsRaw, this.userId) : null;
 
+    // Journal. Backups made before the journal keep it on this device.
+    const hasJournal = parsed.hasJournal;
+    const journalEntries = new Map(
+      parsed.data.journalEntries
+        .map((r) => normalizeJournalEntry(r, this.userId))
+        .filter((j): j is JournalEntry => j !== null)
+        .map((j) => [j.id, j]),
+    );
+
     const tables = [
       this.db.dailyLogs,
       this.db.settings,
@@ -991,6 +1041,7 @@ export class IndexedDbStore implements DataStore {
       this.db.runSessions,
       this.db.mindPrefs,
       this.db.mindSessions,
+      this.db.journalEntries,
     ];
     await this.db.transaction('rw', tables, async () => {
       await this.db.dailyLogs.where('userId').equals(this.userId).delete();
@@ -1030,6 +1081,10 @@ export class IndexedDbStore implements DataStore {
         await this.db.runSessions.where('userId').equals(this.userId).delete();
         await this.db.runSessions.bulkPut([...runSessions.values()]);
       }
+      if (hasJournal) {
+        await this.db.journalEntries.where('userId').equals(this.userId).delete();
+        await this.db.journalEntries.bulkPut([...journalEntries.values()]);
+      }
       if (hasMind) {
         await this.db.mindSessions.where('userId').equals(this.userId).delete();
         await this.db.mindSessions.bulkPut([...mindSessions.values()]);
@@ -1062,6 +1117,7 @@ export class IndexedDbStore implements DataStore {
         'runSessions',
         'mindPrefs',
         'mindSessions',
+        'journalEntries',
       ] as const
     ).forEach((c) => this.emit(c));
     return {
@@ -1078,6 +1134,7 @@ export class IndexedDbStore implements DataStore {
       savedWorkouts: hasSavedWorkouts ? savedWorkouts.size : 0,
       runSessions: hasRuns ? runSessions.size : 0,
       mindSessions: hasMind ? mindSessions.size : 0,
+      journalEntries: hasJournal ? journalEntries.size : 0,
     };
   }
 
@@ -1104,6 +1161,8 @@ interface RawBackup {
   hasFood: boolean;
   /** False for backups made before the Mind tab existed. */
   hasMind: boolean;
+  /** False for backups made before the journal existed. */
+  hasJournal: boolean;
   data: {
     dailyLogs: Rows;
     settings: Rows;
@@ -1124,6 +1183,7 @@ interface RawBackup {
     runSessions: Rows;
     mindPrefs: Rows;
     mindSessions: Rows;
+    journalEntries: Rows;
   };
 }
 
@@ -1159,6 +1219,7 @@ function parseBackup(file: unknown): RawBackup {
     runSessions,
     mindPrefs,
     mindSessions,
+    journalEntries,
   } = file.data;
   const rows = (v: unknown): Rows => (Array.isArray(v) ? v.filter(isObject) : []);
   if (!Array.isArray(dailyLogs)) {
@@ -1172,6 +1233,7 @@ function parseBackup(file: unknown): RawBackup {
     hasSavedWorkouts: Array.isArray(savedWorkouts),
     hasRuns: Array.isArray(runSessions),
     hasMind: Array.isArray(mindSessions) || Array.isArray(mindPrefs),
+    hasJournal: Array.isArray(journalEntries),
     hasQuotes: Array.isArray(quotePrefs) || Array.isArray(quoteDays) || Array.isArray(quoteFavorites),
     data: {
       dailyLogs: rows(dailyLogs),
@@ -1193,6 +1255,7 @@ function parseBackup(file: unknown): RawBackup {
       runSessions: rows(runSessions),
       mindPrefs: rows(mindPrefs),
       mindSessions: rows(mindSessions),
+      journalEntries: rows(journalEntries),
     },
   };
 }

@@ -360,6 +360,17 @@ export interface MindSession extends BaseRecord {
 
 export type MindDetails = Record<string, string | number | boolean | string[] | number[]>;
 
+/** Journal (Mind tab). Private writing; Trends only ever counts entries and mood tags. */
+export interface JournalEntry extends BaseRecord {
+  date: ISODate;
+  kind: 'free' | 'prompt';
+  /** The prompt, for prompted entries. */
+  prompt: string;
+  text: string;
+  /** Optional mood tag. */
+  mood: '' | 'Good' | 'Okay' | 'Low' | 'Rough';
+}
+
 // ---------- Food (Today's Food card, written by src/features/food) ----------
 
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
@@ -455,6 +466,8 @@ export interface BackupFile {
     /** Added in schema version 11. Older backups keep Mind data on the device. */
     mindPrefs: MindPrefsRecord[];
     mindSessions: MindSession[];
+    /** Added in schema version 12. Older backups keep the journal on the device. */
+    journalEntries: JournalEntry[];
   };
 }
 
@@ -495,4 +508,5 @@ export type CollectionName =
   | 'savedWorkouts'
   | 'runSessions'
   | 'mindPrefs'
-  | 'mindSessions';
+  | 'mindSessions'
+  | 'journalEntries';

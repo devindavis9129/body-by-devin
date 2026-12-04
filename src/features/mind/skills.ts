@@ -295,6 +295,7 @@ export const SKILL_SOURCES: Record<string, { sourceIds: SourceId[]; sourceUrl?: 
   give: { sourceIds: ['abct', 'linehan-dbt'], sourceUrl: 'https://www.abct.org/fact-sheets/dialectical-behavior-therapy/' },
   fast: { sourceIds: ['abct', 'linehan-dbt'], sourceUrl: 'https://www.abct.org/fact-sheets/dialectical-behavior-therapy/' },
   map: { sourceIds: ['act-harris'], sourceUrl: 'https://www.actmindfully.com.au/free-stuff/' },
+  journal: { sourceIds: ['greater-good', 'va-whole-health'], sourceUrl: 'https://ggia.berkeley.edu/practice/expressive_writing' },
 };
 
 const byId = new Map(SKILLS.map((s) => [s.id, s]));

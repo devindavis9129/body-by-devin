@@ -5,6 +5,7 @@ import { MindHome } from './MindHome';
 import { ShelfScreen } from './ShelfScreen';
 import { SkillScreen } from './SkillScreen';
 import { StarterScreen } from './StarterScreen';
+import { JournalScreen } from './JournalScreen';
 
 // The Mind tab: coping skills (DBT, CBT, ACT, mindfulness). Specs: claude/mind-tab-spec.md in the project.
 export const mindFeature: FeatureManifest = {
@@ -16,5 +17,6 @@ export const mindFeature: FeatureManifest = {
     { path: '/mind/start', element: <MindTheme><StarterScreen /></MindTheme> },
     { path: '/mind/shelf/:shelfId', element: <MindTheme><ShelfScreen /></MindTheme> },
     { path: '/mind/s/:skillId', element: <MindTheme><SkillScreen /></MindTheme> },
+    { path: '/mind/journal', element: <MindTheme><JournalScreen /></MindTheme> },
   ],
 };

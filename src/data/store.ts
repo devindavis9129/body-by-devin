@@ -20,6 +20,7 @@ import type {
   MindPrefsRecord,
   MindSession,
   MindHelped,
+  JournalEntry,
   MealEntry,
   MealFeel,
   FoodPrefsRecord,
@@ -43,6 +44,7 @@ export interface ImportCounts {
   savedWorkouts: number;
   runSessions: number;
   mindSessions: number;
+  journalEntries: number;
 }
 
 /**
@@ -164,6 +166,14 @@ export interface DataStore {
   setMindSessionHelped(id: string, helped: MindHelped | null): Promise<void>;
   /** Replace a session's private note (e.g. urge surfing's "What set it off?" typed after the fact). */
   setMindSessionNote(id: string, note: string): Promise<void>;
+
+  // Journal (Mind tab)
+  /** Journal entries, newest first. */
+  listJournalEntries(): Promise<JournalEntry[]>;
+  /** Add a journal entry, or replace one when `id` is given. */
+  saveJournalEntry(e: Pick<JournalEntry, 'date' | 'kind' | 'prompt' | 'text' | 'mood'> & { id?: string }): Promise<JournalEntry>;
+  /** Delete one entry for good. */
+  deleteJournalEntry(id: string): Promise<void>;
 
   // Food
   /** All of this user's meals, newest date first, then newest logged first. */

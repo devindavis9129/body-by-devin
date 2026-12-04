@@ -150,6 +150,15 @@ export function SettingsScreen() {
         </Card>
 
         <Card
+          title="Privacy and lock"
+          hint="An optional 4-digit PIN that locks the whole app."
+        >
+          <Link to="/settings/lock" className="btn">
+            Privacy and lock
+          </Link>
+        </Card>
+
+        <Card
           title="Your data"
           hint="Everything is stored only on this device. Make a backup now and then, especially before clearing your browser or switching phones."
         >

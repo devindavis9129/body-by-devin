@@ -7,4 +7,4 @@ export { data } from './client';
 export type { DataStore, ImportCounts, NewMealEntry } from './store';
 export * from './types';
 export { emptyDailyLogFields, DEFAULT_WATER_GOAL_CUPS, SCHEMA_VERSION, BODY_PART_ID_LIST, FEEL_ITEM_IDS, GUT_TAG_IDS } from './defaults';
-export { useSettings, useDailyLogs, useQuotePrefs, useGoalPrefs, useWaterDays, useWaterSettings, useMovementEntries, useMovementPrefs, useSavedWorkouts, useRunSessions, useMindPrefs, useMindSessions, useMealEntries, useFoodPrefs } from './hooks';
+export { useSettings, useDailyLogs, useQuotePrefs, useGoalPrefs, useWaterDays, useWaterSettings, useMovementEntries, useMovementPrefs, useSavedWorkouts, useRunSessions, useMindPrefs, useMindSessions, useJournalEntries, useMealEntries, useFoodPrefs } from './hooks';

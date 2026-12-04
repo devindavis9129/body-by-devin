@@ -1,0 +1,22 @@
+.lock-blur { filter: blur(18px); }
+.lock {
+  position: fixed; inset: 0; z-index: 1000; background: var(--bg); color: var(--text);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px;
+}
+.lock__app { color: var(--muted); }
+.lock__title { font-size: 1.4rem; font-weight: 700; }
+.lock__dots { display: flex; gap: 16px; margin: 8px 0 14px; }
+.lock__dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--accent); }
+.lock__dots i.is-on { background: var(--accent); }
+.lock__dots.is-shaking { animation: lock-shake 0.35s; }
+@keyframes lock-shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.lock__pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px; }
+.lock__pad button { width: 72px; height: 72px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 1.6rem; font-weight: 600; }
+.lock__pad button:disabled { opacity: 0.35; }
+.lock__msg { min-height: 1.4em; color: var(--muted); text-align: center; }
+.lock__forgot { max-width: 320px; text-align: center; color: var(--muted); font-size: 0.9rem; }
+@media (prefers-reduced-motion: reduce) { .lock__dots.is-shaking { animation: none; } }
+
+.lockset { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.lockset__check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+.lockset__check input { width: 22px; height: 22px; accent-color: var(--accent); }

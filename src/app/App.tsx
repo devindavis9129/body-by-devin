@@ -5,6 +5,7 @@ import { QuoteSetup, useDailyQuotePrefs } from '../features/daily-quote';
 import { GoalSetup, listGoals, useGoals } from '../features/goals';
 import { features, navItems } from './features';
 import { Welcome } from './Welcome';
+import { LockGate } from '../features/lock';
 
 /** Put the chosen theme on <html> so the CSS can pick colors. */
 function useApplyTheme(theme: ThemePreference | undefined) {
@@ -91,7 +92,9 @@ export function App() {
   // inside a Capacitor app without any server setup.
   return (
     <HashRouter>
-      <Shell />
+      <LockGate>
+        <Shell />
+      </LockGate>
     </HashRouter>
   );
 }
