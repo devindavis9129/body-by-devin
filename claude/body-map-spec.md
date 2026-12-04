@@ -47,5 +47,14 @@ Preview artifact: "Body Map Preview" (slug ebd1c4ce-cc17-4e90-8d3b-64cfad1d3b87)
 ## Still to do
 - Move into the real app once the Foundation chat sets up the shell and data layer
 
+## Stretched layer (Dec 4)
+- "Worked / Stretched" toggle next to Front / Back. The legend switches with it.
+- Stretched colors: purple = stretched in the last 2 days, light purple = 3 to 4 days, orange = needs a stretch (5+ days), gray-green = not logged yet. Feeling off (red) still wins.
+- Comes from Stretch entries on the Movement card and Move tab routines/workouts (body parts mapped to zones).
+- Today's focus: areas not stretched in 5+ days join the Stretch row, hips and shoulders first. "For you today" on the Move tab loosens up to 2 of them.
+
+## Cardio on the training layer (Dec 4)
+- Runs, bike rides, and elliptical sessions of 20+ minutes count as worked: Run → quads, hamstrings, calves, glutes; Bike → quads, calves, glutes; Elliptical → quads, glutes, calves, arms. Walks and chores don't count.
+
 ## Later
 - Free-talk input ("my hip's been weird since Tuesday") with AI follow-ups. Tapping only for now.

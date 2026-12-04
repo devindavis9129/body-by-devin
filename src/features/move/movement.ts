@@ -72,10 +72,35 @@ export function totalMinutes(entries: Pick<MovementEntry, 'minutes'>[]): number 
   return entries.reduce((sum, e) => sum + e.minutes, 0);
 }
 
-/** Body Map zones worked by a day's weights entries. Stretching doesn't count as worked. */
-export function workedZones(entries: Pick<MovementEntry, 'type' | 'bodyParts'>[]): ZoneId[] {
+/**
+ * Cardio that counts as working body parts on the Body Map, at 20+ minutes.
+ * Walks, chores, and names typed through Other don't count: good movement,
+ * but not a real leg day.
+ */
+export const CARDIO_PARTS: Record<string, BodyPartId[]> = {
+  run: ['quads', 'hamstrings', 'calves', 'glutes'],
+  bike: ['quads', 'calves', 'glutes'],
+  elliptical: ['quads', 'glutes', 'calves', 'biceps', 'triceps'],
+};
+export const CARDIO_MIN_MINUTES = 20;
+
+/** Body parts a cardio entry counts for (empty when it doesn't count). */
+export function cardioParts(e: Pick<MovementEntry, 'type' | 'activity' | 'minutes'>): BodyPartId[] {
+  if (e.type !== 'cardio' || e.minutes < CARDIO_MIN_MINUTES) return [];
+  return CARDIO_PARTS[e.activity.trim().toLowerCase()] ?? [];
+}
+
+/**
+ * Body Map zones worked by a day's entries: weights, plus runs, bike rides,
+ * and elliptical sessions of 20+ minutes. Stretching doesn't count as worked
+ * (the map shows it on its own Stretched layer).
+ */
+export function workedZones(entries: Pick<MovementEntry, 'type' | 'bodyParts' | 'activity' | 'minutes'>[]): ZoneId[] {
   const zones = new Set<ZoneId>();
-  for (const e of entries) if (e.type === 'weights') e.bodyParts.forEach((p) => zones.add(BODY_PART_ZONE[p]));
+  for (const e of entries) {
+    const parts = e.type === 'weights' ? e.bodyParts : cardioParts(e);
+    parts.forEach((p) => zones.add(BODY_PART_ZONE[p]));
+  }
   return [...zones];
 }
 

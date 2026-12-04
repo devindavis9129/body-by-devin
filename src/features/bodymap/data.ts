@@ -2,7 +2,8 @@
 // Backed by the app's shared data layer (src/data), so check-ins get a userId,
 // are included in backups, and move to the cloud along with everything else.
 import { data } from '../../data';
-import type { BodyCheckIn, SpotCheckIn, WorkoutRecord } from './types';
+import { BODY_PART_ZONE } from '../move/bodyParts';
+import type { BodyCheckIn, SpotCheckIn, WorkoutRecord, ZoneId } from './types';
 
 /** What the Body Map needs to save when you tap "Save check-in". */
 export type CheckInInput = Pick<BodyCheckIn, 'date' | 'zone' | 'fine' | 'feel' | 'followUps' | 'savedAt'>;
@@ -17,6 +18,8 @@ export interface BodyMapStore {
   /** Optional: other spots (knees, feet...) for one day. */
   getSpotCheckIns?(userId: string, date: string): Promise<SpotCheckIn[]>;
   saveSpotCheckIn?(userId: string, entry: Omit<CheckInInput, 'zone'> & { spot: SpotCheckIn['spot'] }): Promise<SpotCheckIn>;
+  /** Optional: stretches on or after `sinceDate`, as body map zones. */
+  getStretches?(userId: string, sinceDate: string): Promise<{ date: string; zones: ZoneId[] }[]>;
   /** Optional: get told when check-ins or workouts change, so the map stays current. */
   subscribe?(onChange: () => void): () => void;
 }
@@ -47,9 +50,16 @@ export const bodyMapStore: BodyMapStore = {
     checkUser(userId);
     return data.saveSpotCheckIn(entry);
   },
+  async getStretches(userId, sinceDate) {
+    checkUser(userId);
+    const entries = await data.listMovementEntries();
+    return entries
+      .filter((e) => e.type === 'stretch' && e.date >= sinceDate)
+      .map((e) => ({ date: e.date, zones: [...new Set(e.bodyParts.map((p) => BODY_PART_ZONE[p]))] }));
+  },
   subscribe(onChange) {
     return data.subscribe((c) => {
-      if (c === 'bodyCheckIns' || c === 'workouts' || c === 'spotCheckIns') onChange();
+      if (c === 'bodyCheckIns' || c === 'workouts' || c === 'spotCheckIns' || c === 'movementEntries') onChange();
     });
   },
 };

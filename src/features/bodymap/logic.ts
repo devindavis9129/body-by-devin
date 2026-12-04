@@ -23,6 +23,29 @@ export const STATUS_INFO: Record<ZoneStatus, { label: string; span?: string; col
   hurt:  { label: 'Feeling off', span: 'check-in', color: 'var(--bm-hurt)' },
 };
 
+// ---------- Stretched layer ----------
+
+/** How recently a zone was stretched: last 2 days, 3 to 4 days, 5+ days, or never logged. */
+export type StretchStatus = 'fresh' | 'ok' | 'due' | 'none';
+
+export const STRETCH_INFO: Record<StretchStatus, { label: string; span?: string; color: string }> = {
+  fresh: { label: 'Stretched', span: '0-2 days', color: 'var(--bm-sfresh)' },
+  ok: { label: 'Stretched', span: '3-4 days', color: 'var(--bm-sok)' },
+  due: { label: 'Needs a stretch', span: '5+ days', color: 'var(--bm-sdue)' },
+  none: { label: 'Not logged yet', color: 'var(--bm-none)' },
+};
+
+export function stretchStatus(days: number | null): StretchStatus {
+  if (days == null) return 'none';
+  if (days <= 2) return 'fresh';
+  if (days <= 4) return 'ok';
+  return 'due';
+}
+
+/** Hips and shoulders come first when listing what to stretch. */
+const STRETCH_ORDER: ZoneId[] = ['hips', 'shoulders', 'back', 'hamstrings', 'glutes', 'quads', 'calves', 'neck', 'chest', 'core', 'arms'];
+export const byStretchPriority = (a: ZoneId, b: ZoneId) => STRETCH_ORDER.indexOf(a) - STRETCH_ORDER.indexOf(b);
+
 export const FEELINGS: Feeling[] = ['stiff', 'sore', 'pain'];
 export const LEVELS: Level[] = ['mild', 'moderate', 'bad'];
 
@@ -45,7 +68,10 @@ function dayDiff(from: string, to: string): number {
 }
 
 /** Days since each zone was last worked, or null if never. */
-export function daysSinceWorked(workouts: WorkoutRecord[], today = localDay()): Record<ZoneId, number | null> {
+export function daysSinceWorked(
+  workouts: Pick<WorkoutRecord, 'date' | 'zones'>[],
+  today = localDay(),
+): Record<ZoneId, number | null> {
   const out = Object.fromEntries(ZONE_IDS.map(z => [z, null])) as Record<ZoneId, number | null>;
   for (const w of workouts) {
     const d = dayDiff(w.date, today);
@@ -104,8 +130,15 @@ export function adviceFor(feel: BodyCheckIn['feel'], fu: BodyCheckIn['followUps'
 
 export interface Focus { train: ZoneId[]; stretch: ZoneId[]; rest: ZoneId[] }
 
-/** Today's focus: rest beats stretch beats train. */
-export function todaysFocus(days: Record<ZoneId, number | null>, checkIns: Partial<Record<ZoneId, BodyCheckIn>>): Focus {
+/**
+ * Today's focus: rest beats stretch beats train. With `stretchDays`, areas
+ * not stretched in 5+ days join the Stretch list too (hips and shoulders first).
+ */
+export function todaysFocus(
+  days: Record<ZoneId, number | null>,
+  checkIns: Partial<Record<ZoneId, BodyCheckIn>>,
+  stretchDays?: Record<ZoneId, number | null>,
+): Focus {
   const f: Focus = { train: [], stretch: [], rest: [] };
   const rank: Partial<Record<TrainStatus, number>> = { neg: 0, heads: 1 };
   for (const z of ZONE_IDS) {
@@ -116,6 +149,12 @@ export function todaysFocus(days: Record<ZoneId, number | null>, checkIns: Parti
     else if (t in rank) f.train.push(z);
   }
   f.train.sort((a, b) => rank[trainStatus(days[a])]! - rank[trainStatus(days[b])]!);
+  if (stretchDays) {
+    for (const z of ZONE_IDS) {
+      if (stretchStatus(stretchDays[z]) === 'due' && !f.rest.includes(z) && !f.stretch.includes(z)) f.stretch.push(z);
+    }
+    f.stretch.sort(byStretchPriority);
+  }
   return f;
 }
 

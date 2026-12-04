@@ -1,7 +1,7 @@
 // Move tab: "For you today". Reads the body map, bloat, and mood and
 // suggests a day level and goals for a fresh workout, with plain reasons why.
 import type { BodyCheckIn, BodyPartId, DayLevel, Rating, ZoneId } from '../../data';
-import { ZONES, todaysFocus } from '../bodymap';
+import { ZONES, stretchStatus, todaysFocus } from '../bodymap';
 import { BODY_PART_ZONE } from './bodyParts';
 import type { Goal } from './builder';
 
@@ -12,6 +12,8 @@ export interface MoveContext {
   days: Record<ZoneId, number | null>;
   bloat: Rating | null;
   mood: Rating | null;
+  /** Days since each zone was stretched (null = not in the last month). Optional. */
+  stretchDays?: Record<ZoneId, number | null>;
 }
 
 export interface Suggestion {
@@ -61,9 +63,15 @@ export function suggest(ctx: MoveContext): Suggestion {
 
   const goals: Goal[] = [];
   const stiff = focus.stretch.filter((z) => !hurting.includes(z));
-  if (stiff.length) {
-    goals.push({ kind: 'loosen', parts: stiff.flatMap((z) => ZONE_PARTS[z]).slice(0, 4) });
-    reasons.unshift(`${list(stiff)} ${stiff.length === 1 ? 'feels' : 'feel'} stiff or sore`);
+  // Not stretched in 5+ days (up to 2 areas, hips and shoulders first).
+  const STRETCH_FIRST: ZoneId[] = ['hips', 'shoulders', 'back', 'hamstrings', 'glutes', 'quads', 'calves', 'neck', 'chest', 'core', 'arms'];
+  const due = ctx.stretchDays
+    ? STRETCH_FIRST.filter((z) => stretchStatus(ctx.stretchDays![z]) === 'due' && !hurting.includes(z) && !stiff.includes(z)).slice(0, 2)
+    : [];
+  if (stiff.length || due.length) {
+    goals.push({ kind: 'loosen', parts: [...stiff, ...due].flatMap((z) => ZONE_PARTS[z]).slice(0, 4) });
+    if (stiff.length) reasons.unshift(`${list(stiff)} ${stiff.length === 1 ? 'feels' : 'feel'} stiff or sore`);
+    for (const z of due) reasons.push(`${ZONES[z]}: ${ctx.stretchDays![z]} days since stretched`);
   }
   const stale = focus.train.filter((z) => !hurting.includes(z)).slice(0, 2);
   if (stale.length && level > 0) {

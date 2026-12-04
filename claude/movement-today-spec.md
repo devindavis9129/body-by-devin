@@ -23,7 +23,8 @@ Replaces the old Movement box (one minutes stepper + one free-text "What I did" 
 
 ## Talking to the Move tab and body map
 - Weights entries tell the Body Map which zones were worked (one workout per day, key "movement").
-- Stretch entries are saved with their body parts but don't show on the map yet. Body map chat: add "stretched lately."
+- Cardio counts too (Dec 4), at 20+ minutes: Run → quads, hamstrings, calves, glutes; Bike → quads, calves, glutes; Elliptical → quads, glutes, calves, arms. Walks, chores, and Other names don't count.
+- Stretch entries feed the Body Map's Stretched layer (Dec 4).
 - Move to Today: the Move library calls logMovement() with a moveId, and the entry drops onto this card marked source "move" (e.g. Weights · 15 min · Shoulders).
 - Each change also keeps dailyLogs.movementMinutes equal to the day's total, so History still shows minutes.
 

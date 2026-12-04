@@ -35,12 +35,12 @@ describe('movement rules', () => {
     expect(matchPick('  basketball ', ['Walk', 'Basketball'])).toBe('Basketball');
   });
 
-  it('counts chores in the total, and only weights as worked on the Body Map', () => {
+  it('counts chores in the total; on the Body Map only weights and longer runs, rides, and elliptical count', () => {
     const entries = [
-      { type: 'cardio' as const, minutes: 30, bodyParts: [] },
-      { type: 'cardio' as const, minutes: 15, bodyParts: [] },
-      { type: 'weights' as const, minutes: 20, bodyParts: ['biceps' as const, 'triceps' as const, 'chest' as const] },
-      { type: 'stretch' as const, minutes: 10, bodyParts: ['hamstrings' as const] },
+      { type: 'cardio' as const, activity: 'Chores', minutes: 30, bodyParts: [] },
+      { type: 'cardio' as const, activity: 'Run', minutes: 15, bodyParts: [] },
+      { type: 'weights' as const, activity: '', minutes: 20, bodyParts: ['biceps' as const, 'triceps' as const, 'chest' as const] },
+      { type: 'stretch' as const, activity: '', minutes: 10, bodyParts: ['hamstrings' as const] },
     ];
     expect(totalMinutes(entries)).toBe(75);
     expect(workedZones(entries).sort()).toEqual(['arms', 'chest']);

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { bodyMapStore, type BodyMapStore } from './data';
-import { SAMPLE_DAYS, daysSinceWorked, localDay, todaysFocus, zoneStatus, ZONE_IDS } from './logic';
+import { SAMPLE_DAYS, daysSinceWorked, localDay, stretchStatus, todaysFocus, zoneStatus, ZONE_IDS, type StretchStatus } from './logic';
 import type { BodyCheckIn, SpotCheckIn, SpotId, ZoneId, ZoneStatus } from './types';
 
 const LOOKBACK_DAYS = 30;
@@ -10,6 +10,7 @@ export function useBodyMap(userId: string, opts: { store?: BodyMapStore; sample?
   const [today, setToday] = useState(localDay());
   const [checkIns, setCheckIns] = useState<Partial<Record<ZoneId, BodyCheckIn>>>({});
   const [days, setDays] = useState<Record<ZoneId, number | null>>(() => daysSinceWorked([]));
+  const [stretchDays, setStretchDays] = useState<Record<ZoneId, number | null>>(() => daysSinceWorked([]));
   const [spots, setSpots] = useState<SpotCheckIn[]>([]);
   const [loading, setLoading] = useState(true);
   const [usingSample, setUsingSample] = useState(!!opts.sample);
@@ -22,10 +23,11 @@ export function useBodyMap(userId: string, opts: { store?: BodyMapStore; sample?
 
   const load = useCallback(async () => {
     const since = new Date(); since.setDate(since.getDate() - LOOKBACK_DAYS);
-    const [ci, wk, sp] = await Promise.all([
+    const [ci, wk, sp, st] = await Promise.all([
       store.getCheckIns(userId, today).catch(() => []),
       store.getWorkouts(userId, localDay(since)).catch(() => []),
       store.getSpotCheckIns?.(userId, today).catch(() => []) ?? Promise.resolve([]),
+      store.getStretches?.(userId, localDay(since)).catch(() => []) ?? Promise.resolve([]),
     ]);
     setSpots(sp.filter((s) => s.fine || Object.keys(s.feel).length > 0));
     setCheckIns(Object.fromEntries(ci.map(c => [c.zone, c])));
@@ -33,6 +35,7 @@ export function useBodyMap(userId: string, opts: { store?: BodyMapStore; sample?
     const sample = !!opts.sample && wk.length === 0;
     setUsingSample(sample);
     setDays(sample ? SAMPLE_DAYS : daysSinceWorked(wk, today));
+    setStretchDays(daysSinceWorked(st, today));
     setLoading(false);
   }, [store, userId, today, opts.sample]);
 
@@ -60,7 +63,15 @@ export function useBodyMap(userId: string, opts: { store?: BodyMapStore; sample?
     () => Object.fromEntries(ZONE_IDS.map(z => [z, zoneStatus(days[z], checkIns[z])])) as Record<ZoneId, ZoneStatus>,
     [days, checkIns],
   );
-  const focus = useMemo(() => todaysFocus(days, checkIns), [days, checkIns]);
+  /** Stretched layer. Feeling off (red) still wins, same as the worked layer. */
+  const stretchStatuses = useMemo(
+    () =>
+      Object.fromEntries(
+        ZONE_IDS.map((z) => [z, zoneStatus(null, checkIns[z]) === 'hurt' ? 'hurt' : stretchStatus(stretchDays[z])]),
+      ) as Record<ZoneId, StretchStatus | 'hurt'>,
+    [stretchDays, checkIns],
+  );
+  const focus = useMemo(() => todaysFocus(days, checkIns, stretchDays), [days, checkIns, stretchDays]);
 
-  return { loading, usingSample, days, checkIns, spots, statuses, focus, save, saveSpot, reload: load };
+  return { loading, usingSample, days, stretchDays, checkIns, spots, statuses, stretchStatuses, focus, save, saveSpot, reload: load };
 }

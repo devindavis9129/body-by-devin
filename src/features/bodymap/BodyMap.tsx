@@ -2,7 +2,7 @@ import { useMemo, useState, type KeyboardEvent } from 'react';
 import { SPOTS } from './spots';
 import { CheckInSheet } from './CheckInSheet';
 import { geometry } from './geometry';
-import { BACK, FRONT, STATUS_INFO, ZONES } from './logic';
+import { BACK, FRONT, STATUS_INFO, STRETCH_INFO, ZONES, type StretchStatus } from './logic';
 import { useBodyMap } from './useBodyMap';
 import type { BodyMapStore } from './data';
 import type { BodyCheckIn, SpotCheckIn, SpotId, View, ZoneId, ZoneStatus } from './types';
@@ -19,6 +19,7 @@ interface Props {
 export function BodyMap({ userId, sample = false, store }: Props) {
   const bm = useBodyMap(userId, { store, sample });
   const [view, setView] = useState<View>('front');
+  const [layer, setLayer] = useState<'worked' | 'stretched'>('worked');
   const [open, setOpen] = useState<ZoneId | null>(null);
   const [openSpot, setOpenSpot] = useState<SpotId | null>(null);
   const g = useMemo(() => geometry(), []);
@@ -34,6 +35,7 @@ export function BodyMap({ userId, sample = false, store }: Props) {
       <section className="bm-card bm-map" aria-label="Body map">
         <div className="bm-bar">
           <Seg label="Side" value={view} onChange={setView} options={[['front', 'Front'], ['back', 'Back']]} />
+          <Seg label="Show" value={layer} onChange={setLayer} options={[['worked', 'Worked'], ['stretched', 'Stretched']]} />
         </div>
         <div className="bm-fig">
           <svg viewBox="0 0 200 400" role="group" aria-label="Body map, tap an area to check in">
@@ -46,7 +48,8 @@ export function BodyMap({ userId, sample = false, store }: Props) {
             <g className="bm-base" dangerouslySetInnerHTML={{ __html: g.base }} />
             {list.map(z => {
               const zone = g.zones[z];
-              const st = STATUS_INFO[bm.statuses[z]];
+              const s = bm.stretchStatuses[z];
+              const st = layer === 'worked' ? STATUS_INFO[bm.statuses[z]] : s === 'hurt' ? STATUS_INFO.hurt : STRETCH_INFO[s];
               return (
                 <g key={z} className="bm-z" role="button" tabIndex={0}
                   aria-label={`${ZONES[z]}, ${st.label}`} style={{ fill: st.color }}
@@ -68,10 +71,15 @@ export function BodyMap({ userId, sample = false, store }: Props) {
       <Focus focus={bm.focus} />
 
       <div className="bm-legend">
-        {(['rest', 'ready', 'heads', 'neg', 'hurt'] as ZoneStatus[]).map(k => (
-          <div key={k}><span className="bm-dot" style={{ background: STATUS_INFO[k].color }} />
-            {STATUS_INFO[k].label} <small>{STATUS_INFO[k].span}</small></div>
-        ))}
+        {layer === 'worked'
+          ? (['rest', 'ready', 'heads', 'neg', 'hurt'] as ZoneStatus[]).map(k => (
+            <div key={k}><span className="bm-dot" style={{ background: STATUS_INFO[k].color }} />
+              {STATUS_INFO[k].label} <small>{STATUS_INFO[k].span}</small></div>
+          ))
+          : (['fresh', 'ok', 'due', 'none'] as StretchStatus[]).map(k => (
+            <div key={k}><span className="bm-dot" style={{ background: STRETCH_INFO[k].color }} />
+              {STRETCH_INFO[k].label} <small>{STRETCH_INFO[k].span}</small></div>
+          ))}
       </div>
       {bm.spots.length > 0 && (
         <section className="bm-card bm-spots" aria-label="Other spots today">
