@@ -219,6 +219,31 @@ export interface MovementPrefsRecord extends BaseRecord {
   dayLevel: { date: ISODate; level: DayLevel } | null;
 }
 
+// ---------- Food (Today's Food card, written by src/features/food) ----------
+
+export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+/** Was there protein in it? */
+export type ProteinLevel = 'yes' | 'some' | 'nah';
+/** How it sat afterward. */
+export type MealSat = 'good' | 'meh' | 'bloated';
+
+/** One meal or snack logged on one day: "Bison burger at Logan's · Lunch · protein: yes". */
+export interface MealEntry extends BaseRecord {
+  date: ISODate;
+  slot: MealSlot;
+  /** What it was, as tapped from a saved meal or typed. */
+  name: string;
+  protein: ProteinLevel;
+  /** null = "Ask me later" (a check-in asks once there's been time to tell). */
+  sat: MealSat | null;
+}
+
+/** Food settings. One per user (id `foodPrefs:<userId>`). */
+export interface FoodPrefsRecord extends BaseRecord {
+  /** Meals saved for one-tap logging, oldest first. The Food tab edits these. */
+  savedMeals: string[];
+}
+
 /** The shape of an exported backup file. */
 export interface BackupFile {
   app: 'body-by-devin';
@@ -247,6 +272,9 @@ export interface BackupFile {
     /** Added in schema version 7. Older backups keep the movement data on the device. */
     movementEntries: MovementEntry[];
     movementPrefs: MovementPrefsRecord[];
+    /** Added in schema version 8. Older backups keep the food data on the device. */
+    mealEntries: MealEntry[];
+    foodPrefs: FoodPrefsRecord[];
   };
 }
 
@@ -281,4 +309,6 @@ export type CollectionName =
   | 'waterDays'
   | 'spotCheckIns'
   | 'movementEntries'
-  | 'movementPrefs';
+  | 'movementPrefs'
+  | 'mealEntries'
+  | 'foodPrefs';

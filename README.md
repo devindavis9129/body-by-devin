@@ -90,7 +90,8 @@ src/
     history/            past days list (working, opened from Today)
     settings/           theme, water goal, backup/restore, about
     sources/            list of trusted sources (opened from Settings)
-    trends/ food/ mind/ reminders/   placeholders ("Coming soon")
+    food/               Food card on Today (Eat better goal): quick-tap meals, saved meals; Food tab still a placeholder; see claude/food-today-spec.md
+    trends/ mind/ reminders/   placeholders ("Coming soon")
 ```
 
 Tech: React + TypeScript + Vite, Dexie (IndexedDB), vite-plugin-pwa (offline), React Router with hash URLs (`/#/today`) so it works on GitHub Pages and inside a future Capacitor app without server setup.
@@ -141,12 +142,12 @@ Every stored record has these fields, so adding real user accounts later needs n
 {
   "app": "body-by-devin",
   "backupVersion": 1,
-  "schemaVersion": 7,
+  "schemaVersion": 8,
   "exportedAt": "2026-12-03T17:00:00.000Z",
   "data": { "dailyLogs": [ ... ], "settings": [ ... ], "bodyCheckIns": [ ... ], "workouts": [ ... ],
             "quotePrefs": [ ... ], "quoteDays": [ ... ], "quoteFavorites": [ ... ], "goalPrefs": [ ... ],
             "waterSettings": [ ... ], "waterDays": [ ... ], "spotCheckIns": [ ... ], "movementEntries": [ ... ],
-            "movementPrefs": [ ... ] }
+            "movementPrefs": [ ... ], "mealEntries": [ ... ], "foodPrefs": [ ... ] }
 }
 ```
 
@@ -173,6 +174,10 @@ Restoring **replaces** all current data (after a confirm). Imported records are 
 **`movementEntries`**: one per thing done (Movement card on Today, or later the Move library). `date`, `type` (cardio/weights/stretch), `activity` (cardio only: Walk, Run, Bike, Chores, or a name typed through Other), `minutes`, `bodyParts` (weights and stretch only; 16 parts, each mapped to a Body Map zone in `src/features/move/bodyParts.ts`), `source` (`today` or `move`), optional `moveId`. Saving or removing one keeps two things in step: a Body Map workout per day (key `movement`, weights only) and `dailyLogs.movementMinutes`. Always log through `logMovement()` from `src/features/move` so that happens.
 
 **`movementPrefs`**: one per user (id `movementPrefs:<userId>`). `customCardio`: names typed through Other, shown as quick picks after Walk, Run, Bike, and Chores. Backups made before these existed leave the movement data on the device alone.
+
+**`mealEntries`**: one per meal (Food card on Today, or later the Food tab). `date`, `slot` (breakfast/lunch/dinner/snack), `name`, `protein` (yes/some/nah), `sat` (good/meh/bloated, or null for "Ask me later"). Log through `logMeal()` from `src/features/food`.
+
+**`foodPrefs`**: one per user (id `foodPrefs:<userId>`). `savedMeals`: meals saved for one-tap logging. Backups made before these existed leave the food data on the device alone.
 
 **`quoteFavorites`**: one per saved quote (id `<userId>:<quoteId>`). Restoring a backup made before Daily Quote existed leaves the quote data on the device alone.
 

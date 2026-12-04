@@ -9,6 +9,7 @@ import {
 import { Card, RatingSlider, Stepper } from '../../ui/fields';
 import { isGoalOn, PLANNED_GOAL_IDS, useGoals } from '../goals';
 import { MovementCard } from '../move';
+import { FoodCard } from '../food';
 import { useAutoSave, type SaveStatus } from './useAutoSave';
 import { SmartField } from '../smart-entry';
 
@@ -121,16 +122,21 @@ export function DailyLogEditor({
         />
       </Card>
 
-      <Card title="Food">
-        <SmartField
-          label="What I ate"
-          value={draft.meals}
-          onChange={(v) => set('meals', v)}
-          placeholder="Breakfast, lunch, dinner, snacks. Whatever's helpful."
-          rows={4}
-          {...smart('meals')}
-        />
-      </Card>
+      {/* Eat better goal on: quick-tap Food card. Off: the plain "What I ate" box. */}
+      {isGoalOn(goals ?? null, PLANNED_GOAL_IDS.eatBetter) ? (
+        <FoodCard date={date} />
+      ) : (
+        <Card title="Food">
+          <SmartField
+            label="What I ate"
+            value={draft.meals}
+            onChange={(v) => set('meals', v)}
+            placeholder="Breakfast, lunch, dinner, snacks. Whatever's helpful."
+            rows={4}
+            {...smart('meals')}
+          />
+        </Card>
+      )}
 
       {/* Shows only when the Move more goal is on (Settings > Your goals). */}
       {isGoalOn(goals ?? null, PLANNED_GOAL_IDS.moveMore) && <MovementCard date={date} />}

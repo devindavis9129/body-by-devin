@@ -1,0 +1,149 @@
+/* Food card. Uses the app's colors, plus one warm peach for protein and "Ask me later". */
+.food {
+  --warm: #b45f2c;
+  --warm-soft: #fbeadf;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .food {
+    --warm: #ffb48a;
+    --warm-soft: #3a2619;
+  }
+}
+:root[data-theme='dark'] .food {
+  --warm: #ffb48a;
+  --warm-soft: #3a2619;
+}
+
+.food--loading { min-height: 200px; }
+
+.food__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.food__tally { color: var(--warm); font-weight: 700; font-size: 0.9rem; }
+
+.food__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.food__picks { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.food__pick {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s, background 0.15s, border-color 0.15s;
+}
+.food__pick:active { transform: scale(0.96); }
+.food__pick.is-on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.food__pick--new { border-style: dashed; color: var(--muted); }
+.food__pick--warm.is-on {
+  background: var(--warm-soft);
+  border-color: var(--warm);
+  color: var(--warm);
+}
+.food__pick--bad.is-on {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.food__new { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.food__keep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.food__keep input { width: 22px; height: 22px; accent-color: var(--accent); }
+
+.food__hint { margin: 6px 0 0; }
+.food__error { color: var(--danger); font-size: 0.9rem; margin: -4px 0 0; }
+
+.food__nod {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  animation: food-pop 0.3s ease;
+}
+.food__nod .link-btn { color: var(--text); text-decoration: underline; margin: 0; min-height: 44px; }
+@keyframes food-pop {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .food__nod, .food__pick { animation: none; transition: none; }
+}
+
+.food__today {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.food__empty { margin: 0; }
+
+.food__list { list-style: none; margin: 0; padding: 0; }
+.food__entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.food__entry:first-child { border-top: 0; }
+.food__entry-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.food__entry-title { font-weight: 600; overflow-wrap: anywhere; }
+.food__entry-sub { color: var(--muted); font-size: 0.85rem; }
+
+.food__tag {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.food__tag.is-later { border-color: var(--warm); color: var(--warm); background: var(--warm-soft); }
+.food__tag.is-bad { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
+
+.food__ideas {
+  align-self: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  font-size: 0.95rem;
+}

@@ -17,6 +17,9 @@ import type {
   SpotCheckIn,
   MovementEntry,
   MovementPrefsRecord,
+  MealEntry,
+  MealSat,
+  FoodPrefsRecord,
   QuoteDayRecord,
   QuoteFavoriteRecord,
   QuotePrefsRecord,
@@ -52,6 +55,9 @@ import {
   movementPrefsId,
   normalizeMovementEntry,
   normalizeMovementPrefs,
+  foodPrefsId,
+  normalizeMealEntry,
+  normalizeFoodPrefs,
 } from './defaults';
 import { isValidISODate } from '../lib/dates';
 
@@ -71,6 +77,8 @@ class BodyByDevinDB extends Dexie {
   spotCheckIns!: Table<SpotCheckIn, string>;
   movementEntries!: Table<MovementEntry, string>;
   movementPrefs!: Table<MovementPrefsRecord, string>;
+  mealEntries!: Table<MealEntry, string>;
+  foodPrefs!: Table<FoodPrefsRecord, string>;
 
   constructor(name: string) {
     super(name);
@@ -146,6 +154,12 @@ class BodyByDevinDB extends Dexie {
     this.version(9).stores({
       movementEntries: 'id, userId, [userId+date]',
       movementPrefs: 'id, userId',
+    });
+    // Version 10: the Food card on Today (one entry per meal, plus saved
+    // meals for one-tap logging). The old "What I ate" text is left in place.
+    this.version(10).stores({
+      mealEntries: 'id, userId, [userId+date]',
+      foodPrefs: 'id, userId',
     });
   }
 }
@@ -593,6 +607,57 @@ export class IndexedDbStore implements DataStore {
     return saved;
   }
 
+  // ---------- Food ----------
+
+  async listMealEntries(): Promise<MealEntry[]> {
+    const rows = await this.db.mealEntries.where('userId').equals(this.userId).toArray();
+    return rows.sort((a, b) =>
+      a.date !== b.date ? (a.date < b.date ? 1 : -1) : a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0,
+    );
+  }
+
+  async addMealEntry(entry: Pick<MealEntry, 'date' | 'slot' | 'name' | 'protein' | 'sat'>): Promise<MealEntry> {
+    const now = new Date().toISOString();
+    const record = normalizeMealEntry({ ...entry, id: newId(), createdAt: now, updatedAt: now }, this.userId);
+    if (!record) throw new Error('That meal is missing something (date, meal, what it was, or protein).');
+    await this.db.mealEntries.put(record);
+    this.emit('mealEntries');
+    return record;
+  }
+
+  async setMealSat(id: string, sat: MealSat | null): Promise<void> {
+    const found = await this.db.mealEntries.get(id);
+    if (!found || found.userId !== this.userId) return;
+    await this.db.mealEntries.put({ ...found, sat, updatedAt: new Date().toISOString() });
+    this.emit('mealEntries');
+  }
+
+  async deleteMealEntry(id: string): Promise<void> {
+    const found = await this.db.mealEntries.get(id);
+    if (!found || found.userId !== this.userId) return;
+    await this.db.mealEntries.delete(id);
+    this.emit('mealEntries');
+  }
+
+  async getFoodPrefs(): Promise<FoodPrefsRecord | undefined> {
+    return this.db.foodPrefs.get(foodPrefsId(this.userId));
+  }
+
+  async saveFoodPrefs(p: Pick<FoodPrefsRecord, 'savedMeals'>): Promise<FoodPrefsRecord> {
+    const saved = await this.db.transaction('rw', this.db.foodPrefs, async () => {
+      const now = new Date().toISOString();
+      const existing = await this.getFoodPrefs();
+      const record = normalizeFoodPrefs(
+        { ...existing, ...p, createdAt: existing?.createdAt ?? now, updatedAt: now },
+        this.userId,
+      )!;
+      await this.db.foodPrefs.put(record);
+      return record;
+    });
+    this.emit('foodPrefs');
+    return saved;
+  }
+
   // ---------- Backup ----------
 
   async exportAll(): Promise<BackupFile> {
@@ -611,6 +676,8 @@ export class IndexedDbStore implements DataStore {
       spotCheckIns,
       movementEntries,
       movementPrefs,
+      mealEntries,
+      foodPrefs,
     ] =
       await Promise.all([
         this.listDailyLogs(),
@@ -626,6 +693,8 @@ export class IndexedDbStore implements DataStore {
         mine(this.db.spotCheckIns),
         mine(this.db.movementEntries),
         mine(this.db.movementPrefs),
+        mine(this.db.mealEntries),
+        mine(this.db.foodPrefs),
       ]);
     return {
       app: 'body-by-devin',
@@ -634,7 +703,7 @@ export class IndexedDbStore implements DataStore {
       exportedAt: new Date().toISOString(),
       data: {
         dailyLogs, settings, bodyCheckIns, workouts, quotePrefs, quoteDays, quoteFavorites, goalPrefs,
-        waterSettings, waterDays, movementEntries, movementPrefs, spotCheckIns,
+        waterSettings, waterDays, movementEntries, movementPrefs, spotCheckIns, mealEntries, foodPrefs,
       },
     };
   }
@@ -719,6 +788,17 @@ export class IndexedDbStore implements DataStore {
     const movementPrefsRaw = parsed.data.movementPrefs[0];
     const movementPrefs = movementPrefsRaw ? normalizeMovementPrefs(movementPrefsRaw, this.userId) : null;
 
+    // Food. Backups made before the Food card keep the food data on this device.
+    const hasFood = parsed.hasFood;
+    const mealEntries = new Map(
+      parsed.data.mealEntries
+        .map((r) => normalizeMealEntry(r, this.userId))
+        .filter((m): m is MealEntry => m !== null)
+        .map((m) => [m.id, m]),
+    );
+    const foodPrefsRaw = parsed.data.foodPrefs[0];
+    const foodPrefs = foodPrefsRaw ? normalizeFoodPrefs(foodPrefsRaw, this.userId) : null;
+
     const tables = [
       this.db.dailyLogs,
       this.db.settings,
@@ -733,6 +813,8 @@ export class IndexedDbStore implements DataStore {
       this.db.spotCheckIns,
       this.db.movementEntries,
       this.db.movementPrefs,
+      this.db.mealEntries,
+      this.db.foodPrefs,
     ];
     await this.db.transaction('rw', tables, async () => {
       await this.db.dailyLogs.where('userId').equals(this.userId).delete();
@@ -764,6 +846,11 @@ export class IndexedDbStore implements DataStore {
         await this.db.movementEntries.bulkPut([...movementEntries.values()]);
         if (movementPrefs) await this.db.movementPrefs.put(movementPrefs);
       }
+      if (hasFood) {
+        await this.db.mealEntries.where('userId').equals(this.userId).delete();
+        await this.db.mealEntries.bulkPut([...mealEntries.values()]);
+        if (foodPrefs) await this.db.foodPrefs.put(foodPrefs);
+      }
     });
     (
       [
@@ -780,6 +867,8 @@ export class IndexedDbStore implements DataStore {
         'spotCheckIns',
         'movementEntries',
         'movementPrefs',
+        'mealEntries',
+        'foodPrefs',
       ] as const
     ).forEach((c) => this.emit(c));
     return {
@@ -792,6 +881,7 @@ export class IndexedDbStore implements DataStore {
       waterDays: waterDays.size,
       spotCheckIns: parsed.hasSpots ? spots.size : 0,
       movementEntries: hasMovement ? movementEntries.size : 0,
+      mealEntries: hasFood ? mealEntries.size : 0,
     };
   }
 
@@ -810,6 +900,8 @@ interface RawBackup {
   hasSpots: boolean;
   /** False for backups made before the Movement card existed. */
   hasMovement: boolean;
+  /** False for backups made before the Food card existed. */
+  hasFood: boolean;
   data: {
     dailyLogs: Rows;
     settings: Rows;
@@ -824,6 +916,8 @@ interface RawBackup {
     spotCheckIns: Rows;
     movementEntries: Rows;
     movementPrefs: Rows;
+    mealEntries: Rows;
+    foodPrefs: Rows;
   };
 }
 
@@ -853,6 +947,8 @@ function parseBackup(file: unknown): RawBackup {
     spotCheckIns,
     movementEntries,
     movementPrefs,
+    mealEntries,
+    foodPrefs,
   } = file.data;
   const rows = (v: unknown): Rows => (Array.isArray(v) ? v.filter(isObject) : []);
   if (!Array.isArray(dailyLogs)) {
@@ -862,6 +958,7 @@ function parseBackup(file: unknown): RawBackup {
     hasWater: Array.isArray(waterDays),
     hasSpots: Array.isArray(spotCheckIns),
     hasMovement: Array.isArray(movementEntries),
+    hasFood: Array.isArray(mealEntries),
     hasQuotes: Array.isArray(quotePrefs) || Array.isArray(quoteDays) || Array.isArray(quoteFavorites),
     data: {
       dailyLogs: rows(dailyLogs),
@@ -877,6 +974,8 @@ function parseBackup(file: unknown): RawBackup {
       spotCheckIns: rows(spotCheckIns),
       movementEntries: rows(movementEntries),
       movementPrefs: rows(movementPrefs),
+      mealEntries: rows(mealEntries),
+      foodPrefs: rows(foodPrefs),
     },
   };
 }

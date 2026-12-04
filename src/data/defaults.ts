@@ -12,6 +12,8 @@ import type {
   MovementEntry,
   MovementPrefsRecord,
   DayLevel,
+  MealEntry,
+  FoodPrefsRecord,
   QuoteDayRecord,
   QuoteFavoriteRecord,
   QuotePrefsRecord,
@@ -24,7 +26,7 @@ import type {
 } from './types';
 
 /** Bump this when the shape of stored records changes, and add a migration. */
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 /** The only user for now. Replaced by a real account id once logins exist. */
 export const LOCAL_USER_ID = 'local-user';
@@ -472,5 +474,52 @@ export function normalizeMovementPrefs(raw: Record<string, unknown>, userId: str
     customCardio: stringList(customCardio.map((x) => (typeof x === 'string' ? x.trim() : x))),
     routineSwaps,
     dayLevel,
+  };
+}
+
+// ---------- Food ----------
+
+export function foodPrefsId(userId: string): string {
+  return `foodPrefs:${userId}`;
+}
+
+const SLOTS = ['breakfast', 'lunch', 'dinner', 'snack'] as const;
+const PROTEIN = ['yes', 'some', 'nah'] as const;
+const SAT = ['good', 'meh', 'bloated'] as const;
+const oneOf = <T extends string>(list: readonly T[], v: unknown): T | null =>
+  list.includes(v as T) ? (v as T) : null;
+
+/** Clean up an imported (or new) meal entry. Returns null if it can't be used. */
+export function normalizeMealEntry(raw: Record<string, unknown>, userId: string): MealEntry | null {
+  const date = asString(raw.date);
+  const slot = oneOf(SLOTS, raw.slot);
+  const protein = oneOf(PROTEIN, raw.protein);
+  const name = asString(raw.name).trim().replace(/\s+/g, ' ');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !slot || !protein || !name) return null;
+  const now = new Date().toISOString();
+  return {
+    id: asString(raw.id) || newId(),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    date,
+    slot,
+    name,
+    protein,
+    sat: oneOf(SAT, raw.sat),
+  };
+}
+
+/** Clean up imported food settings. Returns null if it can't be used. */
+export function normalizeFoodPrefs(raw: Record<string, unknown>, userId: string): FoodPrefsRecord | null {
+  if (!isRecord(raw)) return null;
+  const now = new Date().toISOString();
+  const saved = Array.isArray(raw.savedMeals) ? raw.savedMeals : [];
+  return {
+    id: foodPrefsId(userId),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    savedMeals: stringList(saved.map((x) => (typeof x === 'string' ? x.trim() : x))),
   };
 }

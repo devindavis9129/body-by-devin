@@ -2,7 +2,7 @@ import type { FeatureManifest } from '../../app/featureTypes';
 import { ComingSoon } from '../../ui/ComingSoon';
 import { FoodIcon } from '../../ui/icons';
 
-// Placeholder. Replace ComingSoon with this feature's real screens when it's built.
+// The Food tab is still a placeholder. The Food card on Today lives in this folder (FoodCard.tsx).
 export const foodFeature: FeatureManifest = {
   id: 'food',
   title: 'Food',

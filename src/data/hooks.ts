@@ -10,6 +10,8 @@ import type {
   UserSettings,
   MovementEntry,
   MovementPrefsRecord,
+  MealEntry,
+  FoodPrefsRecord,
 } from './types';
 
 /** How to load each collection. Add an entry here for new collections. */
@@ -23,6 +25,8 @@ const loaders = {
   waterSettings: async () => (await data.getWaterSettings()) ?? null,
   movementEntries: () => data.listMovementEntries(),
   movementPrefs: async () => (await data.getMovementPrefs()) ?? null,
+  mealEntries: () => data.listMealEntries(),
+  foodPrefs: async () => (await data.getFoodPrefs()) ?? null,
 } satisfies Partial<Record<CollectionName, () => Promise<unknown>>>;
 
 type LiveCollection = keyof typeof loaders;
@@ -91,4 +95,14 @@ export function useMovementEntries(): MovementEntry[] | undefined {
 /** Movement settings. undefined while loading, null if never saved. */
 export function useMovementPrefs(): MovementPrefsRecord | null | undefined {
   return useLive('movementPrefs');
+}
+
+/** All meals, newest first. undefined while loading. */
+export function useMealEntries(): MealEntry[] | undefined {
+  return useLive('mealEntries');
+}
+
+/** Food settings (saved meals). undefined while loading, null if never saved. */
+export function useFoodPrefs(): FoodPrefsRecord | null | undefined {
+  return useLive('foodPrefs');
 }

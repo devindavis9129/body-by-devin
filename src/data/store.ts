@@ -15,6 +15,9 @@ import type {
   SpotCheckIn,
   MovementEntry,
   MovementPrefsRecord,
+  MealEntry,
+  MealSat,
+  FoodPrefsRecord,
   QuoteDayRecord,
   QuotePrefsRecord,
   UserSettings,
@@ -31,6 +34,7 @@ export interface ImportCounts {
   waterDays: number;
   spotCheckIns: number;
   movementEntries: number;
+  mealEntries: number;
 }
 
 /**
@@ -123,6 +127,18 @@ export interface DataStore {
   saveMovementPrefs(
     p: Partial<Pick<MovementPrefsRecord, 'customCardio' | 'routineSwaps' | 'dayLevel'>>,
   ): Promise<MovementPrefsRecord>;
+
+  // Food
+  /** All of this user's meals, newest date first, then newest logged first. */
+  listMealEntries(): Promise<MealEntry[]>;
+  /** Log one meal. Bookkeeping fields are filled in. */
+  addMealEntry(entry: Pick<MealEntry, 'date' | 'slot' | 'name' | 'protein' | 'sat'>): Promise<MealEntry>;
+  /** Set (or clear, with null) how a meal sat. */
+  setMealSat(id: string, sat: MealSat | null): Promise<void>;
+  deleteMealEntry(id: string): Promise<void>;
+  /** Food settings, or undefined if never saved. */
+  getFoodPrefs(): Promise<FoodPrefsRecord | undefined>;
+  saveFoodPrefs(p: Pick<FoodPrefsRecord, 'savedMeals'>): Promise<FoodPrefsRecord>;
 
   // Cache for outside sources (used by src/services, never by screens)
   getCached<T>(key: string): Promise<CachedRecord<T> | undefined>;
