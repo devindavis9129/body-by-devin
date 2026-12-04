@@ -6,6 +6,7 @@ import {
   draftProblem,
   freshDraft,
   matchSaved,
+  mealToAsk,
   mealsToRate,
   nextSat,
   nodText,
@@ -98,5 +99,23 @@ describe('logging meals', () => {
     old.schemaVersion = 7;
     expect((await data.importAll(old)).mealEntries).toBe(0);
     expect(await data.listMealEntries()).toHaveLength(1);
+  });
+});
+
+describe('asking how a meal sat', () => {
+  const hour = 60 * 60 * 1000;
+  const at = (ms: number) => new Date(ms).toISOString();
+  const now = Date.parse('2026-12-03T20:00:00Z');
+  const meal = (id: string, date: string, sat: 'good' | null, ago: number) => ({ id, date, sat, createdAt: at(now - ago) });
+
+  it('waits an hour, then asks about the oldest one first', () => {
+    const meals = [meal('fresh', '2026-12-03', null, 10 * 60 * 1000), meal('lunch', '2026-12-03', null, 3 * hour), meal('snack', '2026-12-03', null, 2 * hour)];
+    expect(mealToAsk(meals, '2026-12-03', now)?.id).toBe('lunch');
+    expect(mealToAsk(meals, '2026-12-03', now, ['lunch'])?.id).toBe('snack');
+    expect(mealToAsk(meals, '2026-12-03', now, ['lunch', 'snack'])).toBeNull();
+  });
+
+  it('skips meals already answered and other days', () => {
+    expect(mealToAsk([meal('a', '2026-12-03', 'good', 3 * hour), meal('b', '2026-12-02', null, 30 * hour)], '2026-12-03', now)).toBeNull();
   });
 });

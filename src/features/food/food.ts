@@ -112,3 +112,23 @@ export function mealsToRate<T extends Pick<MealEntry, 'date' | 'sat' | 'createdA
     .filter((m) => m.date === date && m.sat === null)
     .sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
 }
+
+/** How long after eating before the card asks how a meal sat. */
+export const RATE_AFTER_MS = 60 * 60 * 1000;
+
+/**
+ * The meal the card should ask about now: the oldest one on this day still
+ * on "Ask me later", logged at least an hour ago (any time on a past day).
+ */
+export function mealToAsk<T extends Pick<MealEntry, 'id' | 'date' | 'sat' | 'createdAt'>>(
+  meals: T[],
+  date: string,
+  now: number,
+  skipped: string[] = [],
+): T | null {
+  return (
+    mealsToRate(meals, date).find(
+      (m) => !skipped.includes(m.id) && now - Date.parse(m.createdAt) >= RATE_AFTER_MS,
+    ) ?? null
+  );
+}

@@ -1,7 +1,7 @@
 // Food card on Today (and on past days). A few taps per meal: which meal,
 // what it was (saved meals or + New), protein, and how it sat.
 // Recipes and ideas live in the Food tab.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDailyLogs, useFoodPrefs, useMealEntries, type MealEntry, type MealSat, type ProteinLevel } from '../../data';
 import { todayISO } from '../../lib/dates';
@@ -15,6 +15,7 @@ import {
   draftProblem,
   freshDraft,
   matchSaved,
+  mealToAsk,
   nextSat,
   nodText,
   satTag,
@@ -36,12 +37,22 @@ export function FoodCard({ date }: { date: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [nod, setNod] = useState<{ text: string; entry: MealEntry; savedNew: boolean } | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [skipped, setSkipped] = useState<string[]>([]);
+  const [now, setNow] = useState(() => Date.now());
+
+  // Check the clock every minute, so "how'd it sit?" shows up an hour after eating.
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(t);
+  }, []);
 
   // Oldest first, so the day reads top to bottom.
   const meals = useMemo(() => (all ?? []).filter((m) => m.date === date).reverse(), [all, date]);
   const saved = prefs?.savedMeals ?? [];
   // With nothing saved yet, the typing box is the only way in, so it starts open.
   const typing = draft.isNew || saved.length === 0;
+  const ask = mealToAsk(meals, date, now, skipped);
 
   // Days logged before this card existed kept meals in one text box.
   const oldText = meals.length === 0 ? (logs?.find((l) => l.date === date)?.meals.trim() ?? '') : '';
@@ -87,6 +98,29 @@ export function FoodCard({ date }: { date: string }) {
         {meals.length > 0 && <span className="food__tally">{tally(meals)}</span>}
       </div>
 
+      {ask && (
+        <div className="food__ask" role="group" aria-label={`How did ${ask.name} sit?`}>
+          <p className="food__ask-q">
+            Quick one: how'd <strong>{ask.name}</strong> sit?
+          </p>
+          <div className="food__picks">
+            {SATS.map((s) => (
+              <button
+                key={s}
+                type="button"
+                className={`food__pick ${s === 'bloated' ? 'food__pick--bad' : ''}`}
+                onClick={() => rateMeal(ask.id, s)}
+              >
+                {SAT_LABELS[s]}
+              </button>
+            ))}
+            <button type="button" className="link-btn food__ask-skip" onClick={() => setSkipped((k) => [...k, ask.id])}>
+              Not now
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="food__form">
         <div className="field">
           <span className="field__label">Which meal?</span>
@@ -107,8 +141,34 @@ export function FoodCard({ date }: { date: string }) {
         </div>
 
         <div className="field">
-          <span className="field__label">What'd you have?</span>
-          {saved.length > 0 && (
+          <div className="food__label-row">
+            <span className="field__label">{editing ? 'Tap a meal to take it off your list' : "What'd you have?"}</span>
+            {saved.length > 0 && (
+              <button type="button" className="link-btn" onClick={() => setEditing((e) => !e)}>
+                {editing ? 'Done' : 'Edit'}
+              </button>
+            )}
+          </div>
+          {editing && saved.length > 0 && (
+            <div className="food__picks">
+              {saved.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className="food__pick food__pick--remove"
+                  aria-label={`Take ${m} off your saved meals`}
+                  onClick={() => {
+                    if (draft.meal === m) change({ meal: null });
+                    if (saved.length === 1) setEditing(false);
+                    void unsaveMeal(m);
+                  }}
+                >
+                  {m} <CloseIcon size={16} />
+                </button>
+              ))}
+            </div>
+          )}
+          {!editing && saved.length > 0 && (
             <div className="food__picks">
               {saved.map((m) => (
                 <button
@@ -131,7 +191,7 @@ export function FoodCard({ date }: { date: string }) {
               </button>
             </div>
           )}
-          {typing && (
+          {!editing && typing && (
             <div className="food__new">
               <TextInput
                 label={saved.length > 0 ? 'New meal' : 'Type it once, tap it next time'}
@@ -191,7 +251,7 @@ export function FoodCard({ date }: { date: string }) {
               Ask me later
             </button>
           </div>
-          <p className="card__hint food__hint">Not sure yet? Ask me later, and a check-in will bring it up.</p>
+          <p className="card__hint food__hint">Not sure yet? Pick Ask me later and I'll check back in an hour.</p>
         </div>
 
         {error && (

@@ -147,3 +147,27 @@
   margin-top: 8px;
   font-size: 0.95rem;
 }
+
+.food__ask {
+  margin-bottom: 16px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--warm);
+  background: var(--warm-soft);
+}
+.food__ask-q { margin: 0 0 10px; }
+.food__ask-skip { margin: 0; min-height: 44px; color: var(--muted); }
+
+.food__label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.food__label-row .link-btn { margin: 0; min-height: 44px; }
+.food__pick--remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-style: dashed;
+}
