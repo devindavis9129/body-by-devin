@@ -53,6 +53,35 @@ export interface DailyLog extends BaseRecord {
   stiffness: Rating | null;
   /** Higher is better. */
   mood: Rating | null;
+  /**
+   * How I feel scores (Feel better goal, src/features/feel-better).
+   * mood, stiffness and bloat above are kept in step with these so older readers still work.
+   */
+  feel: Partial<Record<FeelItemId, Rating>>;
+  /** Extra detail for the Gut score. */
+  gutTags: GutTag[];
+  /** "Something changed?" entries, oldest first. The day's first log stays as is. */
+  feelUpdates: FeelUpdate[];
+}
+
+// ---------- How I feel (written by src/features/feel-better) ----------
+
+/** Things the How I feel card can track. All are 1 to 5. */
+export type FeelItemId =
+  | 'mood' | 'energy' | 'stress' | 'gut' | 'sleep'
+  | 'motivation' | 'focus' | 'connection' | 'stiffness';
+
+export type GutTag = 'bloated' | 'gassy' | 'upset';
+
+/** A later change to the day's scores, with an optional note. */
+export interface FeelUpdate {
+  /** ISO time it was added. */
+  at: string;
+  /** Only the items that changed. */
+  scores: Partial<Record<FeelItemId, Rating>>;
+  /** Set when gut changed. */
+  gutTags?: GutTag[];
+  note?: string;
 }
 
 /** The editable parts of a DailyLog (everything but bookkeeping fields). */
@@ -67,6 +96,8 @@ export interface UserSettings extends BaseRecord {
   /** Daily water goal in cups. */
   waterGoalCups: number;
   theme: ThemePreference;
+  /** Items shown in the How I feel card, in order. null = the defaults. */
+  feelItems: FeelItemId[] | null;
 }
 
 /** The settings a screen can change. */

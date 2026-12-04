@@ -35,10 +35,9 @@ export function isGoalOn(prefs: GoalPrefs | null, id: string): boolean {
 export const PLANNED_GOAL_IDS = {
   water: 'water',
   moveMore: 'move-more', // Movement library
-  lessBloating: 'less-bloating', // Food + Tracker
-  betterMood: 'better-mood', // Mindset tools
   eatBetter: 'eat-better', // Food and recipes
-  sleep: 'sleep', // no feature chat yet
+  // How I feel card. Replaced the planned less-bloating, better-mood and sleep goals.
+  feelBetter: 'feel-better',
 } as const;
 
 /** For tests only. */

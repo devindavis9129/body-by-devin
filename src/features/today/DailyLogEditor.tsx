@@ -10,6 +10,7 @@ import { Card, RatingSlider, Stepper } from '../../ui/fields';
 import { isGoalOn, PLANNED_GOAL_IDS, useGoals } from '../goals';
 import { MovementCard } from '../move';
 import { FoodCard } from '../food';
+import { fromOldSlider, HowIFeelCard, setBloat } from '../feel-better';
 import { useAutoSave, type SaveStatus } from './useAutoSave';
 import { SmartField } from '../smart-entry';
 
@@ -74,10 +75,21 @@ export function DailyLogEditor({
     queue({ [key]: value } as Partial<DailyLogFields>);
   };
 
-  // Enter on a text box can set Bloat; it goes through `set` so the slider moves too.
+  // Several fields at once (the How I feel card keeps mood, stiffness and bloat in step).
+  const setMany = (patch: Partial<DailyLogFields>) => {
+    setDraft((d) => (d ? { ...d, ...patch } : d));
+    queue(patch);
+  };
+
+  const feelBetterOn = isGoalOn(goals ?? null, PLANNED_GOAL_IDS.feelBetter);
+
+  // Enter on a text box can set Bloat. With Feel better on, it sets Gut (tagged Bloated) instead.
   const smart = (box: string) => ({
     date,
-    setBloat: (v: number) => set('bloat', v as DailyLogFields['bloat']),
+    setBloat: (v: number) =>
+      feelBetterOn
+        ? setMany(setBloat(draft, v as NonNullable<DailyLogFields['bloat']>))
+        : setMany(fromOldSlider(draft, 'bloat', v as DailyLogFields['bloat'])),
     read: draft.smartRead[box] ?? '',
     onRead: (text: string) => set('smartRead', { ...draft.smartRead, [box]: text }),
   });
@@ -94,22 +106,27 @@ export function DailyLogEditor({
         />
       </Card>
 
+      {/* Feel better goal on: the How I feel chips card. Off: the older Mood and Bloat sliders. */}
+      {feelBetterOn ? (
+        <HowIFeelCard fields={draft} onChange={setMany} />
+      ) : (
       <Card title="How I feel" hint="Stiffness and soreness are tracked by area in the body map on Today.">
         <RatingSlider
           label="Mood"
           value={draft.mood}
-          onChange={(v) => set('mood', v)}
+          onChange={(v) => setMany(fromOldSlider(draft, 'mood', v))}
           words={['Rough', 'Low', 'Okay', 'Good', 'Great']}
           hint="Higher is better"
         />
         <RatingSlider
           label="Bloat"
           value={draft.bloat}
-          onChange={(v) => set('bloat', v)}
+          onChange={(v) => setMany(fromOldSlider(draft, 'bloat', v))}
           words={['None', 'A little', 'Some', 'A lot', 'Very bloated']}
           hint="Lower is better"
         />
       </Card>
+      )}
 
       <Card title="Sleep" hint="Last night's sleep.">
         <Stepper

@@ -2,6 +2,9 @@ import type {
   BodyCheckIn,
   DailyLog,
   DailyLogFields,
+  FeelItemId,
+  FeelUpdate,
+  GutTag,
   Feeling,
   FollowUpKey,
   GoalPrefsRecord,
@@ -49,6 +52,9 @@ export function emptyDailyLogFields(): DailyLogFields {
     bloat: null,
     stiffness: null,
     mood: null,
+    feel: {},
+    gutTags: [],
+    feelUpdates: [],
   };
 }
 
@@ -98,7 +104,41 @@ export function normalizeDailyLog(raw: Record<string, unknown>, userId: string):
     bloat: asRating(raw.bloat),
     stiffness: asRating(raw.stiffness),
     mood: asRating(raw.mood),
+    feel: asFeelScores(raw.feel),
+    gutTags: asGutTags(raw.gutTags),
+    feelUpdates: Array.isArray(raw.feelUpdates)
+      ? raw.feelUpdates.filter(isRecord).map((u): FeelUpdate => {
+          const out: FeelUpdate = { at: asString(u.at), scores: asFeelScores(u.scores) };
+          if (Array.isArray(u.gutTags)) out.gutTags = asGutTags(u.gutTags);
+          if (typeof u.note === 'string' && u.note) out.note = u.note;
+          return out;
+        })
+      : [],
   };
+}
+
+export const FEEL_ITEM_IDS: readonly FeelItemId[] = [
+  'mood', 'energy', 'stress', 'gut', 'sleep', 'motivation', 'focus', 'connection', 'stiffness',
+];
+export const GUT_TAG_IDS: readonly GutTag[] = ['bloated', 'gassy', 'upset'];
+
+function asFeelScores(v: unknown): Partial<Record<FeelItemId, Rating>> {
+  if (!isRecord(v)) return {};
+  const out: Partial<Record<FeelItemId, Rating>> = {};
+  for (const id of FEEL_ITEM_IDS) {
+    const r = asRating(v[id]);
+    if (r !== null) out[id] = r;
+  }
+  return out;
+}
+
+function asGutTags(v: unknown): GutTag[] {
+  return Array.isArray(v) ? GUT_TAG_IDS.filter((t) => v.includes(t)) : [];
+}
+
+function asFeelItems(v: unknown): FeelItemId[] | null {
+  if (!Array.isArray(v)) return null;
+  return [...new Set(v)].filter((x): x is FeelItemId => FEEL_ITEM_IDS.includes(x as FeelItemId));
 }
 
 export function settingsId(userId: string): string {
@@ -115,6 +155,7 @@ export function defaultSettings(userId: string): UserSettings {
     onboardedAt: null,
     waterGoalCups: DEFAULT_WATER_GOAL_CUPS,
     theme: 'system',
+    feelItems: null,
   };
 }
 
@@ -129,6 +170,7 @@ export function normalizeSettings(raw: Record<string, unknown>, userId: string):
     onboardedAt: asString(raw.onboardedAt) || null,
     waterGoalCups: goal && goal > 0 ? goal : base.waterGoalCups,
     theme,
+    feelItems: asFeelItems(raw.feelItems),
   };
 }
 

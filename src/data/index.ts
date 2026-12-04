@@ -6,5 +6,5 @@
 export { data } from './client';
 export type { DataStore, ImportCounts } from './store';
 export * from './types';
-export { emptyDailyLogFields, DEFAULT_WATER_GOAL_CUPS, SCHEMA_VERSION, BODY_PART_ID_LIST } from './defaults';
+export { emptyDailyLogFields, DEFAULT_WATER_GOAL_CUPS, SCHEMA_VERSION, BODY_PART_ID_LIST, FEEL_ITEM_IDS, GUT_TAG_IDS } from './defaults';
 export { useSettings, useDailyLogs, useQuotePrefs, useGoalPrefs, useWaterDays, useWaterSettings, useMovementEntries, useMovementPrefs, useMealEntries, useFoodPrefs } from './hooks';
