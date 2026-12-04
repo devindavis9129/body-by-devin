@@ -1,8 +1,8 @@
 /* Trends tab. Uses the app's colors, plus the Food card's warm peach. */
 .trends-section { margin: 4px 2px 0; font-size: 1.25rem; }
 .trends-loading { min-height: 160px; }
-.trends-empty, .trends-note { margin: 0; }
-.trends-note { margin-top: 10px; }
+.card .trends-empty, .card .trends-note { margin: 0; }
+.card .trends-note { margin-top: 14px; }
 .trends-fine { margin: 0 4px; text-align: center; }
 
 .trends-patterns { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }

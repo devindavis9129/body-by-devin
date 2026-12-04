@@ -76,3 +76,12 @@
 .ftab-editor__actions .link-btn { margin: 0; min-height: 44px; }
 .ftab-danger { color: var(--danger); margin-left: auto; }
 .ftab-habits p { margin: 10px 0 0; line-height: 1.45; }
+
+/* Breathing room: the shared .card__hint pulls itself up 8px, so these win on purpose (Dec 4). */
+.card .ftab-hint { margin: 14px 0 0; }
+.card .ftab-gap { margin-top: 18px; }
+.ftab-avoid .field__label { display: block; }
+.ftab-avoid__head { margin-bottom: 6px; }
+.ftab-picks { margin-top: 10px; }
+.ftab-editor .field__label { display: block; margin-top: 6px; }
+.card .ftab-habits p { margin: 12px 0 0; }

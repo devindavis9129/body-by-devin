@@ -219,3 +219,11 @@
   gap: 6px;
   border-style: dashed;
 }
+
+/* Breathing room between labels, chips, and hints (Dec 4). */
+.food .field { gap: 8px; }
+.food .food__sub { margin: 12px 0 2px; }
+.food .card__hint.food__hint { margin: 12px 0 0; }
+.food .card__hint.food__empty { margin: 4px 0 0; }
+.food .food__keep { margin-top: 4px; }
+.food .food__today { gap: 10px; }
