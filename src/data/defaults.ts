@@ -637,7 +637,7 @@ export function normalizeMindSession(raw: Record<string, unknown>, userId: strin
     feelings: Array.isArray(raw.feelings)
       ? [...new Set(raw.feelings.filter((x): x is string => typeof x === 'string' && x.trim() !== '').map((x) => x.trim().slice(0, 40)))].slice(0, 20)
       : [],
-    note: asString(raw.note).trim().slice(0, 300),
+    note: asString(raw.note).trim().slice(0, 2000),
     details: normalizeMindDetails(raw.details),
   };
 }

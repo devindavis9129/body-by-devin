@@ -320,7 +320,7 @@ export interface MindSession extends BaseRecord {
   helped: MindHelped | null;
   /** Feeling chips picked during the skill (e.g. Dropping anchor: "Anxious"). Empty if none. */
   feelings: string[];
-  /** A short typed line, like Dropping anchor's "one small thing worth doing next". Private: never shown in Trends. */
+  /** What was typed during the skill (one line, or a short summary for longer skills like Solve it). Private: never shown in Trends. */
   note: string;
   /**
    * Skill-specific picks, e.g. urge surfing's { urge, spot, wave: [ratings], waveSec: [seconds], outcome }

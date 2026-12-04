@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import type { MindHelped } from '../../data';
 import { SourceBadge } from '../../content/SourceBadge';
 import { SKILL_SOURCES, type Skill } from './skills';
+import { rateColor } from './ride';
 import { buzz, setHelped } from './data';
 
 /** The quiet 988 line. Always somewhere on Mind screens. */
@@ -294,5 +295,65 @@ export function MiniBreath({ vibrate, cycles, onEnd }: { vibrate: boolean; cycle
       <div className={`mind-mini__orb${grow ? ' is-big' : ''}`} style={{ transitionDuration: phase === 'in' ? '4s' : '6s' }} />
       <b>{phase === 'in' ? 'In' : 'Out'}</b>
     </div>
+  );
+}
+
+/** 0 to 10 buttons. */
+export function RateRow({ value, onPick, label }: { value: number | null; onPick: (n: number) => void; label: string }) {
+  return (
+    <div>
+      <div className="mind-rate" role="group" aria-label={label}>
+        {Array.from({ length: 11 }, (_, n) => (
+          <button
+            key={n}
+            type="button"
+            className={value === n ? 'is-on' : ''}
+            style={value === n ? { background: rateColor(n) } : undefined}
+            aria-pressed={value === n}
+            onClick={() => onPick(n)}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+      <div className="mind-rate__ends">
+        <span>Barely there</span>
+        <span>Overwhelming</span>
+      </div>
+    </div>
+  );
+}
+
+
+/** A one-line text box with a label. */
+export function TextLine({
+  label, value, onChange, placeholder, optional = false, max = 300,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  optional?: boolean;
+  max?: number;
+}) {
+  return (
+    <label className="field">
+      <span className="field__label">
+        {label} {optional && <span className="mind-muted">Optional</span>}
+      </span>
+      <input className="field__input" value={value} maxLength={max} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
+    </label>
+  );
+}
+
+/** 0% to 100% in steps of 10 (thought record belief). */
+export function PercentRow({ label, value, onPick }: { label: string; value: number | null; onPick: (n: number) => void }) {
+  return (
+    <Options
+      label={label}
+      options={Array.from({ length: 11 }, (_, i) => ({ id: String(i * 10), label: `${i * 10}%` }))}
+      value={value === null ? [] : [String(value)]}
+      onPick={(id) => onPick(Number(id))}
+    />
   );
 }

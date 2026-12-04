@@ -173,3 +173,23 @@
 .mind-caution { border: 1.5px solid var(--mind-warn); border-radius: 14px; padding: 12px 14px; background: var(--surface-2); }
 .mind-fade { transition: opacity 0.6s; }
 .mind-fade.is-out { opacity: 0; transition: none; }
+
+/* Figure out what happened */
+.mind-key { color: var(--mind-link); }
+.mind-plan { background: var(--surface-2); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.mind-addrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.mind-list { list-style: none; display: flex; flex-direction: column; gap: 6px; padding: 0; margin: 0; }
+.mind-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+.mind-sort { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.mind-bubble { background: var(--surface-2); border-radius: 18px; padding: 14px 16px; font-size: 1.15rem; font-weight: 600; text-align: center; transition: transform 0.4s, font-size 0.4s; }
+.mind-bubble--1 { font-size: 1rem; transform: scale(0.94); }
+.mind-bubble--2 { font-size: 0.92rem; transform: scale(0.86); }
+.mind-deck { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.mind-deck::-webkit-scrollbar { display: none; }
+.mind-trap { scroll-snap-align: start; }
+.mind-chain { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0; }
+.mind-chain li + li::before { content: '↓'; display: block; text-align: center; color: var(--muted); line-height: 1.4; }
+.mind-link { display: block; width: 100%; text-align: left; border: 1px solid var(--border); border-left: 6px solid var(--accent); border-radius: 12px; background: var(--surface-2); color: var(--text); padding: 8px 12px; font-size: 0.95rem; }
+.mind-link small { display: block; color: var(--muted); font-size: 0.75rem; font-weight: 600; }
+.mind-link.is-on { outline: 2px solid var(--accent); }
+a.mind-opt { text-decoration: none; }

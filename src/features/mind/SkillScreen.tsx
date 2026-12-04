@@ -14,6 +14,10 @@ import { RadicalAcceptance } from './tools/RadicalAcceptance';
 import { Stop } from './tools/Stop';
 import { Tipp } from './tools/Tipp';
 import { UrgeSurfing } from './tools/UrgeSurfing';
+import { Chain } from './tools/Chain';
+import { Facts } from './tools/Facts';
+import { Solve } from './tools/Solve';
+import { ThoughtRecord, TrapsDeck } from './tools/ThoughtRecord';
 
 /** Each skill screen gets Mind settings as they were when it opened, so setup starts with your last picks. */
 export type ToolProps = { skill: Skill; initial: MindPrefsRecord | null };
@@ -29,6 +33,11 @@ const TOOLS: Record<string, ComponentType<ToolProps>> = {
   acc: Accepts,
   ra: RadicalAcceptance,
   urge: UrgeSurfing,
+  solve: Solve,
+  chain: Chain,
+  facts: Facts,
+  tr: ThoughtRecord,
+  traps: TrapsDeck,
 };
 
 export function SkillScreen() {

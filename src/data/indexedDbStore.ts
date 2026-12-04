@@ -713,7 +713,7 @@ export class IndexedDbStore implements DataStore {
   async setMindSessionNote(id: string, note: string): Promise<void> {
     const found = await this.db.mindSessions.get(id);
     if (!found || found.userId !== this.userId) return;
-    await this.db.mindSessions.put({ ...found, note: note.trim().slice(0, 300), updatedAt: new Date().toISOString() });
+    await this.db.mindSessions.put({ ...found, note: note.trim().slice(0, 2000), updatedAt: new Date().toISOString() });
     this.emit('mindSessions');
   }
 

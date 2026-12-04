@@ -56,7 +56,7 @@ Journal and PIN lock: see the project doc mind-journal-and-lock.md.
 1. Foundation + long-exhale breathing: DONE (Dec 4).
 2. Calm down: alternate nostril, 5-4-3-2-1, body scan, dropping anchor: DONE (Dec 4). Body scan Tight/Sore can go on today's body map (Tight = Stiff mild, Sore = Sore mild, never lowers what's already logged). Dropping anchor saves feeling chips and the "one small thing" on the session (feelings, note).
 3. Ride it out: STOP, TIPP, ACCEPTS, radical acceptance, urge surfing: DONE (Dec 4). Check-back reminders (ACCEPTS, Solve it) wait for the Reminders feature. "Solve it" buttons pass the "Name it" line along (router state `about`) for when Solve it is built.
-4. Figure out what happened.
+4. Figure out what happened: Solve it, chain analysis, Check the facts, thought record, thinking traps deck: DONE (Dec 4). Skill-to-skill links (Solve it, break the chain, Check the facts next steps) only show skills that are built, so Opposite action, PLEASE, Name the emotion and Plan a conversation appear automatically as they ship. Typed text for these skills is saved as a private summary in the session note; Life Map toward moves from Solve it wait for Life Map.
 5. Feelings.
 6. Deal with people + Life Map.
 7. Journal + PIN lock (PIN plugs into the app shell).

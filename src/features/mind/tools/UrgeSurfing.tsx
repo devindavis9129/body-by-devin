@@ -6,34 +6,8 @@ import { useMindPrefs } from '../../../data';
 import { PageHeader } from '../../../ui/PageHeader';
 import { URGE_FEELS, URGE_HURT, URGE_SPOTS, URGE_TYPES, offerDistraction, rateColor, wavePath, type WavePoint } from '../ride';
 import { buzz, logSession, saveNote } from '../data';
-import { CrisisLink, MiniBreath, Options, Safe988, SkillDone, WhyThisWorks } from '../parts';
+import { CrisisLink, MiniBreath, Options, RateRow, Safe988, SkillDone, WhyThisWorks } from '../parts';
 import type { ToolProps } from '../SkillScreen';
-
-/** 0 to 10 buttons. */
-function RateRow({ value, onPick, label }: { value: number | null; onPick: (n: number) => void; label: string }) {
-  return (
-    <div>
-      <div className="mind-rate" role="group" aria-label={label}>
-        {Array.from({ length: 11 }, (_, n) => (
-          <button
-            key={n}
-            type="button"
-            className={value === n ? 'is-on' : ''}
-            style={value === n ? { background: rateColor(n) } : undefined}
-            aria-pressed={value === n}
-            onClick={() => onPick(n)}
-          >
-            {n}
-          </button>
-        ))}
-      </div>
-      <div className="mind-rate__ends">
-        <span>Barely there</span>
-        <span>Overwhelming</span>
-      </div>
-    </div>
-  );
-}
 
 /** The user's own urge wave. */
 function Wave({ pts }: { pts: WavePoint[] }) {
@@ -154,7 +128,11 @@ export function UrgeSurfing({ skill, initial }: ToolProps) {
                 placeholder="Where you were, who was there, what happened"
               />
               <span className="mind-muted mind-small">
-                Want to dig into it? <Link to="/mind/s/chain">Chain analysis</Link> walks back through what led up to it.
+                Want to dig into it?{' '}
+                <Link to="/mind/s/chain" state={{ behavior: type && type !== 'Other' ? type : '', prompt: why.trim() }}>
+                  Chain analysis
+                </Link>{' '}
+                walks back through what led up to it.
               </span>
             </label>
           )}

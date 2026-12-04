@@ -58,3 +58,6 @@ export function buzz(on: boolean, ms = 35): void {
     // Some browsers (iPhone Safari) don't vibrate. That's fine.
   }
 }
+
+/** Toggle one item in a list of picks. */
+export const toggleIn = (list: string[], x: string): string[] => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
