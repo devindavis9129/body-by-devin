@@ -1,0 +1,43 @@
+/*
+ * Move tab palette: Berry. Only screens inside .move-theme change.
+ * Cards use a light berry halfway between the berry tint and white.
+ */
+.move-theme {
+  --accent: #c2417a;
+  --accent-text: #ffffff;
+  --accent-soft: #f9e3ec;
+  --surface: #fcf1f5;
+  --field: #fdf7fa;
+  --border: #f0d3df;
+  --move-link: #8e2656;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .move-theme {
+    --accent: #e07aa6;
+    --accent-text: #2a0f1b;
+    --accent-soft: #3a2130;
+    --surface: #2a1c23;
+    --field: #21161b;
+    --border: #48303c;
+    --move-link: #f0a6c4;
+  }
+}
+:root[data-theme='dark'] .move-theme {
+  --accent: #e07aa6;
+  --accent-text: #2a0f1b;
+  --accent-soft: #3a2130;
+  --surface: #2a1c23;
+  --field: #21161b;
+  --border: #48303c;
+  --move-link: #f0a6c4;
+}
+.move-theme .link-btn,
+.move-theme .card a:not(.btn):not(.move-row) { color: var(--move-link); }
+.move-theme .segmented { background: var(--accent-soft); }
+
+/* Page background on Move screens: a very pale berry-gray. */
+html.move-page { --bg: #f5eff2; }
+@media (prefers-color-scheme: dark) {
+  html.move-page:not([data-theme='light']) { --bg: #1a1317; }
+}
+html.move-page[data-theme='dark'] { --bg: #1a1317; }

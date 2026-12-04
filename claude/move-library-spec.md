@@ -72,6 +72,13 @@ The Move tab: ideas and routines. Today's Movement card stays light; anything de
 - "Wrong picture?" shows the other matches: pick one, pick "No picture", or go back to the first match. Saved per move in MovementPrefs.wgerPicks (move id → wger id, 0 = none).
 - Needs internet the first time; searches are cached on the phone for 7 days, exercises for 30.
 
+## Look: Berry (Dec 4)
+- The Move tab has its own palette; the rest of the app stays green.
+- Berry #C2417A for buttons, checkboxes, the Runner timer, and links (#8E2656). Soft berry #F9E3EC for chips and highlights.
+- Cards: light berry #FCF1F5, halfway between the soft berry and white. Borders #F0D3DF.
+- Page background on Move screens: pale berry-gray #F5EFF2. Dark mode has deeper versions of each.
+- Lives in src/features/move/MoveTheme.tsx and moveTheme.css (wraps every Move route).
+
 ## Later
 - Exercise search (wger).
 - Progress tracking option (sets/reps/weight).

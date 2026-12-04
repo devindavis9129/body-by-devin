@@ -1,5 +1,6 @@
 import type { FeatureManifest } from '../../app/featureTypes';
 import { MoveIcon } from '../../ui/icons';
+import { MoveTheme } from './MoveTheme';
 import { BuildScreen } from './BuildScreen';
 import { MoveHome } from './MoveHome';
 import { RoutineScreen } from './RoutineScreen';
@@ -13,11 +14,11 @@ export const moveFeature: FeatureManifest = {
   title: 'Move',
   nav: { label: 'Move', icon: MoveIcon, path: '/move', order: 30 },
   routes: [
-    { path: '/move', element: <MoveHome /> },
-    { path: '/move/build', element: <BuildScreen /> },
-    { path: '/move/w/:id', element: <SavedWorkoutScreen /> },
-    { path: '/move/run', element: <RunnerScreen /> },
-    { path: '/move/run/go', element: <RunTimerScreen /> },
-    { path: '/move/:routineId', element: <RoutineScreen /> },
+    { path: '/move', element: <MoveTheme><MoveHome /></MoveTheme> },
+    { path: '/move/build', element: <MoveTheme><BuildScreen /></MoveTheme> },
+    { path: '/move/w/:id', element: <MoveTheme><SavedWorkoutScreen /></MoveTheme> },
+    { path: '/move/run', element: <MoveTheme><RunnerScreen /></MoveTheme> },
+    { path: '/move/run/go', element: <MoveTheme><RunTimerScreen /></MoveTheme> },
+    { path: '/move/:routineId', element: <MoveTheme><RoutineScreen /></MoveTheme> },
   ],
 };
