@@ -10,6 +10,7 @@ import { AREA_LABELS, AREA_ORDER, EQUIPMENT_LABELS, LIBRARY_CITATION, type Move,
 import { logLines, swapOptions } from './routine';
 import { TYPE_LABELS } from './movement';
 import { logMovement } from './data';
+import { WgerPicture } from './WgerPicture';
 
 const kindLabel = (mv: Move) => (mv.kind === 'stretch' ? 'Stretch' : 'Strength');
 const LEVEL_WORD = ['Easier', 'Medium', 'Harder'] as const;
@@ -138,6 +139,7 @@ export function HowTo({ move }: { move: Move }) {
           <li key={t}>{t}</li>
         ))}
       </ul>
+      <WgerPicture move={move} />
       <p className="move-howto__parts">
         Works: {move.parts.map((p) => BODY_PART_LABELS[p]).join(', ')} · {LEVEL_WORD[move.difficulty]}
       </p>

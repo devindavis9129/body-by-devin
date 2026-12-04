@@ -532,6 +532,13 @@ export function normalizeMovementPrefs(raw: Record<string, unknown>, userId: str
       /^\d{4}-\d{2}-\d{2}$/.test(asString(raw.runner.since))
         ? { week: Math.min(9, Math.round(raw.runner.week)), since: asString(raw.runner.since) }
         : null,
+    wgerPicks: isRecord(raw.wgerPicks)
+      ? Object.fromEntries(
+          Object.entries(raw.wgerPicks).filter(
+            (kv): kv is [string, number] => typeof kv[1] === 'number' && Number.isInteger(kv[1]) && kv[1] >= 0,
+          ),
+        )
+      : {},
   };
 }
 

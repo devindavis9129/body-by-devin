@@ -132,7 +132,7 @@ export interface DataStore {
   getMovementPrefs(): Promise<MovementPrefsRecord | undefined>;
   /** Change some movement settings; the rest stay as they are. */
   saveMovementPrefs(
-    p: Partial<Pick<MovementPrefsRecord, 'customCardio' | 'routineSwaps' | 'dayLevel' | 'equipment' | 'runner'>>,
+    p: Partial<Pick<MovementPrefsRecord, 'customCardio' | 'routineSwaps' | 'dayLevel' | 'equipment' | 'runner' | 'wgerPicks'>>,
   ): Promise<MovementPrefsRecord>;
   /** Saved workouts (Move tab), newest changed first. */
   listSavedWorkouts(): Promise<SavedWorkout[]>;

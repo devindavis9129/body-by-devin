@@ -252,6 +252,8 @@ export interface MovementPrefsRecord extends BaseRecord {
   equipment: WorkoutEquipment[] | null;
   /** The Runner plan week you're on (1 to 9) and the date you started it. null = not started. */
   runner: { week: number; since: ISODate } | null;
+  /** "How to" pictures picked from wger, by move id: a wger exercise id, or 0 for "no picture". */
+  wgerPicks: Record<string, number>;
 }
 
 export type RunEffort = 'easy' | 'okay' | 'hard';

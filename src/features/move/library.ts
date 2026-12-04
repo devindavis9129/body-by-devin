@@ -78,6 +78,32 @@ const DIFFICULTY: Record<string, Difficulty> = {
 
 export const LIBRARY_CITATION: Citation = { sourceIds: ['ace', 'wger'] };
 
+/**
+ * What to search wger for, when the move's own name won't find it.
+ * Everything else searches by name (without anything in parentheses).
+ */
+const WGER_TERMS: Record<string, string> = {
+  'glute-bridge': 'glute bridge', 'single-leg-bridge': 'single leg glute bridge', 'bodyweight-squat': 'squat',
+  'push-up': 'push up', 'incline-push-up': 'incline push up', rdl: 'romanian deadlift', 'bicep-curl': 'biceps curl',
+  'dumbbell-row': 'dumbbell row', 'lat-pulldown': 'lat pulldown', 'overhead-press': 'shoulder press',
+  'lateral-raise': 'lateral raise', 'face-pull': 'face pull', 'hip-thrust': 'hip thrust',
+  'split-squat': 'bulgarian split squat', 'calf-raise': 'calf raise', 'single-leg-calf-raise': 'calf raise',
+  'seated-calf-raise': 'seated calf raise', 'reverse-lunge': 'lunge', 'lateral-lunge': 'side lunge',
+  'step-up': 'step up', 'tricep-extension': 'triceps extension', 'chair-dip': 'bench dips',
+  'dumbbell-press': 'dumbbell bench press', 'hammer-curl': 'hammer curl', shrug: 'shrug', superman: 'superman',
+  'back-extension': 'hyperextension', 'farmer-carry': 'farmer walk', 'suitcase-carry': 'farmer walk',
+  'wrist-curl': 'wrist curl', 'pallof-press': 'pallof press', clamshell: 'clamshell', 'band-pull-apart': 'band pull apart',
+  'band-row': 'band row', 'band-curl': 'band curl', 'cuban-press': 'cuban press', 'goblet-squat': 'goblet squat',
+  'hip-abduction-machine': 'hip abduction', 'band-walk': 'lateral band walk', 'ytw': 'prone y raise',
+  'doorframe-row': 'inverted row', 'prone-lat-pull': 'prone', 'scap-push-up': 'scapula push up',
+  'band-external-rotation': 'external rotation', 'cossack-squat': 'cossack squat', 'standing-oblique-crunch': 'oblique crunch',
+};
+
+/** The wger search term for a move. */
+export function wgerTerm(mv: Pick<Move, 'id' | 'name'>): string {
+  return WGER_TERMS[mv.id] ?? mv.name.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+}
+
 const m = (
   id: string,
   name: string,

@@ -66,7 +66,13 @@ The Move tab: ideas and routines. Today's Movement card stays light; anything de
 ## Built (Dec 4, 2026)
 - builder.ts, BuildScreen.tsx, WorkoutEditor.tsx, SavedWorkoutScreen.tsx, parts.tsx (shared step list, move picker, log card), builder.test.ts. Routes /move/build (?today=1) and /move/w/:id.
 
+## How to pictures (Dec 4)
+- "How to" shows a wger picture under the tips, with the photographer's credit and a link to wger (their license requires the credit).
+- The app searches wger on your phone (my workspace can't reach wger, so moves aren't pre-matched). It shows the first match with a picture; some search terms are tuned in WGER_TERMS (library.ts).
+- "Wrong picture?" shows the other matches: pick one, pick "No picture", or go back to the first match. Saved per move in MovementPrefs.wgerPicks (move id → wger id, 0 = none).
+- Needs internet the first time; searches are cached on the phone for 7 days, exercises for 30.
+
 ## Later
-- wger pictures in "How to"; exercise search (wger).
+- Exercise search (wger).
 - Progress tracking option (sets/reps/weight).
 - Body map "stretched lately" from Stretch entries.

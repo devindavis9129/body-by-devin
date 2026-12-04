@@ -171,3 +171,19 @@ a.btn.btn--primary { color: var(--accent-text); }
 .run-timer--run .run-bar span { background: var(--accent-text); }
 .run-big { min-height: 64px; font-size: 1.2rem; }
 .notice--heads { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; }
+
+/* wger pictures in How to */
+.wger { display: flex; flex-direction: column; gap: 6px; }
+.wger-fig { margin: 0; }
+.wger-fig img { width: 100%; max-height: 220px; object-fit: contain; background: #fff; border-radius: 10px; }
+.wger-fig figcaption { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+.wger-note { margin: 0; font-size: 0.88rem; color: var(--muted); }
+.wger .link-btn { align-self: flex-start; min-height: 36px; }
+.wger-pick ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wger-opt {
+  width: 100%; display: flex; flex-direction: column; gap: 4px; padding: 6px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text);
+  font-size: 0.8rem; text-align: left; cursor: pointer;
+}
+.wger-opt img { width: 100%; height: 90px; object-fit: contain; background: #fff; border-radius: 6px; }
+.wger-opt.is-on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }

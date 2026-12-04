@@ -605,7 +605,7 @@ export class IndexedDbStore implements DataStore {
   }
 
   async saveMovementPrefs(
-    p: Partial<Pick<MovementPrefsRecord, 'customCardio' | 'routineSwaps' | 'dayLevel' | 'equipment' | 'runner'>>,
+    p: Partial<Pick<MovementPrefsRecord, 'customCardio' | 'routineSwaps' | 'dayLevel' | 'equipment' | 'runner' | 'wgerPicks'>>,
   ): Promise<MovementPrefsRecord> {
     const saved = await this.db.transaction('rw', this.db.movementPrefs, async () => {
       const now = new Date().toISOString();
