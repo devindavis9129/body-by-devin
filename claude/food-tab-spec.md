@@ -3,7 +3,7 @@
 The Food tab: starter recipes, saved meals, and anti-bloat habits. The Food card on Today is in food-today-spec.md.
 
 ## Colors: Citrus (Dec 4)
-- Food has its own scheme: navy, orange, lime, sunny yellow (light mode: warm cream, burnt orange, olive green, gold).
+- Food has its own scheme: navy, orange, lime, sunny yellow (light mode: cream page, soft orange cards (never white), burnt orange, olive green, gold).
 - Whole page (and nav bar) turns Citrus while a Food tab screen is open (useCitrus.ts adds `citrus` to <html>); the Food card on Today is Citrus too (`.food.citrus`). The rest of the app keeps its greens.
 - Orange = picked/buttons, lime = the good stuff, yellow = culprits and Ask me later, coral = felt off/skipped. Colors live in src/features/food/citrus.css.
 

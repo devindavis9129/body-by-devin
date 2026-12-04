@@ -3,16 +3,17 @@
    the Food card on Today (.food.citrus). Everything else keeps the app's greens. */
 :root.citrus,
 .food.citrus {
-  --bg: #fff5ea;
-  --surface: #ffffff;
-  --surface-2: #fde8d2;
-  --field: #fffaf4;
+  --bg: #fff7ee;
+  /* Cards are a soft orange tint, not white (Devin's call, Dec 4). */
+  --surface: #fde4c8;
+  --surface-2: #fbd6ae;
+  --field: #fff3e4;
   --text: #1c2233;
   --muted: #5a6377;
-  --border: #f0dcc6;
+  --border: #f2c99c;
   --accent: #b8580a;
   --accent-text: #ffffff;
-  --accent-soft: #fde6cd;
+  --accent-soft: #ffd2a3;
   --danger: #b03a2e;
   --danger-soft: #f9e1dc;
   --good: #4a7a10;
