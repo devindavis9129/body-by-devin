@@ -98,3 +98,10 @@
 .bm-type__fix{background:none;border:0;color:var(--bm-brand);font:inherit;font-weight:700;padding:8px 4px;cursor:pointer;min-height:40px}
 .bm-type__actions{display:flex;gap:12px;align-items:center}
 .bm-type__actions .bm-save{flex:1}
+/* Pick several (Dec 5, 2026) */
+.bm-pick-btn{border:1.5px solid var(--bm-brand);background:none;color:var(--bm-brand);font:inherit;font-weight:700;font-size:14px;border-radius:999px;min-height:38px;padding:0 14px;cursor:pointer}
+.bm-pick-btn[aria-pressed=true]{background:var(--bm-brand);color:#fff}
+.bm-z.is-picked>*{stroke:var(--bm-ink);stroke-width:4;filter:brightness(.82)}
+.bm-pick-bar{display:flex;gap:10px;align-items:center;margin-top:6px}
+.bm-pick-bar span{flex:1;font-size:.9rem;color:var(--bm-ink)}
+.bm-pick-bar .bm-save{flex:0 0 auto;width:auto;padding:0 22px;margin:0}

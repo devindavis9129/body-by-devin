@@ -22,12 +22,21 @@ export function BodyMap({ userId, sample = false, store }: Props) {
   const [view, setView] = useState<View>('front');
   const [open, setOpen] = useState<ZoneId | null>(null);
   const [openSpot, setOpenSpot] = useState<SpotId | null>(null);
+  // "Pick several" (Dec 5): tap areas to select, then one check-in for all of them.
+  const [picking, setPicking] = useState(false);
+  const [picked, setPicked] = useState<ZoneId[]>([]);
+  const [groupOpen, setGroupOpen] = useState(false);
+  const tapZone = (z: ZoneId) => {
+    if (!picking) return setOpen(z);
+    setPicked(p => (p.includes(z) ? p.filter(x => x !== z) : [...p, z]));
+  };
+  const stopPicking = () => { setPicking(false); setPicked([]); };
   const g = useMemo(() => geometry(), []);
   const list = view === 'front' ? FRONT : BACK;
 
 
   const onKey = (e: KeyboardEvent, z: ZoneId) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(z); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapZone(z); }
   };
 
   return (
@@ -36,6 +45,9 @@ export function BodyMap({ userId, sample = false, store }: Props) {
       <section className="bm-card bm-map" aria-label="Body map">
         <div className="bm-bar">
           <Seg label="Side" value={view} onChange={setView} options={[['front', 'Front'], ['back', 'Back']]} />
+          <button type="button" className="bm-pick-btn" aria-pressed={picking} onClick={() => (picking ? stopPicking() : setPicking(true))}>
+            {picking ? 'Cancel' : 'Pick several'}
+          </button>
         </div>
         <div className="bm-fig">
           <svg viewBox="0 0 200 400" role="group" aria-label="Body map, tap an area to check in">
@@ -51,10 +63,11 @@ export function BodyMap({ userId, sample = false, store }: Props) {
               // Worked colors only (Devin, Dec 5: the Stretched toggle was cut). Stretching shows in Today's focus.
               const st = STATUS_INFO[bm.statuses[z]];
               return (
-                <g key={z} className="bm-z" role="button" tabIndex={0}
-                  aria-label={`${ZONES[z]}, ${st.label}`} style={{ fill: st.color }}
+                <g key={z} className={picked.includes(z) ? 'bm-z is-picked' : 'bm-z'} role="button" tabIndex={0}
+                  aria-label={`${ZONES[z]}, ${st.label}`} aria-pressed={picking ? picked.includes(z) : undefined}
+                  style={{ fill: st.color }}
                   clipPath={zone.clip ? `url(#bm-c${zone.clip})` : undefined}
-                  onClick={() => setOpen(z)} onKeyDown={e => onKey(e, z)}
+                  onClick={() => tapZone(z)} onKeyDown={e => onKey(e, z)}
                   dangerouslySetInnerHTML={{ __html: zone.svg }} />
               );
             })}
@@ -65,7 +78,14 @@ export function BodyMap({ userId, sample = false, store }: Props) {
             <text className="bm-view" x="100" y="392" textAnchor="middle">{view.toUpperCase()}</text>
           </svg>
         </div>
-        <p className="bm-tap">Tap any area to check in.</p>
+        {picking ? (
+          <div className="bm-pick-bar">
+            <span>{picked.length ? `${picked.length} picked: ${picked.map(z => ZONES[z]).join(', ')}` : 'Tap every area that\'s bothering you. Flip to Back for more.'}</span>
+            <button type="button" className="bm-save" disabled={!picked.length} onClick={() => setGroupOpen(true)}>Next</button>
+          </div>
+        ) : (
+          <p className="bm-tap">Tap any area to check in, or Pick several.</p>
+        )}
       </section>
 
       <Focus focus={bm.focus} />
@@ -95,6 +115,15 @@ export function BodyMap({ userId, sample = false, store }: Props) {
           onSave={draft => {
             bm.saveSpot(openSpot, draft).catch(err => console.error('Body Map: save failed', err));
             setOpenSpot(null);
+          }} />
+      )}
+      {groupOpen && picked.length > 0 && (
+        <CheckInSheet key={picked.join()} name={picked.length === 1 ? ZONES[picked[0]] : `${picked.length} areas: ${picked.map(z => ZONES[z]).join(', ')}`}
+          onClose={() => setGroupOpen(false)}
+          onSave={draft => {
+            Promise.all(picked.map(z => bm.save(z, draft))).catch(err => console.error('Body Map: save failed', err));
+            setGroupOpen(false);
+            stopPicking();
           }} />
       )}
       {open && (

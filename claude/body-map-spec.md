@@ -63,4 +63,9 @@ Preview artifact: "Body Map Preview" (slug ebd1c4ce-cc17-4e90-8d3b-64cfad1d3b87)
 - Confirm screen: each part with what it heard, Fix (opens the regular check-in sheet), and ×. For pain or bad, the follow-up questions show with any answers it could tell already picked, plus the same advice box as tapping. Save makes regular check-ins (replaces today's check-in for that part, same as tapping).
 - Code: src/features/bodymap/textCheck.ts (+ test), TypedCheckIn.tsx.
 
+## Pick several (Dec 5, 2026)
+- "Pick several" button next to Front / Back. Tap every area that's bothering you (front and back both count); picked areas get a dark outline. A bar shows what's picked and Next.
+- Next opens one check-in sheet for all of them; Save writes the same check-in to each. Tap any area afterward to adjust it on its own. Cancel clears the picks.
+- Other spots (knees, feet...) aren't on the map, so they go through typing.
+
 ## Later
