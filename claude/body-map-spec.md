@@ -47,8 +47,8 @@ Preview artifact: "Body Map Preview" (slug ebd1c4ce-cc17-4e90-8d3b-64cfad1d3b87)
 ## Still to do
 - Move into the real app once the Foundation chat sets up the shell and data layer
 
-## Stretched layer (Dec 4)
-- "Worked / Stretched" toggle next to Front / Back. The legend switches with it.
+## Stretched layer (Dec 4; toggle cut Dec 5)
+- Dec 5 (Devin): the "Worked / Stretched" toggle is gone. The map shows worked colors only; stretching shows in Today's focus (below). The stretched colors below are kept in code (stretchStatuses) but not drawn.
 - Stretched colors: purple = stretched in the last 2 days, light purple = 3 to 4 days, orange = needs a stretch (5+ days), gray-green = not logged yet. Feeling off (red) still wins.
 - Comes from Stretch entries on the Movement card and Move tab routines/workouts (body parts mapped to zones).
 - Today's focus: areas not stretched in 5+ days join the Stretch row, hips and shoulders first. "For you today" on the Move tab loosens up to 2 of them.
