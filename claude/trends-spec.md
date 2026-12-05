@@ -13,7 +13,14 @@
 - Items on in How I feel show first; turned-off items still show if they have days in the range.
 - Under 3 logged days = "Early read". Summary only uses items with 3+ logged days: rough on half or more, good on 60% or more.
 - Summary also calls out Bloated when it's on for 40%+ of gut-logged days, and the top Food "sitting rough" pattern.
-- Food section keeps its own windows for now (patterns 30 days, culprits and protein 7 days). Open question: should it follow the toggle?
+- Food keeps its own windows (patterns 30 days, culprits and protein 7 days). Devin (Dec 5): the toggle isn't the main point; Trends should reason about why you're where you are now using your past choices. That's the job of the coming "Worth noticing" section.
+
+## Movement (Dec 5, Devin's picks)
+- Minutes moved: stacked bars by type (cardio, weights, stretch). 7 days = bar per day; 30 / 90 = full 7-day weeks ending today (4 / 13 bars) with a dashed 150-minute guideline line. "X of 150 this week" progress bar on top.
+- Areas you've been skipping: only stale areas, flagged at 7+ days without being worked OR stretched (whichever is more recent). Worked = the body map's workout records; stretched = stretch entries. Never-logged areas only flag once logs go back 7+ days.
+- Runner (only once started or logged): plan week of 9, runs in range (and per week on 30/90), effort counts, sore spots, and the Move tab's loadCheck() notes.
+- Summary adds movement lines: stale areas (up to 2 named) and minutes vs 150 this week. Summary order gives each area a turn: Feel rough, Bloated, Food, Move, then seconds, then good lines. Max 3.
 
 ## Built (Dec 5, 2026)
+- Movement: movePatterns.ts (+ test), MoveTrends.tsx; data layer got useWorkouts() (workouts collection).
 - src/features/trends/: feelPatterns.ts (+ test), FeelTrends.tsx, TrendsSummary.tsx, prefs.ts, TrendsScreen.tsx (rewritten), trends.css (added).

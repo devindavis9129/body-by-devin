@@ -20,6 +20,7 @@ import type {
   ReminderPrefsRecord,
   MealEntry,
   FoodPrefsRecord,
+  WorkoutRecord,
 } from './types';
 
 /** How to load each collection. Add an entry here for new collections. */
@@ -43,6 +44,7 @@ const loaders = {
   reminders: () => data.listReminders(),
   reminderLog: () => data.listReminderLog(),
   reminderPrefs: async () => (await data.getReminderPrefs()) ?? null,
+  workouts: () => data.listWorkouts('0000-01-01'),
 } satisfies Partial<Record<CollectionName, () => Promise<unknown>>>;
 
 type LiveCollection = keyof typeof loaders;
@@ -161,4 +163,9 @@ export function useReminderLog(): ReminderLogEntry[] | undefined {
 /** "Bug me" settings. undefined while loading, null if never saved. */
 export function useReminderPrefs(): ReminderPrefsRecord | null | undefined {
   return useLive('reminderPrefs');
+}
+
+/** All worked-zone records (what the body map counts as worked), oldest first. undefined while loading. */
+export function useWorkouts(): WorkoutRecord[] | undefined {
+  return useLive('workouts');
 }

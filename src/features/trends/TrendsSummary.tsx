@@ -1,20 +1,25 @@
 // Trends: the short version at the top. Up to 3 straight-talk lines,
 // roughest first, pulled from How I feel and Food.
 import { useMemo } from 'react';
-import { useDailyLogs, useMealEntries, useSettings } from '../../data';
+import { useDailyLogs, useMealEntries, useMovementEntries, useSettings, useWorkouts } from '../../data';
+import { isGoalOn, PLANNED_GOAL_IDS, useGoals } from '../goals';
 import { todayISO } from '../../lib/dates';
 import { feelItemsOrDefault } from '../feel-better/feel';
 import { feelDays, feelHeadlines, gutTagDays, MIN_DAYS, type RangeDays } from './feelPatterns';
 import { tagPatterns } from './foodPatterns';
+import { moveHeadlines, staleZones, weekMinutes } from './movePatterns';
 
 export function TrendsSummary({ range }: { range: RangeDays }) {
   const logs = useDailyLogs();
   const meals = useMealEntries();
   const settings = useSettings();
+  const entries = useMovementEntries();
+  const workouts = useWorkouts();
+  const goals = useGoals();
   const today = todayISO();
 
   const lines = useMemo(() => {
-    if (!logs || !meals || !settings) return null;
+    if (!logs || !meals || !settings || !entries || !workouts || goals === undefined) return null;
     const rows = feelDays(logs, today, range, feelItemsOrDefault(settings.feelItems));
     const feel = feelHeadlines(rows);
     const roughFeel = feel.filter((l) => l.kind === 'off');
@@ -32,8 +37,16 @@ export function TrendsSummary({ range }: { range: RangeDays }) {
     const food = tagPatterns(meals, today).find((p) => p.kind === 'off');
     const foodLine = food ? [{ text: `${food.text}.`, kind: 'off' as const }] : [];
 
-    return [...roughFeel.slice(0, 2), ...bloatLine, ...foodLine, ...goodFeel].slice(0, 3);
-  }, [logs, meals, settings, today, range]);
+    // Movement: stale areas, and minutes against 150 this week (only when moving is a goal or logged).
+    const moveOn = isGoalOn(goals ?? null, PLANNED_GOAL_IDS.moveMore) || entries.length > 0 || workouts.length > 0;
+    const move = moveOn ? moveHeadlines(staleZones(workouts, entries, today), weekMinutes(entries, today)) : [];
+    const moveOff = move.filter((l) => l.kind === 'off');
+    const moveGood = move.filter((l) => l.kind === 'good');
+
+    // Roughest first, but give each area a turn before any one gets a second line.
+    const ordered = [roughFeel[0], bloatLine[0], foodLine[0], moveOff[0], roughFeel[1], moveOff[1], ...moveGood, ...goodFeel];
+    return ordered.filter((l): l is { text: string; kind: 'off' | 'good' } => !!l).slice(0, 3);
+  }, [logs, meals, settings, entries, workouts, goals, today, range]);
 
   if (!lines) return <section className="card trends-loading" aria-hidden="true" />;
 

@@ -99,3 +99,23 @@
 .trends-feel__counts .is-good::before { background: var(--t-good); }
 .trends-feel__counts .is-okay::before { background: var(--t-okay); }
 .trends-feel__counts .is-rough::before { background: var(--t-rough); }
+
+/* ---- Movement ---- */
+.trends-cols--stacked { --mv-cardio: var(--accent); --mv-weights: rgb(226, 194, 107); --mv-stretch: rgb(140, 160, 220); }
+.trends-col__track { position: relative; }
+.trends-col__stack { display: flex; flex-direction: column-reverse; width: 100%; border-radius: 8px; overflow: hidden; }
+.trends-col__stack > span { display: block; min-height: 3px; }
+.trends-mv--cardio { background: var(--mv-cardio); }
+.trends-mv--weights { background: var(--mv-weights); }
+.trends-mv--stretch { background: var(--mv-stretch); }
+.trends-col__goal { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--text); opacity: 0.45; z-index: 1; }
+.trends-legend { --mv-cardio: var(--accent); --mv-weights: rgb(226, 194, 107); --mv-stretch: rgb(140, 160, 220);
+  display: flex; gap: 14px; margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
+.trends-legend__item::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+.trends-legend--cardio::before { background: var(--mv-cardio); }
+.trends-legend--weights::before { background: var(--mv-weights); }
+.trends-legend--stretch::before { background: var(--mv-stretch); }
+.trends-goal { height: 10px; border-radius: 999px; background: var(--field); overflow: hidden; margin-top: 10px; }
+.trends-goal__fill { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.trends-goal__fill.is-hit { background: rgb(226, 194, 107); }
+.trends-runner__line { margin: 12px 0 6px; font-weight: 600; }
