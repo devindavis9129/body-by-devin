@@ -1,0 +1,88 @@
+/*
+ * Trends tab palette: Coral and aqua (Devin, Dec 5 2026). Only screens inside .trends-theme change.
+ * Light: pale coral page, coral-tinted cards, aqua for good, butter for okay, coral for rough.
+ * Dark: deep sea teal with the same pastels, a step brighter.
+ */
+.trends-theme {
+  --surface: #ffe1d8;
+  --surface-2: #ffd3c6;
+  --field: #fff7f4;
+  --text: #1f3f42;
+  --muted: #5a6d6e;
+  --border: #f6cfc3;
+  --accent: #2a8c8f;
+  --accent-text: #ffffff;
+  --accent-soft: #d9f3f1;
+  --danger: #b84a35;
+  --danger-soft: #fff5f2;
+  --t-good: #93dcd8;
+  --t-okay: #fbe3a0;
+  --t-rough: #f7a493;
+  --t-line-off: #e47f6a;
+  --t-line-good: #2a8c8f;
+  --t-good-text: #1d6a6c;
+  --mv-cardio: #93dcd8;
+  --mv-weights: #fbe3a0;
+  --mv-stretch: #f9c2b3;
+  --t-goal: #2a8c8f;
+  --t-goal-hit: #e8b84a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .trends-theme {
+    --surface: #1a2c2c;
+    --surface-2: #233a3a;
+    --field: #142524;
+    --text: #eef6f5;
+    --muted: #a3b9b8;
+    --border: #2c4443;
+    --accent: #7fd6d1;
+    --accent-text: #0e2120;
+    --accent-soft: #1f3a39;
+    --danger: #f7a493;
+    --danger-soft: #33241f;
+    --t-good: #6fc9c3;
+    --t-okay: #e8cd7e;
+    --t-rough: #f09a86;
+    --t-line-off: #f09a86;
+    --t-line-good: #7fd6d1;
+  --t-good-text: #9fe3df;
+    --mv-cardio: #6fc9c3;
+    --mv-weights: #e8cd7e;
+    --mv-stretch: #f2b19f;
+    --t-goal: #7fd6d1;
+    --t-goal-hit: #e8cd7e;
+  }
+}
+:root[data-theme='dark'] .trends-theme {
+  --surface: #1a2c2c;
+  --surface-2: #233a3a;
+  --field: #142524;
+  --text: #eef6f5;
+  --muted: #a3b9b8;
+  --border: #2c4443;
+  --accent: #7fd6d1;
+  --accent-text: #0e2120;
+  --accent-soft: #1f3a39;
+  --danger: #f7a493;
+  --danger-soft: #33241f;
+  --t-good: #6fc9c3;
+  --t-okay: #e8cd7e;
+  --t-rough: #f09a86;
+  --t-line-off: #f09a86;
+  --t-line-good: #7fd6d1;
+  --t-good-text: #9fe3df;
+  --mv-cardio: #6fc9c3;
+  --mv-weights: #e8cd7e;
+  --mv-stretch: #f2b19f;
+  --t-goal: #7fd6d1;
+  --t-goal-hit: #e8cd7e;
+}
+.trends-theme .segmented { background: var(--surface-2); }
+.trends-theme .segmented__opt.is-active { background: var(--accent); color: var(--accent-text); }
+
+/* Page background on the Trends tab: a very pale coral. */
+html.trends-page { --bg: #fff2ee; }
+@media (prefers-color-scheme: dark) {
+  html.trends-page:not([data-theme='light']) { --bg: #10201f; }
+}
+html.trends-page[data-theme='dark'] { --bg: #10201f; }

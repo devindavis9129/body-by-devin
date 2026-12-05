@@ -40,10 +40,15 @@
 - Section starts open like the others. Summary can add "X helped N of M times you rated it." (yes on 60%+).
 - Code: mindPatterns.ts (+ test), MindTrends.tsx.
 
+## Colors: Coral and aqua (Devin, Dec 5)
+- Trends gets its own pastel palette, like the other tabs (src/features/trends/trendsTheme.css, .trends-theme wrapper + html.trends-page for the page background).
+- Light: page #fff2ee, cards #ffe1d8, accent aqua-teal #2a8c8f. Good #93dcd8 (aqua), okay #fbe3a0 (butter), rough #f7a493 (coral). Movement: cardio aqua, weights butter, stretch soft coral.
+- Dark: deep sea teal (#10201f page, #1a2c2c cards) with the same pastels a step brighter.
+- Picked over Butter and sky, Pistachio and rose, Seaglass and sand, Powder blue and blush, Cotton candy, and Rainbow sherbet.
+
 ## Built (Dec 5, 2026)
 - Movement: movePatterns.ts (+ test), MoveTrends.tsx; data layer got useWorkouts() (workouts collection).
 - src/features/trends/: feelPatterns.ts (+ test), FeelTrends.tsx, TrendsSummary.tsx, prefs.ts, TrendsScreen.tsx (rewritten), trends.css (added).
 
 ## Next
 - Later Mind extras from the handoff not built yet: Check the facts / thought record before-after drops, top thinking traps, Life Map toward moves per week, PLEASE checks.
-- Color scheme at the end (Devin has one in mind).

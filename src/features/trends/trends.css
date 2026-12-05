@@ -1,4 +1,4 @@
-/* Trends tab. Uses the app's colors, plus the Food card's warm peach. */
+/* Trends tab layout. Colors come from trendsTheme.css (Coral and aqua). */
 .trends-section { margin: 4px 2px 0; font-size: 1.25rem; }
 .trends-loading { min-height: 160px; }
 .card .trends-empty, .card .trends-note { margin: 0; }
@@ -16,8 +16,8 @@
   font-weight: 600;
   border: 1px solid var(--border);
 }
-.trends-pattern--off { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
-.trends-pattern--good { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.trends-pattern--off { border-color: var(--t-line-off); background: var(--danger-soft); color: var(--danger); }
+.trends-pattern--good { border-color: var(--t-line-good); background: var(--accent-soft); color: var(--t-good-text); }
 .trends-early {
   flex: none;
   font-size: 0.75rem;
@@ -32,7 +32,7 @@
 .trends-bar { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) 2em; align-items: center; gap: 10px; }
 .trends-bar__label { font-size: 0.95rem; overflow-wrap: anywhere; }
 .trends-bar__track { height: 12px; border-radius: 999px; background: var(--field); overflow: hidden; }
-.trends-bar__fill { display: block; height: 100%; border-radius: 999px; background: var(--danger); }
+.trends-bar__fill { display: block; height: 100%; border-radius: 999px; background: var(--t-rough); }
 .trends-bar__num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
 
 .trends-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
@@ -79,11 +79,10 @@
 /* ---- Summary ---- */
 .trends-summary__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .trends-summary__line { padding: 10px 12px; border-radius: 12px; font-weight: 600; border-left: 4px solid; }
-.trends-summary__line--off { border-color: var(--danger); background: var(--danger-soft); }
-.trends-summary__line--good { border-color: var(--accent); background: var(--accent-soft); }
+.trends-summary__line--off { border-color: var(--t-line-off); background: var(--danger-soft); border-radius: 0; }
+.trends-summary__line--good { border-color: var(--t-line-good); background: var(--accent-soft); border-radius: 0; }
 
 /* ---- How I feel: good / okay / rough ---- */
-.trends-feel, .trends-feel__counts { --t-good: rgb(142, 197, 179); --t-okay: rgb(226, 194, 107); --t-rough: rgb(227, 135, 111); }
 .trends-feel {
   list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 .trends-feel__row { display: flex; flex-direction: column; gap: 6px; }
@@ -102,7 +101,6 @@
 .trends-feel__counts .is-rough::before { background: var(--t-rough); }
 
 /* ---- Movement ---- */
-.trends-cols--stacked { --mv-cardio: var(--accent); --mv-weights: rgb(226, 194, 107); --mv-stretch: rgb(140, 160, 220); }
 .trends-col__track { position: relative; }
 .trends-col__stack { display: flex; flex-direction: column-reverse; width: 100%; border-radius: 8px; overflow: hidden; }
 .trends-col__stack > span { display: block; min-height: 3px; }
@@ -110,15 +108,15 @@
 .trends-mv--weights { background: var(--mv-weights); }
 .trends-mv--stretch { background: var(--mv-stretch); }
 .trends-col__goal { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--text); opacity: 0.45; z-index: 1; }
-.trends-legend { --mv-cardio: var(--accent); --mv-weights: rgb(226, 194, 107); --mv-stretch: rgb(140, 160, 220);
+.trends-legend {
   display: flex; gap: 14px; margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
 .trends-legend__item::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
 .trends-legend--cardio::before { background: var(--mv-cardio); }
 .trends-legend--weights::before { background: var(--mv-weights); }
 .trends-legend--stretch::before { background: var(--mv-stretch); }
 .trends-goal { height: 10px; border-radius: 999px; background: var(--field); overflow: hidden; margin-top: 10px; }
-.trends-goal__fill { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
-.trends-goal__fill.is-hit { background: rgb(226, 194, 107); }
+.trends-goal__fill { display: block; height: 100%; border-radius: 999px; background: var(--t-goal); }
+.trends-goal__fill.is-hit { background: var(--t-goal-hit); }
 .trends-runner__line { margin: 12px 0 6px; font-weight: 600; }
 
 /* ---- Worth noticing ---- */
@@ -128,8 +126,8 @@
 /* ---- Mind ---- */
 .trends-sub { margin: 18px 0 10px; font-size: 1rem; color: var(--muted); }
 .trends-bar--wide { grid-template-columns: minmax(0, 10em) minmax(0, 1fr) 2em; }
-.trends-bar__fill--calm { background: rgb(140, 160, 220); }
-.trends-bar__fill--good { background: rgb(142, 197, 179); }
-.trends-bar__fill--okay { background: rgb(226, 194, 107); }
-.trends-bar__fill--rough { background: rgb(227, 135, 111); }
+.trends-bar__fill--calm { background: var(--t-good); }
+.trends-bar__fill--good { background: var(--t-good); }
+.trends-bar__fill--okay { background: var(--t-okay); }
+.trends-bar__fill--rough { background: var(--t-rough); }
 .trends-bars.trends-note { margin-top: 12px; }

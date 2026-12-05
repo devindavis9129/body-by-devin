@@ -1,6 +1,6 @@
 // Trends tab. Range toggle (7 / 30 / 90 days), a short summary on top, then
 // collapsible sections you can jump to with the chips: Feel, Food, Move, Mind.
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useDailyLogs, useMealEntries } from '../../data';
 import { PageHeader } from '../../ui/PageHeader';
 import { ChevronRightIcon } from '../../ui/icons';
@@ -14,6 +14,7 @@ import { TrendsSummary } from './TrendsSummary';
 import { RANGES } from './feelPatterns';
 import { useOpenSections, useTrendsRange, type SectionId } from './prefs';
 import './trends.css';
+import './trendsTheme.css';
 
 const SECTIONS: { id: SectionId; label: string; title: string }[] = [
   { id: 'why', label: 'Why', title: 'Worth noticing' },
@@ -43,6 +44,12 @@ export function TrendsScreen() {
     isGoalOn(goals ?? null, PLANNED_GOAL_IDS.feelBetter) ||
     (logs ?? []).some((l) => Object.keys(l.feel ?? {}).length > 0 || l.mood || l.bloat || l.stiffness);
 
+  // Coral and aqua page background while Trends is open (the page sits outside .trends-theme).
+  useEffect(() => {
+    document.documentElement.classList.add('trends-page');
+    return () => document.documentElement.classList.remove('trends-page');
+  }, []);
+
   const jump = (id: SectionId) => {
     setOpen(id, true);
     requestAnimationFrame(() =>
@@ -67,7 +74,7 @@ export function TrendsScreen() {
   };
 
   return (
-    <>
+    <div className="trends-theme">
       <PageHeader title="Trends" subtitle="What your logs are showing" />
       <div className="stack">
         <div className="segmented" role="radiogroup" aria-label="Time range">
@@ -110,6 +117,6 @@ export function TrendsScreen() {
           </div>
         ))}
       </div>
-    </>
+    </div>
   );
 }
