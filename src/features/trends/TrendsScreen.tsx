@@ -1,34 +1,109 @@
-// Trends tab. Food patterns are the first section; mood, sleep, stiffness, and
-// energy come from the Trends chat later.
-import { useMealEntries } from '../../data';
+// Trends tab. Range toggle (7 / 30 / 90 days), a short summary on top, then
+// collapsible sections you can jump to with the chips: Feel, Food, Move, Mind.
+import type { ReactNode } from 'react';
+import { useDailyLogs, useMealEntries } from '../../data';
 import { PageHeader } from '../../ui/PageHeader';
+import { ChevronRightIcon } from '../../ui/icons';
 import { isGoalOn, PLANNED_GOAL_IDS, useGoals } from '../goals';
+import { FeelTrends } from './FeelTrends';
 import { FoodTrends } from './FoodTrends';
+import { TrendsSummary } from './TrendsSummary';
+import { RANGES } from './feelPatterns';
+import { useOpenSections, useTrendsRange, type SectionId } from './prefs';
 import './trends.css';
+
+const SECTIONS: { id: SectionId; label: string; title: string }[] = [
+  { id: 'feel', label: 'Feel', title: 'How you felt' },
+  { id: 'food', label: 'Food', title: 'Food' },
+  { id: 'move', label: 'Move', title: 'Movement' },
+  { id: 'mind', label: 'Mind', title: 'Mind' },
+];
+
+function Hint({ children }: { children: ReactNode }) {
+  return (
+    <section className="card">
+      <p className="card__hint trends-empty">{children}</p>
+    </section>
+  );
+}
 
 export function TrendsScreen() {
   const goals = useGoals();
   const meals = useMealEntries();
+  const logs = useDailyLogs();
+  const [range, setRange] = useTrendsRange();
+  const [open, setOpen] = useOpenSections();
+
   const foodOn = isGoalOn(goals ?? null, PLANNED_GOAL_IDS.eatBetter) || (meals?.length ?? 0) > 0;
+  const feelOn =
+    isGoalOn(goals ?? null, PLANNED_GOAL_IDS.feelBetter) ||
+    (logs ?? []).some((l) => Object.keys(l.feel ?? {}).length > 0 || l.mood || l.bloat || l.stiffness);
+
+  const jump = (id: SectionId) => {
+    setOpen(id, true);
+    requestAnimationFrame(() =>
+      document.getElementById(`trends-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    );
+  };
+
+  const body: Record<SectionId, ReactNode> = {
+    feel: feelOn ? (
+      <FeelTrends range={range} />
+    ) : (
+      <Hint>Turn on Feel better in Settings, Your goals, then check in on Today. Your days show up here.</Hint>
+    ),
+    food: foodOn ? (
+      <FoodTrends />
+    ) : (
+      <Hint>Turn on Eat better in Settings, Your goals, then log meals on Today. Patterns show up here.</Hint>
+    ),
+    move: <Hint>Runs, stretching, and minutes by type are next.</Hint>,
+    mind: <Hint>Skill use and what's helped shows up here once the Mind tab is logging.</Hint>,
+  };
 
   return (
     <>
       <PageHeader title="Trends" subtitle="What your logs are showing" />
       <div className="stack">
-        <h2 className="trends-section">Food</h2>
-        {foodOn ? (
-          <FoodTrends />
-        ) : (
-          <section className="card">
-            <p className="card__hint trends-empty">
-              Turn on Eat better in Settings, Your goals, then log meals on Today. Patterns show up here.
-            </p>
-          </section>
-        )}
-        <section className="card">
-          <h2 className="card__title">More coming</h2>
-          <p className="card__hint trends-empty">Mood, sleep, stiffness, and energy trends are next.</p>
-        </section>
+        <div className="segmented" role="radiogroup" aria-label="Time range">
+          {RANGES.map((r) => (
+            <button
+              key={r}
+              type="button"
+              role="radio"
+              aria-checked={range === r}
+              className={`segmented__opt${range === r ? ' is-active' : ''}`}
+              onClick={() => setRange(r)}
+            >
+              {r} days
+            </button>
+          ))}
+        </div>
+
+        <nav className="trends-jump" aria-label="Jump to section">
+          {SECTIONS.map((s) => (
+            <button key={s.id} type="button" className="trends-jump__chip" onClick={() => jump(s.id)}>
+              {s.label}
+            </button>
+          ))}
+        </nav>
+
+        <TrendsSummary range={range} />
+
+        {SECTIONS.map((s) => (
+          <div key={s.id} id={`trends-${s.id}`} className="trends-group">
+            <button
+              type="button"
+              className={`trends-group__head${open[s.id] ? ' is-open' : ''}`}
+              aria-expanded={open[s.id]}
+              onClick={() => setOpen(s.id, !open[s.id])}
+            >
+              <span className="trends-section">{s.title}</span>
+              <ChevronRightIcon size={22} />
+            </button>
+            {open[s.id] && <div className="stack">{body[s.id]}</div>}
+          </div>
+        ))}
       </div>
     </>
   );

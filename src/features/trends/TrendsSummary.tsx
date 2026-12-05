@@ -1,0 +1,60 @@
+// Trends: the short version at the top. Up to 3 straight-talk lines,
+// roughest first, pulled from How I feel and Food.
+import { useMemo } from 'react';
+import { useDailyLogs, useMealEntries, useSettings } from '../../data';
+import { todayISO } from '../../lib/dates';
+import { feelItemsOrDefault } from '../feel-better/feel';
+import { feelDays, feelHeadlines, gutTagDays, MIN_DAYS, type RangeDays } from './feelPatterns';
+import { tagPatterns } from './foodPatterns';
+
+export function TrendsSummary({ range }: { range: RangeDays }) {
+  const logs = useDailyLogs();
+  const meals = useMealEntries();
+  const settings = useSettings();
+  const today = todayISO();
+
+  const lines = useMemo(() => {
+    if (!logs || !meals || !settings) return null;
+    const rows = feelDays(logs, today, range, feelItemsOrDefault(settings.feelItems));
+    const feel = feelHeadlines(rows);
+    const roughFeel = feel.filter((l) => l.kind === 'off');
+    const goodFeel = feel.filter((l) => l.kind === 'good');
+
+    // Bloated is the tag that matters most for this app, so call it out when it's frequent.
+    const gutLogged = rows.find((r) => r.id === 'gut')?.logged ?? 0;
+    const bloated = gutTagDays(logs, today, range).find((t) => t.tag === 'bloated');
+    const bloatLine =
+      bloated && gutLogged >= MIN_DAYS && bloated.days / gutLogged >= 0.4
+        ? [{ text: `Bloated ${bloated.days} of ${gutLogged} days you logged your gut.`, kind: 'off' as const }]
+        : [];
+
+    // Food patterns keep their own 30-day look-back (they need more meals to mean anything).
+    const food = tagPatterns(meals, today).find((p) => p.kind === 'off');
+    const foodLine = food ? [{ text: `${food.text}.`, kind: 'off' as const }] : [];
+
+    return [...roughFeel.slice(0, 2), ...bloatLine, ...foodLine, ...goodFeel].slice(0, 3);
+  }, [logs, meals, settings, today, range]);
+
+  if (!lines) return <section className="card trends-loading" aria-hidden="true" />;
+
+  const title = range === 7 ? 'This week' : `Last ${range} days`;
+
+  return (
+    <section className="card trends-summary">
+      <h2 className="card__title">{title}</h2>
+      {lines.length === 0 ? (
+        <p className="card__hint trends-empty">
+          Nothing stands out yet. Keep checking in on Today and this fills in once there's a few days to go on.
+        </p>
+      ) : (
+        <ul className="trends-summary__list">
+          {lines.map((l) => (
+            <li key={l.text} className={`trends-summary__line trends-summary__line--${l.kind}`}>
+              {l.text}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
