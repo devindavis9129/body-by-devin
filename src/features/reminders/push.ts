@@ -131,3 +131,23 @@ export function syncPushPlan(reminders: Reminder[], log: ReminderLogEntry[], nag
       });
   }, 800);
 }
+
+/** One Runner switch for the buzz server: "Run" at a time, with a short line like "1:30". */
+export interface RunCue {
+  at: number;
+  title: string;
+  body: string;
+}
+
+/**
+ * Send the rest of this run's switches so they buzz even with the phone locked.
+ * An empty list clears them (pause, end, leaving the screen). Quietly does
+ * nothing when buzzes are off. The newest call always wins.
+ */
+export function sendRunCues(cues: RunCue[]): void {
+  if (pushStatus() !== 'on') return;
+  const nudges = cues.map((c) => ({ ...c, link: '/move/run', tag: 'run' }));
+  post('/run', { nudges }).catch(() => {
+    // No signal. The in-app beeps still work while the screen is on.
+  });
+}

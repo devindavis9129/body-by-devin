@@ -7,6 +7,7 @@ import { PageHeader } from '../../ui/PageHeader';
 import { EFFORTS, SORE_SPOTS, clampWeek, phaseLabel, sessionPhases, totalSeconds, type RunMode } from './runner';
 import { useRunTimer } from './useRunTimer';
 import { saveRun } from './data';
+import { pushStatus } from '../reminders';
 import './move.css';
 
 const mmss = (sec: number) => {
@@ -167,7 +168,9 @@ export function RunTimerScreen() {
           Say "Run" and "Walk" out loud too
         </label>
         <p className="card__hint">
-          A beep and a buzz mark each switch. Keep the app open; the screen stays on while it runs. Stop if something hurts.
+          {pushStatus() === 'on'
+            ? 'A beep and a buzz mark each switch. Lock your phone if you want; Phone buzzes will still tell you when to switch (sometimes a few seconds late). Stop if something hurts.'
+            : 'A beep and a buzz mark each switch. Keep the app open; the screen stays on while it runs. Want cues with the phone locked? Turn on Phone buzzes in Reminders. Stop if something hurts.'}
         </p>
       </div>
     </>

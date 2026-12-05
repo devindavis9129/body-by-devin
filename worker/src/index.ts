@@ -86,6 +86,13 @@ export class Device extends DurableObject<Env> {
     return nudges.length;
   }
 
+  /** Runner cues for the run happening now. An empty list clears them (pause, end). */
+  async setRun(nudges: Nudge[]): Promise<number> {
+    await this.ctx.storage.put('run', nudges);
+    await this.scheduleNext();
+    return nudges.length;
+  }
+
   async forget(): Promise<void> {
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
@@ -97,12 +104,14 @@ export class Device extends DurableObject<Env> {
 
   private async scheduleNext(): Promise<void> {
     const nudges = (await this.ctx.storage.get<Nudge[]>('nudges')) ?? [];
+    const run = (await this.ctx.storage.get<Nudge[]>('run')) ?? [];
     const sub = await this.ctx.storage.get<PushSubscription>('sub');
-    if (!sub || nudges.length === 0) {
+    const next = Math.min(nudges[0]?.at ?? Infinity, run[0]?.at ?? Infinity);
+    if (!sub || next === Infinity) {
       await this.ctx.storage.deleteAlarm();
       return;
     }
-    await this.ctx.storage.setAlarm(Math.max(nudges[0].at, Date.now() + 1000));
+    await this.ctx.storage.setAlarm(Math.max(next, Date.now() + 500));
   }
 
   async alarm(): Promise<void> {
@@ -110,6 +119,13 @@ export class Device extends DurableObject<Env> {
     const nudges = (await this.ctx.storage.get<Nudge[]>('nudges')) ?? [];
     const due = nudges.filter((n) => n.at <= now + 5_000);
     const rest = nudges.filter((n) => n.at > now + 5_000);
+    // Runner cues are timed to the second, so only send ones that are due now (1 s early at most).
+    const run = (await this.ctx.storage.get<Nudge[]>('run')) ?? [];
+    const runDue = run.filter((n) => n.at <= now + 1_000);
+    await this.ctx.storage.put('run', run.filter((n) => n.at > now + 1_000));
+    // Only the latest due cue matters; a stale "Walk" after you're already running helps nobody.
+    const lastRun = runDue.filter((n) => now - n.at < 60_000).at(-1);
+    if (lastRun) due.push(lastRun);
     // If several piled up (phone was off the network), only send the newest of each reminder.
     const newest = new Map<string, Nudge>();
     for (const n of due) newest.set(n.tag || String(n.at), n);
@@ -133,7 +149,7 @@ export class Device extends DurableObject<Env> {
     const keys = await this.env.DEVICES.get(this.env.DEVICES.idFromName('vapid')).vapidKeys();
     const vapid: VapidKeys = { subject: this.env.VAPID_SUBJECT, ...keys };
     const payload = await buildPushPayload(
-      { data: JSON.stringify({ title: n.title, body: n.body, link: n.link, tag: n.tag }), options: { ttl: 3600, urgency: 'high' } },
+      { data: JSON.stringify({ title: n.title, body: n.body, link: n.link, tag: n.tag }), options: { ttl: n.tag === 'run' ? 60 : 3600, urgency: 'high' } },
       sub,
       vapid,
     );
@@ -189,6 +205,8 @@ export default {
         return json({ ok: true, count: await stub.setPlan(cleanNudges(body.nudges, Date.now())) });
       case '/test':
         return json({ ok: true, status: await stub.test() });
+      case '/run':
+        return json({ ok: true, count: await stub.setRun(cleanNudges(body.nudges, Date.now()).slice(0, 80)) });
       case '/forget':
         await stub.forget();
         return json({ ok: true });

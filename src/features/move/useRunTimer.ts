@@ -3,6 +3,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cue, keepAwake, unlockAudio } from './cues';
 import { phaseAt, phaseLabel, totalSeconds, type Phase, type RunMode } from './runner';
+import { sendRunCues, type RunCue } from '../reminders';
+
+const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
+
+/** Every switch still to come, as clock times, for lock-screen buzzes. */
+export function upcomingCues(phases: Phase[], mode: RunMode, elapsed: number, now: number): RunCue[] {
+  const cues: RunCue[] = [];
+  let boundary = 0;
+  for (let i = 0; i < phases.length; i++) {
+    if (boundary > elapsed + 0.5 && i > 0) {
+      cues.push({ at: now + (boundary - elapsed) * 1000, title: phaseLabel(phases[i].kind, mode), body: `For ${mmss(phases[i].seconds)}` });
+    }
+    boundary += phases[i].seconds;
+  }
+  cues.push({ at: now + (boundary - elapsed) * 1000, title: 'Done. Nice work.', body: 'Open the app to log how it felt.' });
+  return cues;
+}
 
 export type TimerStatus = 'ready' | 'running' | 'paused' | 'done';
 
@@ -47,6 +64,16 @@ export function useRunTimer(phases: Phase[], mode: RunMode, voice: boolean) {
     }, 250);
     return () => clearInterval(id);
   }, [status, phases, mode, voice, elapsedAt]);
+
+  // Lock-screen buzzes (when Phone buzzes are on): send the rest of the run while it's
+  // running, clear them on pause, end, or leaving the screen. Skip changes the clock, so it resends.
+  useEffect(() => {
+    if (status !== 'running') return;
+    const t = Date.now();
+    sendRunCues(upcomingCues(phases, mode, elapsedAt(t), t));
+    return () => sendRunCues([]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, clock.startedAt, clock.pausedTotal, phases, mode]);
 
   // Keep the screen awake only while running.
   useEffect(() => {
