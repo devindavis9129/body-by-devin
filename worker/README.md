@@ -11,7 +11,7 @@ A tiny Cloudflare Worker that buzzes the phone when a reminder is due, and keeps
 2. Create an API token with the "Edit Cloudflare Workers" template.
 3. In the GitHub repo: Settings > Secrets and variables > Actions, add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 4. Run the "Deploy push server" workflow (Actions tab), or push a change under `worker/`.
-5. The server lives at `https://bbd-push.<subdomain>.workers.dev`. Put that in `PUSH_URL` in `src/features/reminders/push.ts`.
+5. The server lives at `https://bbd-push.<subdomain>.workers.dev` (Devin's: `https://bbd-push.devindavis9129.workers.dev`, set as `PUSH_URL` in `src/features/reminders/push.ts`).
 
 ## Endpoints
 - `GET /vapid`: the server's public push key.

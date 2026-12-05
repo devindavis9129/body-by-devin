@@ -4,7 +4,7 @@ import type { Reminder, ReminderLogEntry } from '../../data';
 import { plannedNudges, type NagSettings } from './engine';
 
 /** The push server's address. Set once the Cloudflare account exists (see worker/README.md). */
-export const PUSH_URL = (import.meta.env.VITE_PUSH_URL as string | undefined) || '';
+export const PUSH_URL = (import.meta.env.VITE_PUSH_URL as string | undefined) || 'https://bbd-push.devindavis9129.workers.dev';
 
 /** How far ahead the server gets nudges. Opening the app tops it back up. */
 const PLAN_DAYS = 10;
