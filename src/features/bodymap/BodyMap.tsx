@@ -1,6 +1,7 @@
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { SPOTS } from './spots';
 import { CheckInSheet } from './CheckInSheet';
+import { TypedCheckIn } from './TypedCheckIn';
 import { geometry } from './geometry';
 import { BACK, FRONT, STATUS_INFO, STRETCH_INFO, ZONES, type StretchStatus } from './logic';
 import { useBodyMap } from './useBodyMap';
@@ -32,6 +33,7 @@ export function BodyMap({ userId, sample = false, store }: Props) {
 
   return (
     <div className="bm">
+      <TypedCheckIn onSave={(t, draft) => ('zone' in t ? bm.save(t.zone, draft) : bm.saveSpot(t.spot, draft))} />
       <section className="bm-card bm-map" aria-label="Body map">
         <div className="bm-bar">
           <Seg label="Side" value={view} onChange={setView} options={[['front', 'Front'], ['back', 'Back']]} />

@@ -81,3 +81,20 @@
 .bm-spot{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:8px 0;border:0;border-top:1px solid var(--bm-line);background:none;color:var(--bm-ink);font:inherit;text-align:left;cursor:pointer}
 .bm-spot:first-of-type{border-top:0}
 .bm-spot span{color:var(--bm-mute);text-transform:lowercase}
+/* Typed check-in (Dec 5, 2026) */
+.bm-type{display:grid;gap:8px}
+.bm-type__label{font-weight:700;color:var(--bm-ink)}
+.bm-type__row{display:flex;gap:8px;align-items:stretch}
+.bm-type__input{flex:1;min-height:56px;border-radius:14px;border:1px solid var(--bm-line);padding:10px 12px;font:inherit;background:var(--bm-card);color:var(--bm-ink);resize:vertical}
+.bm-type__go{border:0;border-radius:14px;padding:0 14px;background:var(--bm-brand);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.bm-type__go:disabled{opacity:.5;cursor:default}
+.bm-type__hint{margin:0;font-size:.82rem;color:var(--bm-mute)}
+.bm-type__done{margin:0;font-weight:600;color:var(--bm-brand)}
+.bm-type__confirm{display:grid;gap:10px}
+.bm-type__heard{margin:4px 0 0;font-weight:600}
+.bm-type__item{border:1px solid var(--bm-line);border-radius:16px;padding:10px 12px;display:grid;gap:6px}
+.bm-type__top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bm-type__top span{flex:1;color:var(--bm-mute);font-size:.9rem}
+.bm-type__fix{background:none;border:0;color:var(--bm-brand);font:inherit;font-weight:700;padding:8px 4px;cursor:pointer;min-height:40px}
+.bm-type__actions{display:flex;gap:12px;align-items:center}
+.bm-type__actions .bm-save{flex:1}

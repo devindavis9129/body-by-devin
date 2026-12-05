@@ -56,5 +56,11 @@ Preview artifact: "Body Map Preview" (slug ebd1c4ce-cc17-4e90-8d3b-64cfad1d3b87)
 ## Cardio on the training layer (Dec 4)
 - Runs, bike rides, and elliptical sessions of 20+ minutes count as worked: Run → quads, hamstrings, calves, glutes; Bike → quads, calves, glutes; Elliptical → quads, glutes, calves, arms. Walks and chores don't count.
 
+## Typing in the body map (Dec 5, 2026, Devin's picks)
+- "Tell me what's going on" box at the top of the body map. Type, or use the phone keyboard's mic. Enter or "Read it."
+- Read on the phone by key words (no AI, nothing leaves the phone, the typed text isn't saved). Knows body parts (zones plus knees, ankles, feet, wrists, elbows, hands, head), feelings (tight/stiff → Stiff, sore/achy → Sore, hurts/sharp/tweaked → Pain), how bad (a little → mild, really/killing me → bad, else moderate), and timing (today, yesterday, since Tuesday, for a few days, for weeks).
+- Several things at once: "hip and lower back are tight, knee hurts when I walk" → three check-ins. A part with no feeling borrows the next clause's feeling, then the one before.
+- Confirm screen: each part with what it heard, Fix (opens the regular check-in sheet), and ×. For pain or bad, the follow-up questions show with any answers it could tell already picked, plus the same advice box as tapping. Save makes regular check-ins (replaces today's check-in for that part, same as tapping).
+- Code: src/features/bodymap/textCheck.ts (+ test), TypedCheckIn.tsx.
+
 ## Later
-- Free-talk input ("my hip's been weird since Tuesday") with AI follow-ups. Tapping only for now.
