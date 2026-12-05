@@ -1,0 +1,60 @@
+/* Midnight and gold: the Reminders color scheme (Devin, Dec 5 2026).
+   Used on the whole page while you're in the Reminders tab (:root.midnight),
+   and on the "reminders due" banner on Today. Everything else keeps the app's greens. */
+:root.midnight {
+  --bg: #e8eaf6;
+  --surface: #dfe3f6;
+  --surface-2: #cfd5ef;
+  --field: #f1f2fb;
+  --text: #15173f;
+  --muted: #4a4f7a;
+  --border: #c3c9ea;
+  --accent: #191970;
+  --accent-text: #ffffff;
+  --accent-soft: #d0d5ef;
+  --gold: #f4c430;
+  --gold-text: #191970;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root.midnight:not([data-theme='light']) {
+    --bg: #0b0d26;
+    --surface: #151a3d;
+    --surface-2: #1f2550;
+    --field: #10143a;
+    --text: #eef0ff;
+    --muted: #a6abd6;
+    --border: #2a3166;
+    --accent: #f4c430;
+    --accent-text: #191970;
+    --accent-soft: #2a3166;
+  }
+}
+
+:root.midnight[data-theme='dark'] {
+  --bg: #0b0d26;
+  --surface: #151a3d;
+  --surface-2: #1f2550;
+  --field: #10143a;
+  --text: #eef0ff;
+  --muted: #a6abd6;
+  --border: #2a3166;
+  --accent: #f4c430;
+  --accent-text: #191970;
+  --accent-soft: #2a3166;
+}
+
+/* Gold for the "do it" buttons and anything that's on. */
+.midnight .rm-due .btn--primary,
+.midnight .rm-day[aria-pressed='true'],
+.midnight .rm-pill[aria-pressed='true'] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--gold-text);
+}
+.midnight .rm-switch[aria-checked='true'] {
+  background: var(--gold);
+}
+.midnight .rm-due__card {
+  border-color: var(--gold);
+}

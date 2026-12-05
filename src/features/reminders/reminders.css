@@ -204,8 +204,9 @@
   gap: 12px;
   padding: 12px 16px;
   border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--accent-text);
+  /* Midnight with gold text, in light and dark (Reminders colors). */
+  background: #191970;
+  color: #ffffff;
   text-decoration: none;
   margin-bottom: 14px;
 }
@@ -219,4 +220,5 @@
 
 .rm-banner__text strong {
   font-size: 1rem;
+  color: #f4c430;
 }

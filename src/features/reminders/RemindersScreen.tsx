@@ -8,6 +8,7 @@ import { ALL_DAYS, DAY_LETTERS, formatDays, formatTime, todayState, type DueItem
 import { markDone, skip, snooze, useRemindersState } from './data';
 import { pushStatus, sendTestBuzz, turnOffPush, turnOnPush, type PushStatus } from './push';
 import './reminders.css';
+import { useMidnight } from './useMidnight';
 
 const clock = (d: Date) => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const when = (d: Date, now: Date) => {
@@ -18,6 +19,7 @@ const when = (d: Date, now: Date) => {
 export function RemindersScreen() {
   const { reminders, log, nag, now, due, loading } = useRemindersState();
   const [editing, setEditing] = useState<string | 'new' | null>(null);
+  useMidnight();
 
   if (loading || !reminders || !log) return <PageHeader title="Reminders" />;
 
