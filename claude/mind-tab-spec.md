@@ -62,9 +62,11 @@ Journal and PIN lock: see mind-journal-and-lock.md.
 6. Deal with people + Life Map: Plan a conversation (by text: copyable message; in person: talking points + on-device read-aloud), GIVE and FAST checks, Life Map (saved in mindPrefs.lifeMap; toward-move inbox pulls from Solve it, opposite action values moves, dropping anchor, ABC, and conversations; weekly move + look-back; optional shrinking struggles; Reflection and growth chart): DONE (Dec 4). All 25 skills are now in the app.
 7. Journal + PIN lock: DONE (Dec 4). See mind-journal-and-lock.md.
 
+## How I feel hook: DONE (Dec 5)
+- Rough-day check-ins suggest up to two Mind skills (one once the app learns what helps). Coping skills goal registered (id coping-skills); with it off, How I feel gently suggests turning it on. Details: how-i-feel-spec.md.
+
 ## Still to do
 - Reminders feature: ACCEPTS, Solve it, opposite action and conversation check-backs; cope ahead reminder before the event.
-- How I feel hook (How I feel chat): after the daily check-in, suggest one Mind skill that fits; favor skills rated "Did that help: Yes."
 - 988 gets more visible if Mood is 1 several days in a row (Devin decides prominence).
 - Trends (Trends chat): see trends-mind-handoff.md.
 - Later ideas: safety plan builder, silly-voice defusion, record-your-own-voice, optional feedback survey, parked skills (IMPROVE, self-soothe, pros and cons, worry time, and others).
