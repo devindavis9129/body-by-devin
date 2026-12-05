@@ -1,13 +1,14 @@
 // Trends: the short version at the top. Up to 3 straight-talk lines,
 // roughest first, pulled from How I feel and Food.
 import { useMemo } from 'react';
-import { useDailyLogs, useMealEntries, useMovementEntries, useSettings, useWorkouts } from '../../data';
+import { useDailyLogs, useMealEntries, useMindSessions, useMovementEntries, useSettings, useWorkouts } from '../../data';
 import { isGoalOn, PLANNED_GOAL_IDS, useGoals } from '../goals';
 import { todayISO } from '../../lib/dates';
 import { feelItemsOrDefault } from '../feel-better/feel';
 import { feelDays, feelHeadlines, gutTagDays, MIN_DAYS, type RangeDays } from './feelPatterns';
 import { tagPatterns } from './foodPatterns';
 import { useInsights } from './useInsights';
+import { mindHeadline, skillHelp } from './mindPatterns';
 import { moveHeadlines, staleZones, weekMinutes } from './movePatterns';
 
 export function TrendsSummary({ range }: { range: RangeDays }) {
@@ -18,10 +19,11 @@ export function TrendsSummary({ range }: { range: RangeDays }) {
   const workouts = useWorkouts();
   const goals = useGoals();
   const insights = useInsights();
+  const mind = useMindSessions();
   const today = todayISO();
 
   const lines = useMemo(() => {
-    if (!logs || !meals || !settings || !entries || !workouts || goals === undefined || !insights) return null;
+    if (!logs || !meals || !settings || !entries || !workouts || goals === undefined || !insights || !mind) return null;
     const rows = feelDays(logs, today, range, feelItemsOrDefault(settings.feelItems));
     const feel = feelHeadlines(rows);
     const roughFeel = feel.filter((l) => l.kind === 'off');
@@ -49,9 +51,10 @@ export function TrendsSummary({ range }: { range: RangeDays }) {
     const why = insights[0] ? { text: insights[0].text, kind: insights[0].kind } : undefined;
 
     // Then roughest first, giving each area a turn before any one gets a second line.
-    const ordered = [why, roughFeel[0], bloatLine[0], foodLine[0], moveOff[0], roughFeel[1], moveOff[1], ...moveGood, ...goodFeel];
+    const mindLine = mindHeadline(skillHelp(mind, today).helping) ?? undefined;
+    const ordered = [why, roughFeel[0], bloatLine[0], foodLine[0], moveOff[0], roughFeel[1], moveOff[1], mindLine, ...moveGood, ...goodFeel];
     return ordered.filter((l): l is { text: string; kind: 'off' | 'good' } => !!l).slice(0, 3);
-  }, [logs, meals, settings, entries, workouts, goals, insights, today, range]);
+  }, [logs, meals, settings, entries, workouts, goals, insights, mind, today, range]);
 
   if (!lines) return <section className="card trends-loading" aria-hidden="true" />;
 

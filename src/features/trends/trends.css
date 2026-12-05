@@ -83,7 +83,8 @@
 .trends-summary__line--good { border-color: var(--accent); background: var(--accent-soft); }
 
 /* ---- How I feel: good / okay / rough ---- */
-.trends-feel { --t-good: rgb(142, 197, 179); --t-okay: rgb(226, 194, 107); --t-rough: rgb(227, 135, 111);
+.trends-feel, .trends-feel__counts { --t-good: rgb(142, 197, 179); --t-okay: rgb(226, 194, 107); --t-rough: rgb(227, 135, 111); }
+.trends-feel {
   list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 .trends-feel__row { display: flex; flex-direction: column; gap: 6px; }
 .trends-feel__head { display: flex; align-items: center; gap: 8px; }
@@ -123,3 +124,12 @@
 /* ---- Worth noticing ---- */
 .trends-more { margin-top: 12px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--accent); font-weight: 700; cursor: pointer; }
 .trends-patterns .trends-pattern span:first-child { font-weight: 600; line-height: 1.35; }
+
+/* ---- Mind ---- */
+.trends-sub { margin: 18px 0 10px; font-size: 1rem; color: var(--muted); }
+.trends-bar--wide { grid-template-columns: minmax(0, 10em) minmax(0, 1fr) 2em; }
+.trends-bar__fill--calm { background: rgb(140, 160, 220); }
+.trends-bar__fill--good { background: rgb(142, 197, 179); }
+.trends-bar__fill--okay { background: rgb(226, 194, 107); }
+.trends-bar__fill--rough { background: rgb(227, 135, 111); }
+.trends-bars.trends-note { margin-top: 12px; }

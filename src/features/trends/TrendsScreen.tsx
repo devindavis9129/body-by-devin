@@ -8,6 +8,7 @@ import { isGoalOn, PLANNED_GOAL_IDS, useGoals } from '../goals';
 import { FeelTrends } from './FeelTrends';
 import { FoodTrends } from './FoodTrends';
 import { InsightTrends } from './InsightTrends';
+import { MindTrends } from './MindTrends';
 import { MoveTrends } from './MoveTrends';
 import { TrendsSummary } from './TrendsSummary';
 import { RANGES } from './feelPatterns';
@@ -62,7 +63,7 @@ export function TrendsScreen() {
       <Hint>Turn on Eat better in Settings, Your goals, then log meals on Today. Patterns show up here.</Hint>
     ),
     move: <MoveTrends range={range} />,
-    mind: <Hint>Skill use and what's helped shows up here once the Mind tab is logging.</Hint>,
+    mind: <MindTrends range={range} />,
   };
 
   return (

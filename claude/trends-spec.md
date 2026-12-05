@@ -30,10 +30,20 @@
 - Strongest pattern leads the summary card.
 - Code: insights.ts (+ test), useInsights.ts, InsightTrends.tsx.
 
+## Mind (Dec 5, Devin's picks)
+- Counts, ratings and picked labels only. Session notes and journal text are never read into Trends.
+- What's helping: "Did that help?" yes / a little / not really per skill, 3+ ratings, last 90 days. "Hasn't clicked yet" list for skills rated "Not really" half the time or more (Devin: show both).
+- Skills you used: uses per shelf in the range.
+- Feelings you named: top 6 feeling chips plus Name the emotion families, in the range.
+- Urges (urge surfing): urge type labels shown (Devin's call; the PIN is the privacy layer). Rode it out X of Y. Drop time = first rating after the peak at 3 or lower, or half the peak; latest 3 rides vs earlier (needs 4+ rides in 90 days). Faster = celebrated; slower = no shaming ("Some waves are bigger. You still got through them.").
+- Journal: days written and mood tag counts.
+- Section starts open like the others. Summary can add "X helped N of M times you rated it." (yes on 60%+).
+- Code: mindPatterns.ts (+ test), MindTrends.tsx.
+
 ## Built (Dec 5, 2026)
 - Movement: movePatterns.ts (+ test), MoveTrends.tsx; data layer got useWorkouts() (workouts collection).
 - src/features/trends/: feelPatterns.ts (+ test), FeelTrends.tsx, TrendsSummary.tsx, prefs.ts, TrendsScreen.tsx (rewritten), trends.css (added).
 
 ## Next
-- Mind section once Mind logs (see trends-mind-handoff.md). Counts, ratings and labels only, never typed text.
+- Later Mind extras from the handoff not built yet: Check the facts / thought record before-after drops, top thinking traps, Life Map toward moves per week, PLEASE checks.
 - Color scheme at the end (Devin has one in mind).
