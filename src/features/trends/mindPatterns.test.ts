@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { daysBefore } from './foodPatterns';
-import { dropLine, journalStats, mindHeadline, secondsToDrop, shelfUse, skillHelp, topFeelings, urgeRows } from './mindPatterns';
+import type { MindSession } from '../../data';
+import { emptyLifeMap } from '../mind/lifemap';
+import { dropLine, feelingDrops, journalStats, mindHeadline, pleaseLow, secondsToDrop, shelfUse, skillHelp, topFeelings, topTraps, towardWeeks, urgeRows } from './mindPatterns';
 
 const TODAY = '2026-12-05';
 const day = (i: number) => daysBefore(TODAY, i);
@@ -59,5 +61,37 @@ describe('journalStats', () => {
     expect(j.days).toBe(2);
     expect(JSON.stringify(j)).not.toContain('PRIVATE');
     expect(j.moods.find((m) => m.mood === 'Low')?.count).toBe(1);
+  });
+});
+
+describe('Mind extras (Dec 5)', () => {
+  const T = '2026-12-05';
+  const s = (skillId: string, details: Record<string, unknown>, date = '2026-12-03') =>
+    ({ date, skillId, helped: null, feelings: [], details, completed: true, note: '' }) as unknown as MindSession;
+
+  it('before/after drops only count uses with both ratings', () => {
+    const d = feelingDrops([s('facts', { before: 8, after: 4 }), s('facts', { before: 6 }), s('tr', { beliefBefore: 90, beliefAfter: 40 }), s('tr', { beliefBefore: 70, beliefAfter: 50 })], T, 30);
+    expect(d.facts).toEqual({ uses: 1, before: 8, after: 4 });
+    expect(d.thoughts).toEqual({ uses: 2, before: 80, after: 45 });
+  });
+
+  it('top traps from thought records and Check the facts', () => {
+    const t = topTraps([s('tr', { traps: ['Labeling', 'Catastrophizing'] }), s('tr', { traps: ['Labeling'] }), s('facts', { mindTrap: 'Both' }), s('facts', { mindTrap: 'Neither' })], T, 30);
+    expect(t[0]).toEqual({ label: 'Labeling', count: 2 });
+    expect(t).toHaveLength(3);
+  });
+
+  it('PLEASE never includes substances', () => {
+    const p = pleaseLow([s('please', { low: ['sleep', 'subs'] }), s('please', { low: ['sleep', 'water'] })], T, 30);
+    expect(p.checks).toBe(2);
+    expect(p.low.map((r) => r.key)).toEqual(['sleep', 'water']);
+  });
+
+  it('Life Map weeks only once set up', () => {
+    expect(towardWeeks([], null, T, 30)).toEqual([]);
+    const map = { ...emptyLifeMap(), setupDone: true, weeks: { '2026-11-30': { move: 'x', done: true, feel: 'smaller' as const } } };
+    const w = towardWeeks([], map, T, 30);
+    expect(w).toHaveLength(5);
+    expect(w[4]).toEqual({ week: '2026-11-30', moves: 1, feel: 'smaller' });
   });
 });

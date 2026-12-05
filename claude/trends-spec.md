@@ -50,5 +50,9 @@
 - Movement: movePatterns.ts (+ test), MoveTrends.tsx; data layer got useWorkouts() (workouts collection).
 - src/features/trends/: feelPatterns.ts (+ test), FeelTrends.tsx, TrendsSummary.tsx, prefs.ts, TrendsScreen.tsx (rewritten), trends.css (added).
 
-## Next
-- Later Mind extras from the handoff not built yet: Check the facts / thought record before-after drops, top thinking traps, Life Map toward moves per week, PLEASE checks.
+## Mind extras (Dec 5, 2026)
+- Feeling check: average before vs after for Check the facts (0 to 10) and thought records (belief %), only uses with both ratings. "Down about X on average," or "Holding about the same. Sometimes the feeling fits the facts, and that counts too."
+- Your most common thinking traps: top 3 from thought records plus Check the facts' Mind-reading / Fortune-telling pick.
+- Life Map: toward moves per week (towardCount from mind/lifemap.ts) with that week's Bigger / Same / Smaller rating. 7 days = this week, 30 = 5 weeks, 90 = 13. Only once the Life Map is set up.
+- Basics running low: how often each PLEASE basic came up low. Substances left out completely (Devin, Dec 5).
+- Each card only shows when it has data. Code: mindPatterns.ts (+ test), MindTrends.tsx.

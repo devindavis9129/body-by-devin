@@ -1,7 +1,8 @@
 // Trends: Mind. Plain rules (no storage, easy to test).
 // Big rule (Devin, Dec 4): counts, ratings and picked labels only. Never anything typed
 // (session notes, journal text). Nothing that reads like a diagnosis. No streak guilt.
-import type { JournalEntry, MindSession } from '../../data';
+import type { JournalEntry, LifeMap, MindSession } from '../../data';
+import { towardCount, weekKey } from '../mind/lifemap';
 import { SHELVES, SKILLS, type ShelfId } from '../mind/skills';
 import type { RangeDays } from './feelPatterns';
 import { daysBefore } from './foodPatterns';
@@ -142,4 +143,90 @@ export function journalStats(entries: Pick<JournalEntry, 'date' | 'mood'>[], tod
 export function mindHeadline(help: SkillHelp[]): { text: string; kind: 'good' } | null {
   const top = help.find((r) => r.yes / r.rated >= 0.6);
   return top ? { text: `${top.title} helped ${top.yes} of ${top.rated} times you rated it.`, kind: 'good' } : null;
+}
+
+// ---------- Mind extras (Dec 5, 2026) ----------
+
+export interface Drop {
+  uses: number;
+  before: number;
+  after: number;
+}
+const avg = (xs: number[]) => Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10;
+const num = (x: unknown): number | null => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+
+/** Before vs after: Check the facts (0 to 10) and thought records (belief %). Only uses with both ratings. */
+export function feelingDrops(sessions: Session[], today: string, range: RangeDays): { facts: Drop | null; thoughts: Drop | null } {
+  const drop = (skillId: string, bKey: string, aKey: string): Drop | null => {
+    const pairs = sessions
+      .filter((s) => s.skillId === skillId && inRange(s.date, today, range))
+      .map((s) => [num(s.details?.[bKey]), num(s.details?.[aKey])] as const)
+      .filter((p): p is readonly [number, number] => p[0] !== null && p[1] !== null);
+    return pairs.length ? { uses: pairs.length, before: avg(pairs.map((p) => p[0])), after: avg(pairs.map((p) => p[1])) } : null;
+  };
+  return { facts: drop('facts', 'before', 'after'), thoughts: drop('tr', 'beliefBefore', 'beliefAfter') };
+}
+
+/** Thinking traps picked in thought records and Check the facts, top 3. */
+export function topTraps(sessions: Session[], today: string, range: RangeDays): { label: string; count: number }[] {
+  const counts = new Map<string, number>();
+  const add = (t: string) => counts.set(t, (counts.get(t) ?? 0) + 1);
+  for (const s of sessions) {
+    if (!inRange(s.date, today, range)) continue;
+    if (s.skillId === 'tr' && Array.isArray(s.details?.traps)) for (const t of new Set(s.details.traps as string[])) add(t);
+    if (s.skillId === 'facts') {
+      const m = s.details?.mindTrap;
+      if (m === 'Mind-reading' || m === 'Fortune-telling') add(m);
+      if (m === 'Both') {
+        add('Mind-reading');
+        add('Fortune-telling');
+      }
+    }
+  }
+  return [...counts]
+    .map(([label, count]) => ({ label, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 3);
+}
+
+/** PLEASE: how often each basic came up low. Substances are left out on purpose (Devin, Dec 5). */
+export const PLEASE_NAMES: Record<string, string> = {
+  pain: 'Pain or illness',
+  food: 'Eating',
+  sleep: 'Sleep',
+  move: 'Exercise',
+  water: 'Water',
+};
+export function pleaseLow(sessions: Session[], today: string, range: RangeDays): { checks: number; low: { key: string; label: string; count: number }[] } {
+  const checks = sessions.filter((s) => s.skillId === 'please' && inRange(s.date, today, range));
+  const low = Object.entries(PLEASE_NAMES)
+    .map(([key, label]) => ({
+      key,
+      label,
+      count: checks.filter((s) => Array.isArray(s.details?.low) && (s.details.low as string[]).includes(key)).length,
+    }))
+    .filter((r) => r.count > 0)
+    .sort((a, b) => b.count - a.count);
+  return { checks: checks.length, low };
+}
+
+/**
+ * Life Map: toward moves per week (other skills' toward moves plus the weekly move when checked off),
+ * and the week's "struggles feel" rating. 7 days = this week; 30 = 5 weeks; 90 = 13 weeks. Oldest first.
+ */
+export function towardWeeks(
+  sessions: MindSession[],
+  map: LifeMap | null,
+  today: string,
+  range: RangeDays,
+): { week: string; moves: number; feel: LifeMap['weeks'][string]['feel'] }[] {
+  if (!map?.setupDone) return [];
+  const n = range === 7 ? 1 : range === 30 ? 5 : 13;
+  const [y, m, d] = today.split('-').map(Number);
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const week = weekKey(new Date(y, m - 1, d - i * 7));
+    out.push({ week, moves: towardCount(sessions, map, week), feel: map.weeks[week]?.feel ?? '' });
+  }
+  return out;
 }
