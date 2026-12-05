@@ -294,3 +294,12 @@
     transition: none !important;
   }
 }
+
+/* Past win on a rough day (Dec 5, 2026) */
+.feel-suggest__win {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+}

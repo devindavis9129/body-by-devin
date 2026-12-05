@@ -42,3 +42,13 @@ Today card for the "Feel better" goal. Preview artifact: "How I Feel Preview" (s
 - Low score = one small tip linked to another tab (Energy to water, food, walk; Sleep wind-down; Gut to Food; Motivation to "floor" routine in Move; Focus to breathing/walk; Stiffness to body map stretches).
 - Patterns in Trends once data exists.
 - Mood, Stress (and later Anxiety) are the hooks for the Mind tab.
+
+## Past win on rough days (Dec 5, 2026)
+- When the Mind suggestions show (rough day, today only), one past win shows at the top: "A win from Tuesday" + the win.
+- Sources: the Wins box on Today (each line counts as a win) and ABC "small win" picks. Last 60 days, not today. Same win all day, a different pick tomorrow.
+- Shows even with the Coping skills goal off, and even when no skill fits. "Not now" hides it with the rest.
+- Why (Devin): builds mastery and piles up positive events; seeing proof of past wins pushes back on "nothing ever works" thinking.
+- Code: src/features/feel-better/pastWin.ts (+ test), shown in MindSuggest.tsx.
+
+## Today cleanup (Dec 5, 2026)
+- Cut the My intention and Notes boxes from Today (nothing read them; Journal and the body map's Today's focus cover them). Old days show their text under "Logged before the update." Wins stays and now feeds the past-win line above.

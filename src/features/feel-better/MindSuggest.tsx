@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useMindPrefs, useMindSessions, type DailyLogFields } from '../../data';
+import { useDailyLogs, useMindPrefs, useMindSessions, type DailyLogFields } from '../../data';
 import { isGoalOn, PLANNED_GOAL_IDS, useGoals } from '../goals';
 import { getSkill, SHELVES } from '../mind/skills';
 import { latest } from './feel';
 import { hideToday, isHiddenToday, needsFor, suggestSkills } from './suggest';
+import { pickPastWin, whenLabel } from './pastWin';
 
 /**
  * Under the How I feel scores on a rough day: one or two Mind skills that fit.
@@ -15,11 +16,21 @@ export function MindSuggest({ fields, date, today }: { fields: DailyLogFields; d
   const goals = useGoals();
   const sessions = useMindSessions();
   const mindPrefs = useMindPrefs();
+  const logs = useDailyLogs();
   const [hidden, setHidden] = useState(() => isHiddenToday(date));
 
   if (date !== today || hidden || goals === undefined) return null;
   const { scores } = latest(fields);
   if (!needsFor(scores).length) return null;
+
+  // A past win from the Wins box or ABC, shown back on a rough day.
+  const win = logs && sessions ? pickPastWin(logs, sessions, today) : null;
+  const winLine = win && (
+    <p className="feel-suggest__win">
+      <span className="feel-suggest__why">A win from {whenLabel(win.date, today)}</span>
+      {win.text}
+    </p>
+  );
 
   const notNow = (
     <button
@@ -37,6 +48,7 @@ export function MindSuggest({ fields, date, today }: { fields: DailyLogFields; d
   if (!isGoalOn(goals ?? null, PLANNED_GOAL_IDS.copingSkills)) {
     return (
       <div className="feel-suggest">
+        {winLine}
         <p className="feel-suggest__lead">Rough day? The Coping skills goal can suggest a quick tool from the Mind tab when you check in.</p>
         <div className="feel-suggest__actions">
           <Link to="/settings/goals" className="feel-link">
@@ -50,11 +62,12 @@ export function MindSuggest({ fields, date, today }: { fields: DailyLogFields; d
 
   if (sessions === undefined || mindPrefs === undefined) return null;
   const picks = suggestSkills(scores, sessions, mindPrefs?.starterKit ?? [], today);
-  if (!picks.length) return null;
+  if (!picks.length && !winLine) return null;
 
   return (
     <div className="feel-suggest" aria-label="Mind skills that might help">
-      <p className="feel-suggest__lead">Might help right now</p>
+      {winLine}
+      {picks.length > 0 && <p className="feel-suggest__lead">Might help right now</p>}
       {picks.map((p) => {
         const skill = getSkill(p.skillId)!;
         const shelf = SHELVES.find((s) => s.id === skill.shelf)?.title;
