@@ -14,7 +14,7 @@ The Move tab: ideas and routines. Today's Movement card stays light; anything de
   - Areas not worked in a while get a strength routine.
   - Anything with pain (or rated "bad") is skipped.
   - Nothing to go on: Hip opener (hips and shoulders first).
-- Tracking is just "done" for now (check off moves). Sets/reps/weight progress tracking is a later option.
+- Tracking is "done" (check off moves) by default; sets/reps/weight is an optional toggle per workout (see below).
 - Routine screen:
   - Check off moves; skipped moves aren't logged.
   - Swap any move: "Same area" or "Different area" (pick any area, then a move). Swapped moves use their own dose and body parts.
