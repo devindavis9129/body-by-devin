@@ -31,6 +31,8 @@ async function syncDay(date: string): Promise<void> {
 export type NewMovement = Pick<MovementEntry, 'date' | 'type' | 'activity' | 'minutes' | 'bodyParts'> & {
   /** Set by the Move library when logging one of its items. */
   moveId?: string;
+  /** Tracked sets (weights lines only). */
+  lifts?: MovementEntry['lifts'];
 };
 
 /**

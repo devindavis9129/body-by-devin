@@ -79,7 +79,16 @@ The Move tab: ideas and routines. Today's Movement card stays light; anything de
 - Page background on Move screens: pale berry-gray #F5EFF2. Dark mode has deeper versions of each.
 - Lives in src/features/move/MoveTheme.tsx and moveTheme.css (wraps every Move route).
 
+## Sets, reps and weight (Dec 5, 2026, Devin's picks)
+- Optional per workout: "Track sets, reps and weight" checkbox on the Log card (routines, built and saved workouts). Remembered per workout on this phone (localStorage bbd.trackSets).
+- Tracks strength moves with a reps dose ("3 x 10", "2 x 8 each side"). Timed holds and stretches stay check-off only.
+- Weight in lb for dumbbell and gym moves; reps only for bodyweight and band moves.
+- Each move shows "Last time: 3 × 10 @ 25 lb" and fills in from last time (or the plan with no weight the first time). Add or remove sets.
+- Nudge (double progression): when the last two logs had the same weight and same reps and hit the planned reps, it says "You hit every set twice in a row. Try 2 more reps or +5 lb this time." (bodyweight: "Try 2 more reps"). Suggests only; never changes anything.
+- Saved as `lifts` [{moveId, sets: [{reps, weight}]}] on the Weights movement entry. No new table; old entries and backups load fine.
+- Trends > Move: "Getting stronger" card. Moves tracked 3+ times in 90 days, first vs latest (top weight × reps, or reps for bodyweight), improved first.
+- Code: src/features/move/lifts.ts (+ test), SetTracker in parts.tsx, MoveTrends.tsx.
+
 ## Later
 - Exercise search (wger).
-- Progress tracking option (sets/reps/weight).
 - Body map "stretched lately" from Stretch entries.

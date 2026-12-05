@@ -235,6 +235,14 @@ export interface MovementEntry extends BaseRecord {
   source: 'today' | 'move';
   /** The Move library item it came from, when source is 'move'. */
   moveId?: string;
+  /** Sets, reps and weight per move, when "Track sets" was on (weights lines only). Added Dec 5, 2026. */
+  lifts?: LiftLog[];
+}
+
+/** One move's sets in a tracked workout. weight is in lb; null for bodyweight and band moves. */
+export interface LiftLog {
+  moveId: string;
+  sets: { reps: number; weight: number | null }[];
 }
 
 /** Move tab day levels: 0 = floor (home yoga), 1 = middle (short home session), 2 = ceiling (gym). */

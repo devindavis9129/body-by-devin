@@ -1,5 +1,5 @@
 // Move tab: pieces shared by routines, built workouts, and saved workouts.
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SourceBadge } from '../../content/SourceBadge';
 import { todayISO } from '../../lib/dates';
@@ -11,6 +11,8 @@ import { logLines, swapOptions } from './routine';
 import { TYPE_LABELS } from './movement';
 import { logMovement } from './data';
 import { WgerPicture } from './WgerPicture';
+import { useMovementEntries, type LiftLog } from '../../data';
+import { isTrackable, isTracking, liftHistory, progressNudge, setTracking, setsLabel, startingSets, usesWeight, type SetRow } from './lifts';
 
 const kindLabel = (mv: Move) => (mv.kind === 'stretch' ? 'Stretch' : 'Strength');
 const LEVEL_WORD = ['Easier', 'Medium', 'Harder'] as const;
@@ -237,8 +239,28 @@ export function MovePicker({
 }
 
 /** "This adds to Today": the split preview, total minutes, and Log this. */
-export function LogCard({ done, estimate, moveId }: { done: Move[]; estimate: number; moveId: string }) {
+export function LogCard({
+  done,
+  estimate,
+  moveId,
+  doses = {},
+}: {
+  done: Move[];
+  estimate: number;
+  moveId: string;
+  /** Planned dose per move id (falls back to the move's own dose). */
+  doses?: Record<string, string>;
+}) {
   const [minutes, setMinutes] = useState<number | null>(null);
+  const [tracking, setTrackingState] = useState(() => isTracking(moveId));
+  const [sets, setSets] = useState<Record<string, SetRow[]>>({});
+  const entries = useMovementEntries();
+  const doseOf = (mv: Move) => doses[mv.id] ?? mv.dose;
+  const trackable = useMemo(
+    () => done.filter((mv, i) => isTrackable(mv, doses[mv.id] ?? mv.dose) && done.findIndex((x) => x.id === mv.id) === i),
+    [done, doses],
+  );
+  const rowsFor = (mv: Move) => sets[mv.id] ?? startingSets(mv, doseOf(mv), liftHistory(entries ?? [], mv.id));
   const [logged, setLogged] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -251,8 +273,17 @@ export function LogCard({ done, estimate, moveId }: { done: Move[]; estimate: nu
     setError(false);
     try {
       const date = todayISO();
+      const lifts: LiftLog[] = tracking ? trackable.map((mv) => ({ moveId: mv.id, sets: rowsFor(mv) })) : [];
       for (const line of lines) {
-        await logMovement({ date, type: line.type, activity: '', minutes: line.minutes, bodyParts: line.bodyParts, moveId });
+        await logMovement({
+          date,
+          type: line.type,
+          activity: '',
+          minutes: line.minutes,
+          bodyParts: line.bodyParts,
+          moveId,
+          ...(line.type === 'weights' && lifts.length ? { lifts } : {}),
+        });
       }
       setLogged(lines.map((l) => `${TYPE_LABELS[l.type]} · ${l.minutes} min`).join(' and '));
     } catch {
@@ -276,6 +307,33 @@ export function LogCard({ done, estimate, moveId }: { done: Move[]; estimate: nu
           ))}
         </ul>
       )}
+      {trackable.length > 0 && (
+        <label className="move-keep">
+          <input
+            type="checkbox"
+            checked={tracking}
+            onChange={(e) => {
+              setTrackingState(e.target.checked);
+              setTracking(moveId, e.target.checked);
+            }}
+          />
+          Track sets, reps and weight
+        </label>
+      )}
+      {tracking &&
+        trackable.map((mv) => {
+          const history = liftHistory(entries ?? [], mv.id);
+          return (
+            <SetTracker
+              key={mv.id}
+              move={mv}
+              rows={rowsFor(mv)}
+              last={history[0] ? setsLabel(history[0].sets) : null}
+              nudge={progressNudge(mv, doseOf(mv), history)}
+              onChange={(rows) => setSets((all) => ({ ...all, [mv.id]: rows }))}
+            />
+          );
+        })}
       <Stepper
         label="Total minutes"
         value={total}
@@ -300,5 +358,76 @@ export function LogCard({ done, estimate, moveId }: { done: Move[]; estimate: nu
         </p>
       )}
     </section>
+  );
+}
+
+/** One move's sets: reps (and lb for dumbbell and gym moves), add or remove a set. */
+function SetTracker({
+  move,
+  rows,
+  last,
+  nudge,
+  onChange,
+}: {
+  move: Move;
+  rows: SetRow[];
+  last: string | null;
+  nudge: string | null;
+  onChange: (rows: SetRow[]) => void;
+}) {
+  const weighted = usesWeight(move);
+  const edit = (i: number, patch: Partial<SetRow>) => onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  const num = (v: string) => (v.trim() === '' ? null : Math.max(0, Number(v)));
+  return (
+    <div className="move-sets" role="group" aria-label={`${move.name} sets`}>
+      <div className="move-sets__head">
+        <span className="move-step__name">{move.name}</span>
+        <span className="move-step__sub">{last ? `Last time: ${last}` : 'First time tracking this one'}</span>
+      </div>
+      {nudge && <p className="move-sets__nudge">{nudge}</p>}
+      {rows.map((r, i) => (
+        <div key={i} className="move-sets__row">
+          <span className="move-sets__n">Set {i + 1}</span>
+          <label className="move-sets__field">
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={200}
+              value={r.reps || ''}
+              onChange={(e) => edit(i, { reps: num(e.target.value) ?? 0 })}
+              aria-label={`Set ${i + 1} reps`}
+            />
+            reps
+          </label>
+          {weighted && (
+            <label className="move-sets__field">
+              <input
+                type="number"
+                inputMode="decimal"
+                min={0}
+                max={1000}
+                step={2.5}
+                value={r.weight ?? ''}
+                placeholder="0"
+                onChange={(e) => edit(i, { weight: num(e.target.value) || null })}
+                aria-label={`Set ${i + 1} weight in pounds`}
+              />
+              lb
+            </label>
+          )}
+        </div>
+      ))}
+      <div className="move-sets__actions">
+        <button type="button" className="link-btn" onClick={() => onChange([...rows, { ...rows[rows.length - 1] }])}>
+          + Add a set
+        </button>
+        {rows.length > 1 && (
+          <button type="button" className="link-btn" onClick={() => onChange(rows.slice(0, -1))}>
+            Remove last set
+          </button>
+        )}
+      </div>
+    </div>
   );
 }

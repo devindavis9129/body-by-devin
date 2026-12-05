@@ -618,7 +618,7 @@ export class IndexedDbStore implements DataStore {
   }
 
   async addMovementEntry(
-    entry: Pick<MovementEntry, 'date' | 'type' | 'activity' | 'minutes' | 'bodyParts' | 'source' | 'moveId'>,
+    entry: Pick<MovementEntry, 'date' | 'type' | 'activity' | 'minutes' | 'bodyParts' | 'source' | 'moveId' | 'lifts'>,
   ): Promise<MovementEntry> {
     const now = new Date().toISOString();
     const record = normalizeMovementEntry(

@@ -13,6 +13,7 @@ import type {
   Level,
   BodyPartId,
   MovementEntry,
+  LiftLog,
   MovementPrefsRecord,
   DayLevel,
   WorkoutEquipment,
@@ -500,6 +501,7 @@ export function normalizeMovementEntry(raw: Record<string, unknown>, userId: str
   const activity = type === 'cardio' ? asString(raw.activity).trim() : '';
   if (type === 'cardio' ? !activity : bodyParts.length === 0) return null;
   const moveId = asString(raw.moveId);
+  const lifts = type === 'weights' ? normalizeLifts(raw.lifts) : [];
   const now = new Date().toISOString();
   return {
     id: asString(raw.id) || newId(),
@@ -513,7 +515,29 @@ export function normalizeMovementEntry(raw: Record<string, unknown>, userId: str
     bodyParts,
     source: raw.source === 'move' ? 'move' : 'today',
     ...(moveId ? { moveId } : {}),
+    ...(lifts.length ? { lifts } : {}),
   };
+}
+
+/** Tracked sets: keep moves with at least one set of 1+ reps. Weight is lb or null. */
+function normalizeLifts(raw: unknown): LiftLog[] {
+  if (!Array.isArray(raw)) return [];
+  const out: LiftLog[] = [];
+  for (const l of raw) {
+    if (!l || typeof l !== 'object') continue;
+    const r = l as Record<string, unknown>;
+    const moveId = asString(r.moveId);
+    const sets = (Array.isArray(r.sets) ? r.sets : [])
+      .map((x) => {
+        const o = (x ?? {}) as Record<string, unknown>;
+        const reps = asNumberOrNull(o.reps);
+        const weight = asNumberOrNull(o.weight);
+        return reps !== null && reps >= 1 ? { reps: Math.round(reps), weight: weight !== null && weight > 0 ? weight : null } : null;
+      })
+      .filter((x): x is LiftLog['sets'][number] => x !== null);
+    if (moveId && sets.length) out.push({ moveId, sets });
+  }
+  return out;
 }
 
 /** Clean up imported movement settings. Returns null if it can't be used. */

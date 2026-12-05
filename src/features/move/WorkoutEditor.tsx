@@ -155,7 +155,7 @@ export function WorkoutEditor({
         <SourceBadge {...LIBRARY_CITATION} />
       </section>
 
-      <LogCard done={done} estimate={estimate} moveId={savedId ? `saved:${savedId}` : 'built'} />
+      <LogCard done={done} estimate={estimate} moveId={savedId ? `saved:${savedId}` : 'built'} doses={Object.fromEntries(rows.map((r) => [r.move.id, r.dose]))} />
 
       <section className="card" aria-label="Save this workout">
         <h2 className="card__title">{savedId ? 'Saved workout' : 'Save this workout'}</h2>

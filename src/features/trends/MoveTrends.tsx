@@ -4,6 +4,7 @@ import { useMovementEntries, useMovementPrefs, useRunSessions, useWorkouts } fro
 import { parseISODate, todayISO } from '../../lib/dates';
 import { TYPE_LABELS } from '../move/movement';
 import { EFFORTS, PLAN_WEEKS, SORE_SPOTS } from '../move/runner';
+import { gettingStronger } from '../move/lifts';
 import type { RangeDays } from './feelPatterns';
 import { STALE_DAYS, WEEKLY_GOAL, minuteBars, runnerView, staleZones, weekMinutes } from './movePatterns';
 
@@ -31,6 +32,7 @@ export function MoveTrends({ range }: { range: RangeDays }) {
       stale: staleZones(workouts, entries, today),
       hasLogs: entries.length > 0 || workouts.length > 0,
       runner: runnerView(sessions, prefs?.runner ?? null, today, range),
+      stronger: gettingStronger(entries, today),
     };
   }, [entries, workouts, sessions, prefs, today, range]);
 
@@ -152,6 +154,27 @@ export function MoveTrends({ range }: { range: RangeDays }) {
               ))}
             </ul>
           )}
+        </section>
+      )}
+
+      {view.stronger.length > 0 && (
+        <section className="card">
+          <h2 className="card__title">Getting stronger</h2>
+          <ul className="trends-feel">
+            {view.stronger.map((r) => (
+              <li key={r.moveId} className="trends-feel__row">
+                <div className="trends-feel__head">
+                  <span className="trends-feel__name">{r.name}</span>
+                  <span className="trends-feel__logged">{r.logs} times</span>
+                </div>
+                <p className={`trends-runner__line ${r.dir === 'up' ? 'is-good' : ''}`}>
+                  {r.first} → {r.latest}
+                  {r.dir === 'up' ? ' ↑' : ''}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="card__hint trends-note">Moves you've tracked 3+ times in the last 90 days, first time vs latest.</p>
         </section>
       )}
     </>

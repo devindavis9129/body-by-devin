@@ -139,7 +139,7 @@ export interface DataStore {
   listMovementEntries(): Promise<MovementEntry[]>;
   /** Log one movement. Bookkeeping fields are filled in. */
   addMovementEntry(
-    entry: Pick<MovementEntry, 'date' | 'type' | 'activity' | 'minutes' | 'bodyParts' | 'source' | 'moveId'>,
+    entry: Pick<MovementEntry, 'date' | 'type' | 'activity' | 'minutes' | 'bodyParts' | 'source' | 'moveId' | 'lifts'>,
   ): Promise<MovementEntry>;
   deleteMovementEntry(id: string): Promise<void>;
   /** Movement settings, or undefined if never saved. */

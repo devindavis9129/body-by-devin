@@ -118,6 +118,7 @@ export function RoutineScreen() {
           done={steps.filter((st) => !skipped.has(st.index)).map((st) => st.move)}
           estimate={version.minutes}
           moveId={routine.id}
+          doses={Object.fromEntries(steps.map((st) => [st.move.id, st.dose]))}
         />
       </div>
     </>
