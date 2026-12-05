@@ -38,6 +38,8 @@ export const PLANNED_GOAL_IDS = {
   eatBetter: 'eat-better', // Food and recipes
   // How I feel card. Replaced the planned less-bloating, better-mood and sleep goals.
   feelBetter: 'feel-better',
+  // Mind tab nudges (How I feel suggests a skill on rough days). The Mind tab itself always shows.
+  copingSkills: 'coping-skills',
 } as const;
 
 /** For tests only. */

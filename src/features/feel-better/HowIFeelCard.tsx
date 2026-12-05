@@ -4,6 +4,8 @@ import { feelItem } from './items';
 import { addFeelUpdate, feelItemsOrDefault, firstLog, pickScore, toggleGutTag, type FeelPatch } from './feel';
 import { ScoreChips } from './ScoreChips';
 import { FeelItemsEditor } from './FeelItemsEditor';
+import { MindSuggest } from './MindSuggest';
+import { todayISO } from '../../lib/dates';
 import './feel-better.css';
 
 const timeLabel = (iso: string) =>
@@ -13,7 +15,16 @@ const timeLabel = (iso: string) =>
  * Today card for the Feel better goal. Starts collapsed (title only).
  * Lives inside the daily log form, so taps save with the rest of the day.
  */
-export function HowIFeelCard({ fields, onChange }: { fields: DailyLogFields; onChange: (patch: FeelPatch) => void }) {
+export function HowIFeelCard({
+  fields,
+  date,
+  onChange,
+}: {
+  fields: DailyLogFields;
+  /** The day this log is for. Mind suggestions show on today only. */
+  date: string;
+  onChange: (patch: FeelPatch) => void;
+}) {
   const settings = useSettings();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -74,6 +85,7 @@ export function HowIFeelCard({ fields, onChange }: { fields: DailyLogFields; onC
               </button>
             )}
           </div>
+          <MindSuggest fields={fields} date={date} today={todayISO()} />
           {fields.feelUpdates.length > 0 && (
             <div className="feel-updates">
               {fields.feelUpdates.map((u) => (

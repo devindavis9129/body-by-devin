@@ -108,7 +108,7 @@ export function DailyLogEditor({
 
       {/* Feel better goal on: the How I feel chips card. Off: the older Mood and Bloat sliders. */}
       {feelBetterOn ? (
-        <HowIFeelCard fields={draft} onChange={setMany} />
+        <HowIFeelCard fields={draft} date={date} onChange={setMany} />
       ) : (
       <Card title="How I feel" hint="Stiffness and soreness are tracked by area in the body map on Today.">
         <RatingSlider

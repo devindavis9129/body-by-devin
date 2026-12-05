@@ -28,7 +28,17 @@ Today card for the "Feel better" goal. Preview artifact: "How I Feel Preview" (s
 - Old logs with only mood/stiffness/bloat show those as Mood/Stiffness/Gut (tagged Bloated).
 - Smart entry "bloat" sets Gut + Bloated when the goal is on.
 
+## Mind suggestions (Dec 5, 2026)
+- After a check-in (or a "Something changed?" update) on a rough day, the card suggests Mind skills. Today only.
+- Rough end: Mood, Energy, Sleep, Focus, Connection, Motivation 1 to 2; Stress 4 to 5. Gut and Stiffness never trigger.
+- Needs, in order: Mood low + Stress high (STOP, Dropping anchor); Stress high (Long-exhale, Dropping anchor, 5-4-3-2-1); Mood low (Name the emotion, Opposite action); Connection low (Opposite action, Plan a conversation); Motivation low (Life Map, Opposite action); Focus low (5-4-3-2-1, Long-exhale); Sleep or Energy low (PLEASE).
+- Up to two picks while the app is learning; once the top pick has two "Did that help: Yes" ratings (past 60 days), just that one. "Yes" ranks highest, then "A little", then starter kit. Skills last rated "Not really" in the past 2 weeks are skipped.
+- Coping skills goal off: a gentle "Rough day? The Coping skills goal can suggest a quick tool..." with Turn it on (goes to Your goals).
+- "Not now" hides it for the rest of the day (kept on the phone).
+- No 988 line here (Devin: enough 988 reminders already).
+- Code: feel-better/suggest.ts (+ test), MindSuggest.tsx. Coping skills goal registered in mind/goal.ts (id coping-skills).
+
 ## Later
-- Low score = one small tip linked to another tab (Mood/Stress/Connection to Mind; Energy to water, food, walk; Sleep wind-down; Gut to Food; Motivation to "floor" routine in Move; Focus to breathing/walk; Stiffness to body map stretches).
+- Low score = one small tip linked to another tab (Energy to water, food, walk; Sleep wind-down; Gut to Food; Motivation to "floor" routine in Move; Focus to breathing/walk; Stiffness to body map stretches).
 - Patterns in Trends once data exists.
 - Mood, Stress (and later Anxiety) are the hooks for the Mind tab.

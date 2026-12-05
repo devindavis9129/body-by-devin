@@ -10,3 +10,4 @@ import '../features/water/goal';
 import '../features/move/goal';
 import '../features/food/goal';
 import '../features/feel-better/goal';
+import '../features/mind/goal';

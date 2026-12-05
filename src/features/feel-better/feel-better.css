@@ -234,6 +234,60 @@
   color: var(--muted);
   margin-top: 6px;
 }
+/* Mind suggestions (rough days) */
+.feel-suggest {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  display: grid;
+  gap: 8px;
+}
+.feel-suggest__lead {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.feel-suggest__skill {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  min-height: var(--tap);
+}
+.feel-suggest__skill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.feel-suggest__why {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.feel-suggest__title {
+  font-weight: 650;
+  color: var(--accent);
+}
+.feel-suggest__blurb {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.feel-suggest__actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.feel-suggest__actions .feel-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+.feel-suggest__dismiss {
+  color: var(--muted);
+}
 @media (prefers-reduced-motion: reduce) {
   .feel-card *,
   .feel-sheet * {
