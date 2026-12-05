@@ -7,6 +7,7 @@ import { todayISO } from '../../lib/dates';
 import { feelItemsOrDefault } from '../feel-better/feel';
 import { feelDays, feelHeadlines, gutTagDays, MIN_DAYS, type RangeDays } from './feelPatterns';
 import { tagPatterns } from './foodPatterns';
+import { useInsights } from './useInsights';
 import { moveHeadlines, staleZones, weekMinutes } from './movePatterns';
 
 export function TrendsSummary({ range }: { range: RangeDays }) {
@@ -16,10 +17,11 @@ export function TrendsSummary({ range }: { range: RangeDays }) {
   const entries = useMovementEntries();
   const workouts = useWorkouts();
   const goals = useGoals();
+  const insights = useInsights();
   const today = todayISO();
 
   const lines = useMemo(() => {
-    if (!logs || !meals || !settings || !entries || !workouts || goals === undefined) return null;
+    if (!logs || !meals || !settings || !entries || !workouts || goals === undefined || !insights) return null;
     const rows = feelDays(logs, today, range, feelItemsOrDefault(settings.feelItems));
     const feel = feelHeadlines(rows);
     const roughFeel = feel.filter((l) => l.kind === 'off');
@@ -43,10 +45,13 @@ export function TrendsSummary({ range }: { range: RangeDays }) {
     const moveOff = move.filter((l) => l.kind === 'off');
     const moveGood = move.filter((l) => l.kind === 'good');
 
-    // Roughest first, but give each area a turn before any one gets a second line.
-    const ordered = [roughFeel[0], bloatLine[0], foodLine[0], moveOff[0], roughFeel[1], moveOff[1], ...moveGood, ...goodFeel];
+    // The strongest Worth noticing pattern leads: it's the "why".
+    const why = insights[0] ? { text: insights[0].text, kind: insights[0].kind } : undefined;
+
+    // Then roughest first, giving each area a turn before any one gets a second line.
+    const ordered = [why, roughFeel[0], bloatLine[0], foodLine[0], moveOff[0], roughFeel[1], moveOff[1], ...moveGood, ...goodFeel];
     return ordered.filter((l): l is { text: string; kind: 'off' | 'good' } => !!l).slice(0, 3);
-  }, [logs, meals, settings, entries, workouts, goals, today, range]);
+  }, [logs, meals, settings, entries, workouts, goals, insights, today, range]);
 
   if (!lines) return <section className="card trends-loading" aria-hidden="true" />;
 

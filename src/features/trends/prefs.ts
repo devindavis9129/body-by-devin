@@ -6,8 +6,8 @@ import { RANGES, type RangeDays } from './feelPatterns';
 const RANGE_KEY = 'bbd:trends-range';
 const OPEN_KEY = 'bbd:trends-open';
 
-export type SectionId = 'feel' | 'food' | 'move' | 'mind';
-const DEFAULT_OPEN: Record<SectionId, boolean> = { feel: true, food: true, move: true, mind: true };
+export type SectionId = 'why' | 'feel' | 'food' | 'move' | 'mind';
+const DEFAULT_OPEN: Record<SectionId, boolean> = { why: true, feel: true, food: true, move: true, mind: true };
 
 function read<T>(key: string, fallback: T): T {
   try {

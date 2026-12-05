@@ -7,6 +7,7 @@ import { ChevronRightIcon } from '../../ui/icons';
 import { isGoalOn, PLANNED_GOAL_IDS, useGoals } from '../goals';
 import { FeelTrends } from './FeelTrends';
 import { FoodTrends } from './FoodTrends';
+import { InsightTrends } from './InsightTrends';
 import { MoveTrends } from './MoveTrends';
 import { TrendsSummary } from './TrendsSummary';
 import { RANGES } from './feelPatterns';
@@ -14,6 +15,7 @@ import { useOpenSections, useTrendsRange, type SectionId } from './prefs';
 import './trends.css';
 
 const SECTIONS: { id: SectionId; label: string; title: string }[] = [
+  { id: 'why', label: 'Why', title: 'Worth noticing' },
   { id: 'feel', label: 'Feel', title: 'How you felt' },
   { id: 'food', label: 'Food', title: 'Food' },
   { id: 'move', label: 'Move', title: 'Movement' },
@@ -48,6 +50,7 @@ export function TrendsScreen() {
   };
 
   const body: Record<SectionId, ReactNode> = {
+    why: <InsightTrends />,
     feel: feelOn ? (
       <FeelTrends range={range} />
     ) : (

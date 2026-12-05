@@ -21,6 +21,15 @@
 - Runner (only once started or logged): plan week of 9, runs in range (and per week on 30/90), effort counts, sore spots, and the Move tab's loadCheck() notes.
 - Summary adds movement lines: stale areas (up to 2 named) and minutes vs 150 this week. Summary order gives each area a turn: Feel rough, Bloated, Food, Move, then seconds, then good lines. Max 3.
 
+## Worth noticing (Dec 5, Devin's picks)
+- First section on the page (chip "Why"). Always looks back 90 days, whatever the toggle says.
+- Compares days you did something vs. days you didn't, on rough rate for a How I feel item. Medium strictness: 4+ days on each side and rough rates 30+ points apart. Days where the choice isn't known (no meals logged, no water logged) are left out.
+- Choices and what they're checked against (0 = same day, 1 = next day): each food tag (gut 0 and 1, energy 0, stiffness 1); a big meal (gut 0, energy 0, sleep 1); 20+ min of movement (mood 0, stress 0, energy 1, stiffness 1, sleep 1); stretching (stiffness 0 and 1); a run (mood 0, energy 1, stiffness 1); water goal hit (gut 0, energy 0, focus 0); rough sleep (energy, mood, stress, focus, motivation, same day); a coping skill (mood and stress next day only, since skills get used on rough days).
+- Wording: "Days with dairy, Gut was rough 4 of 5 times. Otherwise, 1 of 6." / "The day after a run, ...". Warm = goes with feeling worse, teal = goes with feeling better.
+- Ranked by gap x sqrt(days). Top 5, "Show all" button. Same choice and feeling on day 0 and day 1: keeps the stronger.
+- Strongest pattern leads the summary card.
+- Code: insights.ts (+ test), useInsights.ts, InsightTrends.tsx.
+
 ## Built (Dec 5, 2026)
 - Movement: movePatterns.ts (+ test), MoveTrends.tsx; data layer got useWorkouts() (workouts collection).
 - src/features/trends/: feelPatterns.ts (+ test), FeelTrends.tsx, TrendsSummary.tsx, prefs.ts, TrendsScreen.tsx (rewritten), trends.css (added).
