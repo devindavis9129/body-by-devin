@@ -48,6 +48,7 @@ export function TodayScreen() {
     <>
       <PageHeader
         title="Today"
+        tutorial="today-header"
         subtitle={formatLongDate(today)}
         actions={
           <>
@@ -62,7 +63,7 @@ export function TodayScreen() {
       />
       <DueBanner />
       {/* `sample` shows fake training colors until the workout check-in feature exists. */}
-      <div className="today-bodymap">
+      <div className="today-bodymap" data-tutorial="today-bodymap">
         <BodyMap userId={data.getUserId()} sample />
       </div>
       {quotePrefs && (
@@ -71,15 +72,17 @@ export function TodayScreen() {
         </div>
       )}
       {/* Goal-based cards: each shows only when its goal is picked. */}
-      {isGoalOn(goals, PLANNED_GOAL_IDS.water) && (
-        <WaterRow today={today} />
-      )}
-      <div className="today-intro">
-        <p className="nudge">{nudge}</p>
-        <SaveIndicator status={status} />
+      <div data-tutorial="today-cards">
+        {isGoalOn(goals, PLANNED_GOAL_IDS.water) && (
+          <WaterRow today={today} />
+        )}
+        <div className="today-intro">
+          <p className="nudge">{nudge}</p>
+          <SaveIndicator status={status} />
+        </div>
+        {/* key resets the form when the date rolls over */}
+        <DailyLogEditor key={today} date={today} onStatusChange={setStatus} />
       </div>
-      {/* key resets the form when the date rolls over */}
-      <DailyLogEditor key={today} date={today} onStatusChange={setStatus} />
     </>
   );
 }

@@ -10,16 +10,18 @@ interface Props {
   backTo?: string;
   /** Buttons on the right side. */
   actions?: ReactNode;
+  /** Name a first-time tutorial can point at (data-tutorial). */
+  tutorial?: string;
 }
 
-export function PageHeader({ title, subtitle, back, backTo = '/today', actions }: Props) {
+export function PageHeader({ title, subtitle, back, backTo = '/today', actions, tutorial }: Props) {
   const navigate = useNavigate();
   const goBack = () => {
     if (window.history.length > 1) navigate(-1);
     else navigate(backTo);
   };
   return (
-    <header className="page-header">
+    <header className="page-header" data-tutorial={tutorial}>
       {back && (
         <button type="button" className="icon-btn" onClick={goBack} aria-label="Go back">
           <BackIcon />

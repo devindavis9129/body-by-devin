@@ -11,6 +11,7 @@ import { PageHeader } from "../../ui/PageHeader";
 import { Card, Stepper } from "../../ui/fields";
 import { Disclaimer } from "../../app/Disclaimer";
 import { exportBackup, importBackup } from "./backup";
+import { TutorialSettings } from "../tutorials";
 
 const THEMES: { value: ThemePreference; label: string }[] = [
   { value: "system", label: "Auto" },
@@ -148,6 +149,8 @@ export function SettingsScreen() {
             Quote interests
           </Link>
         </Card>
+
+        <TutorialSettings />
 
         <Card
           title="Privacy and lock"

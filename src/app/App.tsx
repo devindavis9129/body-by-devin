@@ -6,6 +6,7 @@ import { GoalSetup, listGoals, useGoals } from '../features/goals';
 import { features, navItems } from './features';
 import { Welcome } from './Welcome';
 import { LockGate } from '../features/lock';
+import { TutorialHost } from '../features/tutorials';
 
 /** Put the chosen theme on <html> so the CSS can pick colors. */
 function useApplyTheme(theme: ThemePreference | undefined) {
@@ -65,6 +66,7 @@ function Shell() {
         </Routes>
       </main>
       <BottomNav />
+      <TutorialHost />
     </div>
   );
 }

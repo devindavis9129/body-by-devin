@@ -172,6 +172,7 @@ export function defaultSettings(userId: string): UserSettings {
     waterGoalCups: DEFAULT_WATER_GOAL_CUPS,
     theme: 'system',
     feelItems: null,
+    tutorialsSeen: {},
   };
 }
 
@@ -187,6 +188,11 @@ export function normalizeSettings(raw: Record<string, unknown>, userId: string):
     waterGoalCups: goal && goal > 0 ? goal : base.waterGoalCups,
     theme,
     feelItems: asFeelItems(raw.feelItems),
+    tutorialsSeen: isRecord(raw.tutorialsSeen)
+      ? Object.fromEntries(
+          Object.entries(raw.tutorialsSeen).filter((kv): kv is [string, string] => typeof kv[1] === 'string'),
+        )
+      : {},
   };
 }
 

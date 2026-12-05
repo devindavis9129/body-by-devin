@@ -99,6 +99,8 @@ export interface UserSettings extends BaseRecord {
   theme: ThemePreference;
   /** Items shown in the How I feel card, in order. null = the defaults. */
   feelItems: FeelItemId[] | null;
+  /** First-time tab tutorials already seen: tutorial id -> ISO time. */
+  tutorialsSeen: Record<string, string>;
 }
 
 /** The settings a screen can change. */

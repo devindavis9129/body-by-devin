@@ -92,7 +92,7 @@ export function TrendsScreen() {
           ))}
         </div>
 
-        <nav className="trends-jump" aria-label="Jump to section">
+        <nav className="trends-jump" aria-label="Jump to section" data-tutorial="trends-chips">
           {SECTIONS.map((s) => (
             <button key={s.id} type="button" className="trends-jump__chip" onClick={() => jump(s.id)}>
               {s.label}
@@ -107,6 +107,7 @@ export function TrendsScreen() {
             <button
               type="button"
               className={`trends-group__head${open[s.id] ? ' is-open' : ''}`}
+              data-tutorial={`trends-${s.id}`}
               aria-expanded={open[s.id]}
               onClick={() => setOpen(s.id, !open[s.id])}
             >
