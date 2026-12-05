@@ -1,5 +1,7 @@
 // ACCEPTS (DBT): distraction on purpose. Buy time, then come back. Pick one letter.
 // Design: claude/mind-skill-accepts.md (project).
+import { CheckBack } from '../CheckBack';
+import { inMinutes } from '../checkBackTimes';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { useMindPrefs } from '../../../data';
 import { PageHeader } from '../../../ui/PageHeader';
@@ -47,6 +49,14 @@ export function Accepts({ skill, initial }: ToolProps) {
           againLabel="Try another letter"
         >
           <p className="mind-muted mind-small">Still at a 9? TIPP works on your body first. Dropped? Come back to what set it off when you're ready.</p>
+          <CheckBack
+            prompt="Check back on it?"
+            options={[10, 20, 30].map((m) => ({ label: `${m} min`, at: inMinutes(m) }))}
+            title="Quick check: did it drop?"
+            body="Still high? TIPP or another letter can help."
+            link="/mind/s/acc"
+            source="mind:acc"
+          />
         </SkillDone>
       </>
     );

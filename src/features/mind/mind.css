@@ -245,3 +245,8 @@ a.mind-opt { text-decoration: none; }
 .mind-jtext { white-space: pre-wrap; line-height: 1.55; }
 .mind-danger { color: var(--mind-warn); }
 @media (prefers-reduced-motion: reduce) { .mind-jta.is-fading { transition: none; } }
+
+/* Check-back picker on done screens (sets a reminder). */
+.mind-checkback { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.mind-checkback__pick { display: flex; gap: 8px; align-items: center; }
+.mind-checkback__pick .input { flex: 1; min-width: 0; }

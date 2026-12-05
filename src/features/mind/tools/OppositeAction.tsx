@@ -1,5 +1,7 @@
 // Opposite action (DBT + ACT values + harm reduction). Three levels, none ranked:
 // full opposite, values move, less harmful step. Design: claude/mind-skill-opposite-action.md (project).
+import { CheckBack } from '../CheckBack';
+import { inMinutes } from '../checkBackTimes';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { PageHeader } from '../../../ui/PageHeader';
@@ -118,6 +120,16 @@ export function OppositeAction({ skill }: ToolProps) {
           )}
           {urge === OPP_HURT && <Safe988 />}
           <p className="mind-muted mind-small">Do it all the way. If the feeling doesn't shift the first time, that's normal. It often takes a few rounds.</p>
+          {move && (
+            <CheckBack
+              prompt="Check back on it?"
+              options={[{ label: '30 min', at: inMinutes(30) }, { label: '1 hour', at: inMinutes(60) }]}
+              title="Did the feeling shift?"
+              body="It often takes a few rounds."
+              link="/mind/s/opp"
+              source="mind:opp"
+            />
+          )}
         </SkillDone>
       </>
     );

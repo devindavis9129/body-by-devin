@@ -1,6 +1,8 @@
 // Solve it: problem solving with values. Six steps, then a plan card.
 // Opened on its own, or from Radical acceptance, STOP, Check the facts, and Chain analysis
 // (they pass a starting line as router state `about`). Design: claude/mind-skill-solve-it.md (project).
+import { CheckBack } from '../CheckBack';
+import { inDaysAt9 } from '../checkBackTimes';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { PageHeader } from '../../../ui/PageHeader';
@@ -93,7 +95,19 @@ export function Solve({ skill }: ToolProps) {
               {row('Moves you toward:', vals.join(', '))}
             </div>
           )}
-          {chosen && <p className="mind-muted mind-small">Check-ins ("Did it work?") come with the Reminders feature. If it doesn't work, come back and try your next option.</p>}
+          {chosen && (
+            <>
+              <CheckBack
+                prompt="Check how it went?"
+                options={[{ label: 'Tomorrow', at: inDaysAt9(1) }, { label: 'In 3 days', at: inDaysAt9(3) }, { label: 'Next week', at: inDaysAt9(7) }]}
+                title="Did your plan work?"
+                body="If not, tweak it or try your next option."
+                link="/mind/s/solve"
+                source="mind:solve"
+              />
+              <p className="mind-muted mind-small">If it doesn't work, come back and try your next option.</p>
+            </>
+          )}
         </SkillDone>
       </>
     );

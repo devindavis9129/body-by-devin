@@ -1,5 +1,7 @@
 // Plan a conversation (DEARMAN with GIVE and FAST built in), plus the 30-second GIVE and FAST checks.
 // Design: claude/mind-skill-dearman-give-fast.md (project).
+import { CheckBack } from '../CheckBack';
+import { inDaysAt9 } from '../checkBackTimes';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useMindPrefs } from '../../../data';
@@ -80,7 +82,16 @@ export function PlanConversation({ skill, initial }: ToolProps) {
           sessionId={stage.sessionId}
           onAgain={() => setStage({ at: 'setup' })}
         >
-          <p className="mind-muted mind-small">A check-in ("How did the conversation go?") comes with the Reminders feature.</p>
+          {stage.completed && (
+            <CheckBack
+              prompt="Check back on how it went?"
+              options={[{ label: 'Tomorrow', at: inDaysAt9(1) }, { label: 'In 3 days', at: inDaysAt9(3) }]}
+              title="How did the conversation go?"
+              body="Tap to look back at your plan."
+              link="/mind/s/talk"
+              source="mind:talk"
+            />
+          )}
         </SkillDone>
       </>
     );

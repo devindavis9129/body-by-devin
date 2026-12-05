@@ -6,6 +6,7 @@ import { data, type Reminder, type ReminderInput, type ReminderLogEntry } from '
 import { toISODate } from '../../lib/dates';
 import { ALL_DAYS, DAY_LETTERS, formatDays, formatTime, todayState, type DueItem } from './engine';
 import { markDone, skip, snooze, useRemindersState } from './data';
+import { pushStatus, sendTestBuzz, turnOffPush, turnOnPush, type PushStatus } from './push';
 import './reminders.css';
 
 const clock = (d: Date) => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -35,6 +36,9 @@ export function RemindersScreen() {
           ))}
         </section>
       )}
+
+      <h2 className="section-title">Phone buzzes</h2>
+      <Buzzes />
 
       <h2 className="section-title">Check-ins</h2>
       <section className="card rm-list">
@@ -90,8 +94,7 @@ export function RemindersScreen() {
       </section>
 
       <p className="rm-footnote">
-        For now, reminders show here and on Today when you open the app, plus a number on the home-screen icon where your phone
-        allows it. Phone buzzes are next.
+        Reminders also show here and on Today when you open the app, plus a number on the home-screen icon where your phone allows it.
       </p>
     </>
   );
@@ -340,6 +343,58 @@ function BugMe({ every, max }: { every: number; max: number }) {
           {max === 1 ? 'One nudge, then it waits for you.' : `First nudge on time, then every ${every} min until you tap Done (${max} total).`}
         </span>
       </div>
+    </section>
+  );
+}
+
+const BUZZ_TEXT: Record<PushStatus, string> = {
+  'not-set-up': "Buzzes aren't set up yet. Reminders still show here and on Today.",
+  unsupported: "This browser can't do buzzes. Reminders still show here and on Today.",
+  'needs-home-screen': 'On iPhone, buzzes only work from the home-screen app. Add it from Safari (Share, then Add to Home Screen) and open it from there.',
+  blocked: "Notifications are blocked for this app. Turn them on in your phone's settings, then come back.",
+  off: 'Get a buzz when a reminder is due, plus the Bug me nudges until you tap Done.',
+  on: 'On for this phone. Tapping Done here stops the nudges.',
+};
+
+function Buzzes() {
+  const [status, setStatus] = useState<PushStatus>(pushStatus);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const run = async (fn: () => Promise<unknown>, done?: string) => {
+    setBusy(true);
+    setMsg('');
+    try {
+      await fn();
+      if (done) setMsg(done);
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : 'That didn\'t work. Try again in a bit.');
+    } finally {
+      setStatus(pushStatus());
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="card">
+      <p className="field__hint rm-buzz__text">{BUZZ_TEXT[status]}</p>
+      {status === 'off' && (
+        <button type="button" className="btn btn--primary btn--block" disabled={busy} onClick={() => run(turnOnPush)}>
+          Turn on buzzes
+        </button>
+      )}
+      {status === 'on' && (
+        <div className="rm-actions">
+          <button type="button" className="btn" disabled={busy} onClick={() => run(sendTestBuzz, 'Sent. It should buzz in a few seconds.')}>
+            Send a test buzz
+          </button>
+          <button type="button" className="btn" disabled={busy} onClick={() => run(turnOffPush)}>
+            Turn off
+          </button>
+        </div>
+      )}
+      {msg && <p className="notice notice--ok">{msg}</p>}
+      {(status === 'off' || status === 'on') && (
+        <p className="rm-footnote">The buzz server only gets reminder names and times. Nothing you log leaves your phone.</p>
+      )}
     </section>
   );
 }

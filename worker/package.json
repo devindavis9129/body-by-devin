@@ -1,0 +1,22 @@
+{
+  "name": "body-by-devin-push",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Tiny push server for Body By Devin reminders. Knows only times, titles and a push address. No health data.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251201.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0",
+    "wrangler": "^4.0.0"
+  }
+}

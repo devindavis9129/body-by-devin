@@ -1,6 +1,8 @@
 // ABC (DBT): Accumulate positives, Build mastery, Cope ahead. No streaks, no guilt.
 // Cope ahead rehearsal can read aloud with an ON-DEVICE voice only (nothing leaves the phone).
 // Design: claude/mind-skill-abc.md (project).
+import { CheckBack } from '../CheckBack';
+import { inDaysAt9, inMinutes } from '../checkBackTimes';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useMindPrefs, useMindSessions } from '../../../data';
@@ -118,7 +120,15 @@ export function Abc({ skill, initial }: ToolProps) {
               <b className="mind-key">Plan:</b> {skills.join(', then ') || 'Pick a skill'}
             </p>
           </div>
-          <p className="mind-muted mind-small">A reminder before it ("Your plan: {skills.join(', then ') || 'your skills'}") comes with the Reminders feature.</p>
+          <CheckBack
+            prompt="Remind me before it?"
+            options={[{ label: 'In 1 hour', at: inMinutes(60) }, { label: 'Tomorrow 9 AM', at: inDaysAt9(1) }]}
+            allowPick
+            title="Your cope ahead plan"
+            body={`Your plan: ${skills.join(', then ') || 'your skills'}`}
+            link="/mind/s/abc"
+            source="mind:abc"
+          />
         </SkillDone>
       </>
     );

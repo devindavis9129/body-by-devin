@@ -9,6 +9,7 @@ import {
   DEFAULT_NAG_MAX_TIMES,
   type Reminder,
 } from '../../data';
+import { syncPushPlan } from './push';
 import { CHECKIN_DEFAULTS, CHECKIN_IDS, checkinReminderId, dueItems, type DueItem, type NagSettings } from './engine';
 
 let seeding: Promise<void> | null = null;
@@ -95,5 +96,11 @@ export function useRemindersState() {
     nagEveryMin: prefs?.nagEveryMin ?? DEFAULT_NAG_EVERY_MIN,
     nagMaxTimes: prefs?.nagMaxTimes ?? DEFAULT_NAG_MAX_TIMES,
   };
+  // Keep the buzz server's list current (only does anything when buzzes are on).
+  useEffect(() => {
+    if (reminders && log) syncPushPlan(reminders, log, nag);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reminders, log, nag.nagEveryMin, nag.nagMaxTimes]);
+
   return { reminders, log, nag, now, due, loading: !reminders || !log };
 }

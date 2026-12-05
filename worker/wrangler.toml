@@ -1,0 +1,19 @@
+# Body By Devin push server. Deployed by .github/workflows/push-server.yml.
+name = "bbd-push"
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+[vars]
+# Only these sites may talk to the server.
+ALLOWED_ORIGINS = "https://devindavis9129.github.io,http://localhost:5173,http://localhost:4173"
+# Contact address push services can use if something goes wrong.
+VAPID_SUBJECT = "mailto:davisdt@bgsu.edu"
+
+[[durable_objects.bindings]]
+name = "DEVICES"
+class_name = "Device"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Device"]

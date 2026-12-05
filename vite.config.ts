@@ -36,6 +36,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+        // Phone buzzes for reminders (public/push-sw.js).
+        importScripts: ['push-sw.js'],
       },
     }),
   ],
