@@ -96,16 +96,6 @@ export function DailyLogEditor({
 
   return (
     <div className="stack">
-      <Card>
-        <SmartField
-          label="My intention"
-          value={draft.focus}
-          onChange={(v) => set('focus', v)}
-          placeholder="One thing that would make today good"
-          {...smart('focus')}
-        />
-      </Card>
-
       {/* Feel better goal on: the How I feel chips card. Off: the older Mood and Bloat sliders. */}
       {feelBetterOn ? (
         <HowIFeelCard fields={draft} date={date} onChange={setMany} />
@@ -162,16 +152,13 @@ export function DailyLogEditor({
         <SmartField label="Wins" value={draft.wins} onChange={(v) => set('wins', v)} rows={3} {...smart('wins')} />
       </Card>
 
-      <Card title="Notes">
-        <SmartField
-          label="Anything else"
-          value={draft.notes}
-          onChange={(v) => set('notes', v)}
-          placeholder="How the day went, what you noticed"
-          rows={3}
-          {...smart('notes')}
-        />
-      </Card>
+      {/* My intention and Notes were cut (Dec 5, 2026). Old days that used them still show what was written. */}
+      {(draft.focus || draft.notes) && (
+        <Card title="Logged before the update">
+          {draft.focus && <p className="card__hint">Intention: {draft.focus}</p>}
+          {draft.notes && <p className="card__hint">Notes: {draft.notes}</p>}
+        </Card>
+      )}
     </div>
   );
 }

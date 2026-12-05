@@ -30,7 +30,7 @@ export const CHECKIN_DEFAULTS: Record<CheckinId, Omit<ReminderInput, 'id'>> = {
   morning: {
     kind: 'checkin',
     title: 'Morning plan',
-    body: 'Set your focus for today.',
+    body: 'Check in and plan your day.',
     link: '/today',
     schedule: { type: 'daily', time: '06:30', days: ALL_DAYS },
     enabled: true,

@@ -39,8 +39,9 @@ export interface DailyLog extends BaseRecord {
   /** Free text: what kind of movement. */
   movementWhat: string;
   wins: string;
+  /** Old Notes box (cut Dec 5, 2026). Kept so old days still show it. */
   notes: string;
-  /** "My intention" for the day (shown under that label). */
+  /** Old "My intention" box (cut Dec 5, 2026). Kept so old days still show it. */
   focus: string;
   /**
    * Smart entry: the text each box had the last time Enter read it, by box
