@@ -1,7 +1,7 @@
 # Body By Devin: Trends tab (Dec 5, 2026)
 
 ## Decisions (Devin, Dec 5)
-- Chips at the top (Feel, Food, Move, Mind) jump to sections; each section is collapsible. Open/closed is remembered on the phone.
+- Chips at the top (Why, Feel, Food, Move, Mind) jump to sections; each section is collapsible. Open/closed is remembered on the phone.
 - Range toggle 7 / 30 / 90 days at the top, remembered on the phone.
 - Summary card on top ("This week" / "Last 30 days" / "Last 90 days"): up to 3 straight-talk lines, roughest first.
 - How I feel: good / okay / rough day counts per item (stacked bar plus counts).
@@ -33,3 +33,7 @@
 ## Built (Dec 5, 2026)
 - Movement: movePatterns.ts (+ test), MoveTrends.tsx; data layer got useWorkouts() (workouts collection).
 - src/features/trends/: feelPatterns.ts (+ test), FeelTrends.tsx, TrendsSummary.tsx, prefs.ts, TrendsScreen.tsx (rewritten), trends.css (added).
+
+## Next
+- Mind section once Mind logs (see trends-mind-handoff.md). Counts, ratings and labels only, never typed text.
+- Color scheme at the end (Devin has one in mind).
