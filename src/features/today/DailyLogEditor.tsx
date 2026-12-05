@@ -13,6 +13,7 @@ import { FoodCard } from '../food';
 import { fromOldSlider, HowIFeelCard, setBloat } from '../feel-better';
 import { useAutoSave, type SaveStatus } from './useAutoSave';
 import { SmartField } from '../smart-entry';
+import { SleepCard } from '../sleep/SleepCard';
 
 /** Just the editable fields of a saved log (falls back to blanks for anything missing). */
 function pickFields(log: DailyLog): DailyLogFields {
@@ -118,16 +119,21 @@ export function DailyLogEditor({
       </Card>
       )}
 
-      <Card title="Sleep" hint="Last night's sleep.">
-        <Stepper
-          label="Hours slept"
-          value={draft.sleepHours}
-          onChange={(v) => set('sleepHours', v)}
-          step={0.5}
-          max={24}
-          unit="hrs"
-        />
-      </Card>
+      {/* Sleep goal on: the Sleep card. Off: the plain hours box. */}
+      {isGoalOn(goals ?? null, PLANNED_GOAL_IDS.sleep) ? (
+        <SleepCard fields={draft} date={date} onChange={setMany} />
+      ) : (
+        <Card title="Sleep" hint="Last night's sleep.">
+          <Stepper
+            label="Hours slept"
+            value={draft.sleepHours}
+            onChange={(v) => set('sleepHours', v)}
+            step={0.5}
+            max={24}
+            unit="hrs"
+          />
+        </Card>
+      )}
 
       {/* Eat better goal on: quick-tap Food card. Off: the plain "What I ate" box. */}
       {isGoalOn(goals ?? null, PLANNED_GOAL_IDS.eatBetter) ? (

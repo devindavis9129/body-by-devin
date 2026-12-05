@@ -4,6 +4,7 @@ import type {
   DailyLogFields,
   FeelItemId,
   FeelUpdate,
+  SleepFactor,
   GutTag,
   Feeling,
   FollowUpKey,
@@ -44,6 +45,7 @@ import type {
   WorkoutRecord,
   ZoneId,
 } from './types';
+import { SLEEP_FACTOR_IDS } from './types';
 
 /** Bump this when the shape of stored records changes, and add a migration. */
 export const SCHEMA_VERSION = 13;
@@ -54,9 +56,15 @@ export const LOCAL_USER_ID = 'local-user';
 /** A common general starting point. Changeable in Settings. */
 export const DEFAULT_WATER_GOAL_CUPS = 8;
 
+/** CDC: adults need 7 or more hours. Changeable under the Sleep goal's Adjust. */
+export const DEFAULT_SLEEP_TARGET_HOURS = 7;
+
 export function emptyDailyLogFields(): DailyLogFields {
   return {
     sleepHours: null,
+    bedtime: '',
+    wakeTime: '',
+    sleepFactors: [],
     cpapHours: null,
     meals: '',
     waterCups: 0,
@@ -107,6 +115,11 @@ export function normalizeDailyLog(raw: Record<string, unknown>, userId: string):
     updatedAt: asString(raw.updatedAt) || now,
     date: asString(raw.date),
     sleepHours: asNumberOrNull(raw.sleepHours),
+    bedtime: asHHMM(raw.bedtime),
+    wakeTime: asHHMM(raw.wakeTime),
+    sleepFactors: Array.isArray(raw.sleepFactors)
+      ? [...new Set(raw.sleepFactors.filter((f): f is SleepFactor => SLEEP_FACTOR_IDS.includes(f as SleepFactor)))]
+      : [],
     cpapHours: asNumberOrNull(raw.cpapHours),
     meals: asString(raw.meals),
     waterCups: asNumberOrNull(raw.waterCups) ?? 0,
@@ -174,6 +187,9 @@ export function defaultSettings(userId: string): UserSettings {
     theme: 'system',
     feelItems: null,
     tutorialsSeen: {},
+    sleepTargetHours: DEFAULT_SLEEP_TARGET_HOURS,
+    sleepWakeBy: '',
+    sleepWindDownMin: 0,
   };
 }
 
@@ -194,7 +210,18 @@ export function normalizeSettings(raw: Record<string, unknown>, userId: string):
           Object.entries(raw.tutorialsSeen).filter((kv): kv is [string, string] => typeof kv[1] === 'string'),
         )
       : {},
+    sleepTargetHours: (() => {
+      const h = asNumberOrNull(raw.sleepTargetHours);
+      return h !== null && h >= 4 && h <= 12 ? h : base.sleepTargetHours;
+    })(),
+    sleepWakeBy: asHHMM(raw.sleepWakeBy),
+    sleepWindDownMin: [0, 30, 45, 60].includes(Number(raw.sleepWindDownMin)) ? Number(raw.sleepWindDownMin) : 0,
   };
+}
+
+/** "HH:MM" (24h) or ''. */
+function asHHMM(v: unknown): string {
+  return typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : '';
 }
 
 // ---------- Body Map ----------

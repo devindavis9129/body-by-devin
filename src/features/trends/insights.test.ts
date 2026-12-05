@@ -51,3 +51,15 @@ describe('findInsights', () => {
     expect(findInsights({ ...base, logs }, TODAY)).toEqual([]);
   });
 });
+
+describe('findInsights: sleep (Dec 5)', () => {
+  it('reads tapped sleep factors as "Nights with ..."', () => {
+    const logs = [];
+    for (let i = 0; i < 10; i++) {
+      const screens = i < 5;
+      logs.push({ ...(log(day(i), { sleep: screens ? 1 : 4 }) as object), bedtime: '23:00', wakeTime: '07:00', sleepHours: 8, sleepFactors: screens ? ['screens'] : [] } as never);
+    }
+    const out = findInsights({ ...base, logs }, TODAY);
+    expect(out.find((i) => i.key === 'sleep:screens>sleep')?.text).toBe('Nights with screens in bed, Sleep was rough 5 of 5 times. Otherwise, 0 of 5.');
+  });
+});

@@ -17,6 +17,8 @@ import { feelItem } from '../feel-better/items';
 import { TAG_LABELS } from '../food/food';
 import { bucket } from './feelPatterns';
 import { daysBefore } from './foodPatterns';
+import { SLEEP_FACTOR_IDS } from '../../data';
+import { allFactors, FACTOR_NOUNS, sleepLogged } from '../sleep/sleep';
 
 export const INSIGHT_DAYS = 90;
 /** Days needed on each side (with and without). */
@@ -36,8 +38,9 @@ export interface Insight {
 }
 
 interface Inputs {
-  logs: Pick<DailyLog, 'date' | 'feel' | 'gutTags' | 'feelUpdates' | 'mood' | 'stiffness' | 'bloat'>[];
-  meals: Pick<MealEntry, 'date' | 'tags' | 'portion'>[];
+  logs: (Pick<DailyLog, 'date' | 'feel' | 'gutTags' | 'feelUpdates' | 'mood' | 'stiffness' | 'bloat'> &
+    Partial<Pick<DailyLog, 'bedtime' | 'wakeTime' | 'sleepHours' | 'sleepFactors'>>)[];
+  meals: (Pick<MealEntry, 'date' | 'tags' | 'portion'> & Partial<Pick<MealEntry, 'slot' | 'createdAt'>>)[];
   movement: Pick<MovementEntry, 'date' | 'type' | 'minutes'>[];
   runs: Pick<RunSession, 'date'>[];
   water: Pick<WaterDay, 'date' | 'entries'>[];
@@ -46,6 +49,8 @@ interface Inputs {
   mind: Pick<MindSession, 'date'>[];
   /** Movement counts as known on days with no entries only when movement is a goal or ever logged. */
   movementTracked: boolean;
+  /** Sleep goal's hours target, or null when the goal is off. Added Dec 5, 2026. */
+  sleepTarget?: number | null;
 }
 
 /** A thing you did (or not) on a day. undefined = not known that day, so it's left out. */
@@ -53,6 +58,8 @@ interface Factor {
   id: string;
   /** "dairy" -> "Days with dairy" / "The day after dairy". */
   noun: string;
+  /** Sleep factors read "Nights with ..." (logged on the day you woke up). */
+  night?: boolean;
   on: (date: string) => boolean | undefined;
   /** Which outcomes to check, and on which day: 0 = same day, 1 = next day. */
   checks: { item: FeelItemId; lag: 0 | 1 }[];
@@ -169,6 +176,40 @@ function buildFactors(x: Inputs): Factor[] {
       checks: (['energy', 'mood', 'stress', 'focus', 'motivation'] as FeelItemId[]).map((item) => ({ item, lag: 0 })),
     });
   }
+  // Sleep goal (Dec 5, 2026): what got in the way, checked against that morning's sleep and the day after waking.
+  const nightLogs = x.logs.filter((l) => sleepLogged({ bedtime: l.bedtime ?? '', wakeTime: l.wakeTime ?? '', sleepHours: l.sleepHours ?? null, feel: l.feel }));
+  if (nightLogs.length) {
+    const byDay = new Map(nightLogs.map((l) => [l.date, l]));
+    const mealsFull = x.meals.map((m) => ({ date: m.date, tags: m.tags, slot: m.slot ?? 'snack', createdAt: m.createdAt ?? `${m.date}T12:00:00` }));
+    for (const f of SLEEP_FACTOR_IDS) {
+      factors.push({
+        id: `sleep:${f}`,
+        noun: FACTOR_NOUNS[f],
+        night: true,
+        on: (d) => {
+          const l = byDay.get(d);
+          return l ? allFactors({ date: d, sleepFactors: l.sleepFactors ?? [] }, mealsFull).includes(f) : undefined;
+        },
+        checks: [
+          { item: 'sleep', lag: 0 },
+          { item: 'energy', lag: 0 },
+        ],
+      });
+    }
+    if (x.sleepTarget) {
+      const target = x.sleepTarget;
+      factors.push({
+        id: 'sleep:short',
+        noun: `under ${target} hours of sleep`,
+        night: true,
+        on: (d) => {
+          const h = byDay.get(d)?.sleepHours;
+          return h === undefined || h === null ? undefined : h < target;
+        },
+        checks: (['energy', 'mood', 'stress', 'focus'] as FeelItemId[]).map((item) => ({ item, lag: 0 })),
+      });
+    }
+  }
   if (x.mind.length) {
     // Next day only: skills get used on rough days, so same-day would just show that.
     factors.push({
@@ -211,7 +252,7 @@ export function findInsights(x: Inputs, today: string): Insight[] {
       if (Math.abs(diff) < MIN_GAP) continue;
 
       const name = feelItem(item).name;
-      const lead = lag === 1 ? `The day after ${f.noun}` : `Days with ${f.noun}`;
+      const lead = lag === 1 ? `The day after ${f.noun}` : f.night ? `Nights with ${f.noun}` : `Days with ${f.noun}`;
       const text = `${lead}, ${name} was rough ${withF.rough} of ${withF.n} times. Otherwise, ${without.rough} of ${without.n}.`;
       const insight: Insight = {
         text,

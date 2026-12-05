@@ -6,6 +6,7 @@ import { ScoreChips } from './ScoreChips';
 import { FeelItemsEditor } from './FeelItemsEditor';
 import { MindSuggest } from './MindSuggest';
 import { todayISO } from '../../lib/dates';
+import { isGoalOn, PLANNED_GOAL_IDS, useGoals } from '../goals';
 import './feel-better.css';
 
 const timeLabel = (iso: string) =>
@@ -30,7 +31,11 @@ export function HowIFeelCard({
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
 
-  const items = feelItemsOrDefault(settings?.feelItems);
+  const goals = useGoals();
+  // The Sleep goal's card asks how you slept, so Sleep leaves this card while it's on.
+  const sleepGoal = isGoalOn(goals ?? null, PLANNED_GOAL_IDS.sleep);
+  const allItems = feelItemsOrDefault(settings?.feelItems);
+  const items = allItems.filter((id) => !(sleepGoal && id === 'sleep'));
   const { scores, gutTags } = firstLog(fields);
   const logged = items.some((id) => scores[id]);
   const saveItems = (next: FeelItemId[]) => void data.updateSettings({ feelItems: next });
@@ -62,7 +67,7 @@ export function HowIFeelCard({
         </button>
       </div>
 
-      {open && editing && <FeelItemsEditor items={items} onChange={saveItems} />}
+      {open && editing && <FeelItemsEditor items={allItems} onChange={saveItems} />}
 
       {open && !editing && (
         <div>

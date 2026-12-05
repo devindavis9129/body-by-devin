@@ -8,7 +8,7 @@
  * `rules` is how the app must handle the source, in plain words.
  */
 
-export type SourceCategory = 'movement' | 'food' | 'digestion' | 'mindset';
+export type SourceCategory = 'movement' | 'food' | 'digestion' | 'sleep' | 'mindset';
 
 export interface TrustedSource {
   id: string;
@@ -152,6 +152,44 @@ export const SOURCES = [
     use: 'Habit tips (eat slowly, sit down, limit gum/fizzy drinks/straws), common trigger foods, when to see a doctor',
     rules: `${READ_ONLY} Its doctor list powers src/content/guardrails.ts.`,
     lastChecked: '2026-12-03',
+  },
+
+  // ---------- Sleep (added Dec 5, 2026) ----------
+  {
+    id: 'cdc-sleep',
+    name: 'CDC, "About Sleep"',
+    shortName: 'CDC',
+    url: 'https://www.cdc.gov/sleep/about/',
+    category: 'sleep',
+    canFetchData: false,
+    license: 'US gov, cite it. Use its "talk to a provider" line as an in-app guardrail',
+    use: 'Adult target (7+ hours), sleep habits, signs of poor sleep quality, when to talk to a provider. Added Dec 5',
+    rules: `${READ_ONLY} Its provider line is shown under the sleep tips.`,
+    lastChecked: '2026-12-05',
+  },
+  {
+    id: 'aasm-sleep',
+    name: 'AASM, "Healthy Sleep Habits"',
+    shortName: 'AASM',
+    url: 'https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/',
+    category: 'sleep',
+    canFetchData: false,
+    license: "Read only. Paraphrase and link, don't copy",
+    use: 'The 14 healthy sleep habits behind "Have you tried?" (steady wake time, get up after 20 min awake, screens off 30 min before bed, etc.); notes habits are a core part of CBT-I. Added Dec 5',
+    rules: READ_ONLY,
+    lastChecked: '2026-12-05',
+  },
+  {
+    id: 'cdc-niosh-sleep',
+    name: 'CDC NIOSH, "Improve Sleep"',
+    shortName: 'CDC NIOSH',
+    url: 'https://www.cdc.gov/niosh/blogs/2020/sleep.html',
+    category: 'sleep',
+    canFetchData: false,
+    license: 'US gov, cite it',
+    use: 'Morning bright light tip. Added Dec 5',
+    rules: READ_ONLY,
+    lastChecked: '2026-12-05',
   },
 
   // ---------- Mindset ----------

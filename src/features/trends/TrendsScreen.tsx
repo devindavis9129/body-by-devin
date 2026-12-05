@@ -1,5 +1,5 @@
 // Trends tab. Range toggle (7 / 30 / 90 days), a short summary on top, then
-// collapsible sections you can jump to with the chips: Feel, Food, Move, Mind.
+// collapsible sections you can jump to with the chips: Feel, Sleep, Food, Move, Mind.
 import { useEffect, type ReactNode } from 'react';
 import { useDailyLogs, useMealEntries } from '../../data';
 import { PageHeader } from '../../ui/PageHeader';
@@ -9,6 +9,7 @@ import { FeelTrends } from './FeelTrends';
 import { FoodTrends } from './FoodTrends';
 import { InsightTrends } from './InsightTrends';
 import { MindTrends } from './MindTrends';
+import { SleepTrends } from './SleepTrends';
 import { MoveTrends } from './MoveTrends';
 import { TrendsSummary } from './TrendsSummary';
 import { RANGES } from './feelPatterns';
@@ -19,6 +20,7 @@ import './trendsTheme.css';
 const SECTIONS: { id: SectionId; label: string; title: string }[] = [
   { id: 'why', label: 'Why', title: 'Worth noticing' },
   { id: 'feel', label: 'Feel', title: 'How you felt' },
+  { id: 'sleep', label: 'Sleep', title: 'Sleep' },
   { id: 'food', label: 'Food', title: 'Food' },
   { id: 'move', label: 'Move', title: 'Movement' },
   { id: 'mind', label: 'Mind', title: 'Mind' },
@@ -69,6 +71,12 @@ export function TrendsScreen() {
     ) : (
       <Hint>Turn on Eat better in Settings, Your goals, then log meals on Today. Patterns show up here.</Hint>
     ),
+    sleep:
+      isGoalOn(goals ?? null, PLANNED_GOAL_IDS.sleep) || (logs ?? []).some((l) => l.bedtime || l.wakeTime) ? (
+        <SleepTrends range={range} />
+      ) : (
+        <Hint>Turn on Sleep better in Settings, Your goals, then log bedtime and wake time on Today.</Hint>
+      ),
     move: <MoveTrends range={range} />,
     mind: <MindTrends range={range} />,
   };

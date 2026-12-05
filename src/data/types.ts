@@ -27,8 +27,13 @@ export type Rating = 1 | 2 | 3 | 4 | 5;
 /** One day's log. There is at most one per user per date. */
 export interface DailyLog extends BaseRecord {
   date: ISODate;
-  /** Total hours slept. */
+  /** Total hours slept. With the Sleep goal on, worked out from bedtime and wake time. */
   sleepHours: number | null;
+  /** Sleep goal: when you went to bed last night and woke up today, "HH:MM" 24h. '' = not set. Added Dec 5, 2026. */
+  bedtime: string;
+  wakeTime: string;
+  /** Sleep goal: what might have affected last night's sleep. */
+  sleepFactors: SleepFactor[];
   /** No longer shown in the app (removed Dec 2026). Kept so older logs and backups still load. */
   cpapHours: number | null;
   /** Free text: what I ate today. */
@@ -64,6 +69,10 @@ export interface DailyLog extends BaseRecord {
   /** "Something changed?" entries, oldest first. The day's first log stays as is. */
   feelUpdates: FeelUpdate[];
 }
+
+/** Things that might have affected a night's sleep (Sleep goal, src/features/sleep). */
+export type SleepFactor = 'caffeine' | 'alcohol' | 'screens' | 'ate-late' | 'stressed' | 'pain' | 'woke-up';
+export const SLEEP_FACTOR_IDS: SleepFactor[] = ['caffeine', 'alcohol', 'screens', 'ate-late', 'stressed', 'pain', 'woke-up'];
 
 // ---------- How I feel (written by src/features/feel-better) ----------
 
@@ -101,6 +110,10 @@ export interface UserSettings extends BaseRecord {
   feelItems: FeelItemId[] | null;
   /** First-time tab tutorials already seen: tutorial id -> ISO time. */
   tutorialsSeen: Record<string, string>;
+  /** Sleep goal (Dec 5, 2026): hours to aim for, optional "wake by" time ("HH:MM" or ''), wind-down reminder minutes before bed (0 = off). */
+  sleepTargetHours: number;
+  sleepWakeBy: string;
+  sleepWindDownMin: number;
 }
 
 /** The settings a screen can change. */

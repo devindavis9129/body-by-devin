@@ -8,6 +8,7 @@ import {
   useRunSessions,
   useWaterDays,
   useWaterSettings,
+  useSettings,
 } from '../../data';
 import { todayISO } from '../../lib/dates';
 import { isGoalOn, PLANNED_GOAL_IDS, useGoals } from '../goals';
@@ -23,6 +24,7 @@ export function useInsights(): Insight[] | undefined {
   const waterSettings = useWaterSettings();
   const mind = useMindSessions();
   const goals = useGoals();
+  const settings = useSettings();
   const today = todayISO();
 
   return useMemo(() => {
@@ -41,8 +43,9 @@ export function useInsights(): Insight[] | undefined {
         waterGoalMl: waterOn ? toMl(s.cupSize, s.unit) * s.goalCups : null,
         mind,
         movementTracked: isGoalOn(goals, PLANNED_GOAL_IDS.moveMore) || movement.length > 0,
+        sleepTarget: isGoalOn(goals, PLANNED_GOAL_IDS.sleep) ? (settings?.sleepTargetHours ?? 7) : null,
       },
       today,
     );
-  }, [logs, meals, movement, runs, water, waterSettings, mind, goals, today]);
+  }, [logs, meals, movement, runs, water, waterSettings, mind, goals, settings, today]);
 }

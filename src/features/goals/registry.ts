@@ -40,6 +40,8 @@ export const PLANNED_GOAL_IDS = {
   feelBetter: 'feel-better',
   // Mind tab nudges (How I feel suggests a skill on rough days). The Mind tab itself always shows.
   copingSkills: 'coping-skills',
+  // Sleep card on Today (Dec 5, 2026). Takes the Sleep item out of How I feel while it's on.
+  sleep: 'sleep',
 } as const;
 
 /** For tests only. */

@@ -23,6 +23,13 @@ Every feature chat pulls health and fitness facts from this list. Anything not o
 |---|---|---|---|
 | NIDDK (NIH), "Gas in the Digestive Tract" | Habit tips (eat slowly, sit down, limit gum/fizzy drinks/straws), common trigger foods, when to see a doctor | No | US gov, cite it. Use its "talk to a doctor if..." list as an in-app guardrail |
 
+## Sleep
+| Source | Use | Can the app pull data? | License / rules |
+|---|---|---|---|
+| CDC, "About Sleep" (cdc.gov/sleep) | Adult target (7+ hours), sleep habits, signs of poor sleep quality, when to talk to a provider. Added Dec 5 | No | US gov, cite it. Use its "talk to a provider" line as an in-app guardrail |
+| AASM, "Healthy Sleep Habits" (sleepeducation.org) | The 14 healthy sleep habits behind "Have you tried?" (steady wake time, get up after 20 min awake, screens off 30 min before bed, etc.); notes habits are a core part of CBT-I. Added Dec 5 | No | Read only. Paraphrase and link, don't copy |
+| CDC NIOSH, "Improve Sleep" (cdc.gov/niosh) | Morning bright light tip. Added Dec 5 | No | US gov, cite it |
+
 ## Mindset
 | Source | Use | Can the app pull data? | License / rules |
 |---|---|---|---|
