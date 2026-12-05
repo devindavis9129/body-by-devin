@@ -32,6 +32,11 @@ The Food tab: starter recipes, saved meals, and anti-bloat habits. The Food card
 - src/features/food/: recipes.ts, FoodHome.tsx, RecipeScreen.tsx, SavedMealsScreen.tsx, food-tab.css, recipes.test.ts; data.ts adds updateSavedMeal() and setAvoid(); manifest.tsx routes /food, /food/saved, /food/r/:id.
 - foodPrefs.avoid added (old settings default to none).
 
+## Batch 2 (Dec 5, 2026): 19 recipes now
+- Added 7 from NHLBI, same rules and credit: Turkey Club Burger, Red Beans and Rice, Homemade Turkey Soup (lunch); Baked Tilapia With Tomatoes, Spicy Southern Barbecued Chicken, Chicken Chile Stew (dinner); Vietnamese Fresh Spring Rolls (snack).
+- Now: breakfast 3, lunch 6, dinner 6, snack 4.
+- Protein: NHLBI numbers; Turkey Soup doesn't list protein (null). Spring rolls are 3 g, so the tip suggests adding protein.
+
 ## Next
-- More recipes from the NHLBI list (54 total). Swaps on the bench: Turkey Club Burger, Homemade Turkey Soup, Baked Tilapia with Tomatoes, Spicy Southern Barbecued Chicken, Red Beans and Rice, Vietnamese Fresh Spring Rolls, Chicken Chile Stew.
+- More from the NHLBI list (54 total) if wanted. Breakfast is the thinnest; NHLBI has few true breakfasts (Apple Coffee Cake is the main one).
 - Maybe: favorite recipes, a grocery list.

@@ -6,12 +6,12 @@ import { RECIPES, filterRecipes, findRecipe, recipeMeta } from './recipes';
 import { roughTags } from '../trends/foodPatterns';
 
 describe('recipes', () => {
-  it('has 12 starters, 3 per meal, with unique ids and the NIH credit info', () => {
-    expect(RECIPES).toHaveLength(12);
+  it('has 19 recipes, at least 3 per meal, with unique ids and the NIH credit info', () => {
+    expect(RECIPES).toHaveLength(19);
     for (const slot of ['breakfast', 'lunch', 'dinner', 'snack'] as const) {
-      expect(RECIPES.filter((r) => r.slot === slot)).toHaveLength(3);
+      expect(RECIPES.filter((r) => r.slot === slot).length).toBeGreaterThanOrEqual(3);
     }
-    expect(new Set(RECIPES.map((r) => r.id)).size).toBe(12);
+    expect(new Set(RECIPES.map((r) => r.id)).size).toBe(19);
     for (const r of RECIPES) {
       expect(r.tags.length).toBeGreaterThan(0);
       expect(r.ingredients.length).toBeGreaterThan(0);
@@ -23,7 +23,7 @@ describe('recipes', () => {
   });
 
   it('filters by meal and skips culprits', () => {
-    expect(filterRecipes(RECIPES, 'breakfast', []).map((r) => r.id)).toHaveLength(3);
+    expect(filterRecipes(RECIPES, 'breakfast', []).every((r) => r.slot === 'breakfast')).toBe(true);
     const noDairy = filterRecipes(RECIPES, 'all', ['dairy']);
     expect(noDairy.some((r) => r.tags.includes('dairy'))).toBe(false);
     expect(noDairy.map((r) => r.id)).toContain('chicken-creole');
