@@ -8,6 +8,7 @@ import { BodyMap } from '../bodymap';
 import { QuoteCard, quoteStore, useDailyQuotePrefs } from '../daily-quote';
 import { isGoalOn, PLANNED_GOAL_IDS, useGoals } from '../goals';
 import { WaterRow } from '../water';
+import { DueBanner } from '../reminders';
 import { DailyLogEditor, SaveIndicator } from './DailyLogEditor';
 import type { SaveStatus } from './useAutoSave';
 
@@ -59,6 +60,7 @@ export function TodayScreen() {
           </>
         }
       />
+      <DueBanner />
       {/* `sample` shows fake training colors until the workout check-in feature exists. */}
       <div className="today-bodymap">
         <BodyMap userId={data.getUserId()} sample />

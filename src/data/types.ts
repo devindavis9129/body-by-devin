@@ -428,6 +428,48 @@ export interface FoodPrefsRecord extends BaseRecord {
   avoid: FoodTag[];
 }
 
+// ---------- Reminders (written by src/features/reminders) ----------
+
+export type ReminderKind = 'checkin' | 'custom' | 'followup';
+/** Daily: "HH:MM" (24h) on picked weekdays (0 = Sunday). Once: an ISO timestamp. */
+export type ReminderSchedule =
+  | { type: 'daily'; time: string; days: number[] }
+  | { type: 'once'; at: string };
+
+/** One reminder: a check-in, one the user made, or a check-back from another feature. */
+export interface Reminder extends BaseRecord {
+  kind: ReminderKind;
+  title: string;
+  body: string;
+  /** In-app route it opens, e.g. "/today". '' = none. */
+  link: string;
+  schedule: ReminderSchedule;
+  enabled: boolean;
+  /** Keep nudging until it's marked done (uses the "Bug me" settings). */
+  bugMe: boolean;
+  /** Where it came from, e.g. "mind:solve-it". '' for check-ins and custom ones. */
+  source: string;
+}
+
+export type ReminderStatus = 'done' | 'skipped' | 'snoozed';
+
+/** What happened to one go of a reminder. id `<userId>:<reminderId>:<occurrence>`. */
+export interface ReminderLogEntry extends BaseRecord {
+  reminderId: string;
+  /** The local date for daily reminders, "once" for one-time ones. */
+  occurrence: string;
+  status: ReminderStatus;
+  /** When a snoozed reminder comes back. */
+  snoozeUntil: string | null;
+}
+
+/** "Bug me" settings. One per user (id `reminderPrefs:<userId>`). */
+export interface ReminderPrefsRecord extends BaseRecord {
+  nagEveryMin: number;
+  /** Total nudges, counting the first one. */
+  nagMaxTimes: number;
+}
+
 /** The shape of an exported backup file. */
 export interface BackupFile {
   app: 'body-by-devin';
@@ -468,6 +510,10 @@ export interface BackupFile {
     mindSessions: MindSession[];
     /** Added in schema version 12. Older backups keep the journal on the device. */
     journalEntries: JournalEntry[];
+    /** Added in schema version 13. Older backups keep reminders on the device. */
+    reminders: Reminder[];
+    reminderLog: ReminderLogEntry[];
+    reminderPrefs: ReminderPrefsRecord[];
   };
 }
 
@@ -509,4 +555,7 @@ export type CollectionName =
   | 'runSessions'
   | 'mindPrefs'
   | 'mindSessions'
-  | 'journalEntries';
+  | 'journalEntries'
+  | 'reminders'
+  | 'reminderLog'
+  | 'reminderPrefs';

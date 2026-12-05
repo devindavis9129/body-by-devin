@@ -79,7 +79,7 @@ describe('backup', () => {
 
     const b = makeStore();
     await b.saveDailyLog('2025-01-01', { notes: 'will be replaced' });
-    expect(await b.importAll(file)).toEqual({ dailyLogs: 1, bodyCheckIns: 0, workouts: 0, quoteDays: 0, quoteFavorites: 0, goals: 0, waterDays: 0, spotCheckIns: 0, movementEntries: 0, mealEntries: 0, savedWorkouts: 0, runSessions: 0, mindSessions: 0, journalEntries: 0 });
+    expect(await b.importAll(file)).toEqual({ dailyLogs: 1, bodyCheckIns: 0, workouts: 0, quoteDays: 0, quoteFavorites: 0, goals: 0, waterDays: 0, spotCheckIns: 0, movementEntries: 0, mealEntries: 0, savedWorkouts: 0, runSessions: 0, mindSessions: 0, journalEntries: 0, reminders: 0 });
     const logs = await b.listDailyLogs();
     expect(logs).toHaveLength(1);
     expect(logs[0]).toMatchObject({ date: '2026-12-01', sleepHours: 6.5, cpapHours: 5, bloat: 2, focus: 'Walk' });
@@ -144,6 +144,9 @@ describe('upgrades', () => {
       'quoteDays',
       'quoteFavorites',
       'quotePrefs',
+      'reminderLog',
+      'reminderPrefs',
+      'reminders',
       'runSessions',
       'savedWorkouts',
       'settings',
@@ -192,13 +195,13 @@ describe('body map', () => {
     const a = makeStore();
     await a.saveBodyCheckIn(entry('neck', { feel: { pain: 'moderate' }, followUps: { kind: 1 } }));
     const file = JSON.parse(JSON.stringify(await a.exportAll()));
-    expect(file.schemaVersion).toBe(12);
+    expect(file.schemaVersion).toBe(13);
     file.data.workouts = [
       { id: 'w1', userId: 'x', date: '2026-12-01', zones: ['hips', 'not-a-zone'], source: 'manual' },
       { id: 'w2', date: 'bad', zones: ['hips'] },
     ];
     const b = makeStore();
-    expect(await b.importAll(file)).toEqual({ dailyLogs: 0, bodyCheckIns: 1, workouts: 1, quoteDays: 0, quoteFavorites: 0, goals: 0, waterDays: 0, spotCheckIns: 0, movementEntries: 0, mealEntries: 0, savedWorkouts: 0, runSessions: 0, mindSessions: 0, journalEntries: 0 });
+    expect(await b.importAll(file)).toEqual({ dailyLogs: 0, bodyCheckIns: 1, workouts: 1, quoteDays: 0, quoteFavorites: 0, goals: 0, waterDays: 0, spotCheckIns: 0, movementEntries: 0, mealEntries: 0, savedWorkouts: 0, runSessions: 0, mindSessions: 0, journalEntries: 0, reminders: 0 });
     expect((await b.getBodyCheckIns('2026-12-03'))[0]).toMatchObject({ feel: { pain: 'moderate' }, followUps: { kind: 1 } });
     expect(await b.listWorkouts('2026-11-01')).toEqual([
       expect.objectContaining({ id: 'w1', userId: 'local-user', zones: ['hips'] }),
@@ -209,7 +212,7 @@ describe('body map', () => {
     const s = makeStore();
     await s.saveBodyCheckIn(entry('neck'));
     const old = { app: 'body-by-devin', backupVersion: 1, schemaVersion: 1, data: { dailyLogs: [], settings: [] } };
-    expect(await s.importAll(old)).toEqual({ dailyLogs: 0, bodyCheckIns: 0, workouts: 0, quoteDays: 0, quoteFavorites: 0, goals: 0, waterDays: 0, spotCheckIns: 0, movementEntries: 0, mealEntries: 0, savedWorkouts: 0, runSessions: 0, mindSessions: 0, journalEntries: 0 });
+    expect(await s.importAll(old)).toEqual({ dailyLogs: 0, bodyCheckIns: 0, workouts: 0, quoteDays: 0, quoteFavorites: 0, goals: 0, waterDays: 0, spotCheckIns: 0, movementEntries: 0, mealEntries: 0, savedWorkouts: 0, runSessions: 0, mindSessions: 0, journalEntries: 0, reminders: 0 });
   });
 });
 
@@ -269,7 +272,7 @@ describe('daily quote', () => {
     await s.saveQuoteDay({ date: '2026-12-01', quoteId: 'a', skips: 2 });
     await s.setQuoteFavorite('a', true);
     const backup = await s.exportAll();
-    expect(backup.schemaVersion).toBe(12);
+    expect(backup.schemaVersion).toBe(13);
 
     const t = makeStore('new-user');
     const counts = await t.importAll(backup);
@@ -470,5 +473,33 @@ describe('journal', () => {
     expect(await a.listJournalEntries()).toHaveLength(1);
     const b = makeStore('other-user');
     expect(await b.importAll(file)).toMatchObject({ journalEntries: 2 });
+  });
+});
+
+describe('reminders', () => {
+  it('saves reminders, tracks each go, keeps settings, and backs them up', async () => {
+    const a = makeStore();
+    await expect(
+      a.saveReminder({ kind: 'custom', title: '  ', body: '', link: '', schedule: { type: 'daily', time: '07:00', days: [1] }, enabled: true, bugMe: true, source: '' }),
+    ).rejects.toThrow();
+    const r = await a.saveReminder({
+      id: 'local-user:checkin:morning',
+      kind: 'checkin', title: 'Morning plan', body: 'Set your focus.', link: '/today',
+      schedule: { type: 'daily', time: '06:30', days: [0, 1, 2, 3, 4, 5, 6] }, enabled: true, bugMe: true, source: '',
+    });
+    expect(r.id).toBe('local-user:checkin:morning');
+    await a.setReminderStatus(r.id, '2026-12-05', 'snoozed', '2026-12-05T12:00:00.000Z');
+    await a.setReminderStatus(r.id, '2026-12-05', 'done');
+    const log = await a.listReminderLog();
+    expect(log).toHaveLength(1);
+    expect(log[0]).toMatchObject({ status: 'done', snoozeUntil: null });
+    expect((await a.saveReminderPrefs({ nagEveryMin: 1000 })).nagEveryMin).toBe(120);
+    const file = JSON.parse(JSON.stringify(await a.exportAll()));
+    await a.deleteReminder(r.id);
+    expect(await a.listReminders()).toHaveLength(0);
+    expect(await a.listReminderLog()).toHaveLength(0);
+    const b = makeStore('other-user');
+    expect(await b.importAll(file)).toMatchObject({ reminders: 1 });
+    expect((await b.getReminderPrefs())?.nagEveryMin).toBe(120);
   });
 });

@@ -21,6 +21,10 @@ import type {
   MindSession,
   MindHelped,
   JournalEntry,
+  Reminder,
+  ReminderLogEntry,
+  ReminderPrefsRecord,
+  ReminderStatus,
   MealEntry,
   MealFeel,
   FoodPrefsRecord,
@@ -45,6 +49,7 @@ export interface ImportCounts {
   runSessions: number;
   mindSessions: number;
   journalEntries: number;
+  reminders: number;
 }
 
 /**
@@ -55,6 +60,9 @@ export interface ImportCounts {
  * cloud database with logins later, write another class that implements
  * DataStore and swap it in ./index.ts. No screens need to change.
  */
+/** What it takes to save a reminder. Pass `id` to replace one (or to create one with a fixed id). */
+export type ReminderInput = Pick<Reminder, 'kind' | 'title' | 'body' | 'link' | 'schedule' | 'enabled' | 'bugMe' | 'source'> & { id?: string };
+
 /** What it takes to log a meal. */
 export type NewMealEntry = Pick<MealEntry, 'date' | 'slot' | 'name' | 'tags' | 'portion' | 'proteinGrams' | 'feel'>;
 
@@ -187,6 +195,17 @@ export interface DataStore {
   getFoodPrefs(): Promise<FoodPrefsRecord | undefined>;
   /** Change some food settings; the rest are kept. */
   saveFoodPrefs(p: Partial<Pick<FoodPrefsRecord, 'savedMeals' | 'open' | 'avoid'>>): Promise<FoodPrefsRecord>;
+
+  // Reminders
+  listReminders(): Promise<Reminder[]>;
+  saveReminder(r: ReminderInput): Promise<Reminder>;
+  deleteReminder(id: string): Promise<void>;
+  /** What happened to each go of each reminder. */
+  listReminderLog(): Promise<ReminderLogEntry[]>;
+  /** Mark one go done, skipped, or snoozed until a time. */
+  setReminderStatus(reminderId: string, occurrence: string, status: ReminderStatus, snoozeUntil?: string | null): Promise<void>;
+  getReminderPrefs(): Promise<ReminderPrefsRecord | undefined>;
+  saveReminderPrefs(p: Partial<Pick<ReminderPrefsRecord, 'nagEveryMin' | 'nagMaxTimes'>>): Promise<ReminderPrefsRecord>;
 
   // Cache for outside sources (used by src/services, never by screens)
   getCached<T>(key: string): Promise<CachedRecord<T> | undefined>;

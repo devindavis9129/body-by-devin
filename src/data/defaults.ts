@@ -25,6 +25,10 @@ import type {
   MindDetails,
   LifeMap,
   JournalEntry,
+  Reminder,
+  ReminderLogEntry,
+  ReminderPrefsRecord,
+  ReminderSchedule,
   MealEntry,
   MealFeel,
   SavedMeal,
@@ -41,7 +45,7 @@ import type {
 } from './types';
 
 /** Bump this when the shape of stored records changes, and add a migration. */
-export const SCHEMA_VERSION = 12;
+export const SCHEMA_VERSION = 13;
 
 /** The only user for now. Replaced by a real account id once logins exist. */
 export const LOCAL_USER_ID = 'local-user';
@@ -826,5 +830,90 @@ export function normalizeFoodPrefs(raw: Record<string, unknown>, userId: string)
     savedMeals,
     open: raw.open === true,
     avoid: listOf(FOOD_TAGS, raw.avoid),
+  };
+}
+
+// ---------- Reminders ----------
+
+export const reminderPrefsId = (userId: string) => `reminderPrefs:${userId}`;
+export const reminderLogId = (userId: string, reminderId: string, occurrence: string) =>
+  `${userId}:${reminderId}:${occurrence}`;
+
+const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+function normalizeSchedule(raw: unknown): ReminderSchedule | null {
+  if (!isRecord(raw)) return null;
+  if (raw.type === 'once') {
+    const at = asString(raw.at);
+    return Number.isNaN(new Date(at).getTime()) ? null : { type: 'once', at };
+  }
+  const time = asString(raw.time);
+  if (!HM.test(time)) return null;
+  const days = Array.isArray(raw.days)
+    ? [...new Set(raw.days.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6))].sort()
+    : [0, 1, 2, 3, 4, 5, 6];
+  return { type: 'daily', time, days };
+}
+
+/** Clean up a reminder. Returns null if it can't be used. */
+export function normalizeReminder(raw: Record<string, unknown>, userId: string): Reminder | null {
+  const title = asString(raw.title).trim().slice(0, 80);
+  const schedule = normalizeSchedule(raw.schedule);
+  if (!title || !schedule) return null;
+  const now = new Date().toISOString();
+  const kind = raw.kind === 'checkin' || raw.kind === 'followup' ? raw.kind : 'custom';
+  const link = asString(raw.link);
+  return {
+    id: asString(raw.id) || newId(),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    kind,
+    title,
+    body: asString(raw.body).slice(0, 300),
+    link: link.startsWith('/') ? link.slice(0, 200) : '',
+    schedule,
+    enabled: raw.enabled !== false,
+    bugMe: raw.bugMe !== false,
+    source: asString(raw.source).slice(0, 60),
+  };
+}
+
+/** Clean up a reminder log entry. Returns null if it can't be used. */
+export function normalizeReminderLogEntry(raw: Record<string, unknown>, userId: string): ReminderLogEntry | null {
+  const reminderId = asString(raw.reminderId);
+  const occurrence = asString(raw.occurrence);
+  const status = raw.status === 'done' || raw.status === 'skipped' || raw.status === 'snoozed' ? raw.status : null;
+  if (!reminderId || !occurrence || !status) return null;
+  const snooze = asString(raw.snoozeUntil);
+  const now = new Date().toISOString();
+  return {
+    id: reminderLogId(userId, reminderId, occurrence),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    reminderId,
+    occurrence,
+    status,
+    snoozeUntil: status === 'snoozed' && !Number.isNaN(new Date(snooze).getTime()) ? snooze : null,
+  };
+}
+
+export const DEFAULT_NAG_EVERY_MIN = 15;
+export const DEFAULT_NAG_MAX_TIMES = 4;
+
+const clampInt = (v: unknown, lo: number, hi: number, fallback: number) =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : fallback;
+
+/** Clean up "Bug me" settings. */
+export function normalizeReminderPrefs(raw: Record<string, unknown>, userId: string): ReminderPrefsRecord {
+  const now = new Date().toISOString();
+  return {
+    id: reminderPrefsId(userId),
+    userId,
+    createdAt: asString(raw.createdAt) || now,
+    updatedAt: asString(raw.updatedAt) || now,
+    nagEveryMin: clampInt(raw.nagEveryMin, 5, 120, DEFAULT_NAG_EVERY_MIN),
+    nagMaxTimes: clampInt(raw.nagMaxTimes, 1, 10, DEFAULT_NAG_MAX_TIMES),
   };
 }

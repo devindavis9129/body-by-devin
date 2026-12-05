@@ -15,6 +15,9 @@ import type {
   MindPrefsRecord,
   MindSession,
   JournalEntry,
+  Reminder,
+  ReminderLogEntry,
+  ReminderPrefsRecord,
   MealEntry,
   FoodPrefsRecord,
 } from './types';
@@ -37,6 +40,9 @@ const loaders = {
   journalEntries: () => data.listJournalEntries(),
   mealEntries: () => data.listMealEntries(),
   foodPrefs: async () => (await data.getFoodPrefs()) ?? null,
+  reminders: () => data.listReminders(),
+  reminderLog: () => data.listReminderLog(),
+  reminderPrefs: async () => (await data.getReminderPrefs()) ?? null,
 } satisfies Partial<Record<CollectionName, () => Promise<unknown>>>;
 
 type LiveCollection = keyof typeof loaders;
@@ -140,4 +146,19 @@ export function useMindSessions(): MindSession[] | undefined {
 /** Journal entries, newest first. undefined while loading. */
 export function useJournalEntries(): JournalEntry[] | undefined {
   return useLive('journalEntries');
+}
+
+/** All reminders, oldest first. undefined while loading. */
+export function useReminders(): Reminder[] | undefined {
+  return useLive('reminders');
+}
+
+/** What happened to each go of each reminder. undefined while loading. */
+export function useReminderLog(): ReminderLogEntry[] | undefined {
+  return useLive('reminderLog');
+}
+
+/** "Bug me" settings. undefined while loading, null if never saved. */
+export function useReminderPrefs(): ReminderPrefsRecord | null | undefined {
+  return useLive('reminderPrefs');
 }

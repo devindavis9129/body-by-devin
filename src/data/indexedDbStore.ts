@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { DataStore, ImportCounts, NewMealEntry } from './store';
+import type { DataStore, ImportCounts, NewMealEntry, ReminderInput } from './store';
 import type {
   BackupFile,
   BodyCheckIn,
@@ -23,6 +23,10 @@ import type {
   MindSession,
   MindHelped,
   JournalEntry,
+  Reminder,
+  ReminderLogEntry,
+  ReminderPrefsRecord,
+  ReminderStatus,
   MealEntry,
   MealFeel,
   FoodPrefsRecord,
@@ -70,6 +74,11 @@ import {
   foodPrefsId,
   normalizeMealEntry,
   normalizeFoodPrefs,
+  normalizeReminder,
+  normalizeReminderLogEntry,
+  normalizeReminderPrefs,
+  reminderLogId,
+  reminderPrefsId,
 } from './defaults';
 import { isValidISODate } from '../lib/dates';
 
@@ -96,6 +105,9 @@ class BodyByDevinDB extends Dexie {
   journalEntries!: Table<JournalEntry, string>;
   mealEntries!: Table<MealEntry, string>;
   foodPrefs!: Table<FoodPrefsRecord, string>;
+  reminders!: Table<Reminder, string>;
+  reminderLog!: Table<ReminderLogEntry, string>;
+  reminderPrefs!: Table<ReminderPrefsRecord, string>;
 
   constructor(name: string) {
     super(name);
@@ -194,6 +206,12 @@ class BodyByDevinDB extends Dexie {
     // Version 14: the Mind tab's journal.
     this.version(14).stores({
       journalEntries: 'id, userId, [userId+date]',
+    });
+    // Version 15: Reminders (check-ins, custom reminders, check-backs, "Bug me" settings).
+    this.version(15).stores({
+      reminders: 'id, userId',
+      reminderLog: 'id, userId, reminderId',
+      reminderPrefs: 'id, userId',
     });
   }
 }
@@ -831,6 +849,70 @@ export class IndexedDbStore implements DataStore {
     return saved;
   }
 
+  // ---------- Reminders ----------
+
+  async listReminders(): Promise<Reminder[]> {
+    const rows = await this.db.reminders.where('userId').equals(this.userId).toArray();
+    return rows.sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
+  }
+
+  async saveReminder(r: ReminderInput): Promise<Reminder> {
+    const saved = await this.db.transaction('rw', this.db.reminders, async () => {
+      const now = new Date().toISOString();
+      const old = r.id ? await this.db.reminders.get(r.id) : undefined;
+      if (old && old.userId !== this.userId) throw new Error('That reminder belongs to someone else.');
+      const record = normalizeReminder(
+        { ...r, id: r.id || newId(), createdAt: old?.createdAt ?? now, updatedAt: now },
+        this.userId,
+      );
+      if (!record) throw new Error('A reminder needs a name and a time.');
+      await this.db.reminders.put(record);
+      return record;
+    });
+    this.emit('reminders');
+    return saved;
+  }
+
+  async deleteReminder(id: string): Promise<void> {
+    const found = await this.db.reminders.get(id);
+    if (!found || found.userId !== this.userId) return;
+    await this.db.transaction('rw', this.db.reminders, this.db.reminderLog, async () => {
+      await this.db.reminders.delete(id);
+      await this.db.reminderLog.where('reminderId').equals(id).delete();
+    });
+    this.emit('reminders');
+    this.emit('reminderLog');
+  }
+
+  async listReminderLog(): Promise<ReminderLogEntry[]> {
+    return this.db.reminderLog.where('userId').equals(this.userId).toArray();
+  }
+
+  async setReminderStatus(reminderId: string, occurrence: string, status: ReminderStatus, snoozeUntil: string | null = null): Promise<void> {
+    const id = reminderLogId(this.userId, reminderId, occurrence);
+    const old = await this.db.reminderLog.get(id);
+    const now = new Date().toISOString();
+    const record = normalizeReminderLogEntry(
+      { reminderId, occurrence, status, snoozeUntil, createdAt: old?.createdAt ?? now, updatedAt: now },
+      this.userId,
+    );
+    if (!record) return;
+    await this.db.reminderLog.put(record);
+    this.emit('reminderLog');
+  }
+
+  async getReminderPrefs(): Promise<ReminderPrefsRecord | undefined> {
+    return this.db.reminderPrefs.get(reminderPrefsId(this.userId));
+  }
+
+  async saveReminderPrefs(p: Partial<Pick<ReminderPrefsRecord, 'nagEveryMin' | 'nagMaxTimes'>>): Promise<ReminderPrefsRecord> {
+    const old = await this.getReminderPrefs();
+    const record = normalizeReminderPrefs({ ...(old ?? {}), ...p, updatedAt: new Date().toISOString() }, this.userId);
+    await this.db.reminderPrefs.put(record);
+    this.emit('reminderPrefs');
+    return record;
+  }
+
   // ---------- Backup ----------
 
   async exportAll(): Promise<BackupFile> {
@@ -856,6 +938,9 @@ export class IndexedDbStore implements DataStore {
       mindPrefs,
       mindSessions,
       journalEntries,
+      reminders,
+      reminderLog,
+      reminderPrefs,
     ] =
       await Promise.all([
         this.listDailyLogs(),
@@ -878,6 +963,9 @@ export class IndexedDbStore implements DataStore {
         mine(this.db.mindPrefs),
         mine(this.db.mindSessions),
         mine(this.db.journalEntries),
+        mine(this.db.reminders),
+        mine(this.db.reminderLog),
+        mine(this.db.reminderPrefs),
       ]);
     return {
       app: 'body-by-devin',
@@ -892,6 +980,9 @@ export class IndexedDbStore implements DataStore {
         mindPrefs,
         mindSessions,
         journalEntries,
+        reminders,
+        reminderLog,
+        reminderPrefs,
       },
     };
   }
@@ -1021,6 +1112,23 @@ export class IndexedDbStore implements DataStore {
         .map((j) => [j.id, j]),
     );
 
+    // Reminders. Backups made before Reminders keep them on this device.
+    const hasReminders = parsed.hasReminders;
+    const reminders = new Map(
+      parsed.data.reminders
+        .map((r) => normalizeReminder(r, this.userId))
+        .filter((r): r is Reminder => r !== null)
+        .map((r) => [r.id, r]),
+    );
+    const reminderLog = new Map(
+      parsed.data.reminderLog
+        .map((r) => normalizeReminderLogEntry(r, this.userId))
+        .filter((r): r is ReminderLogEntry => r !== null)
+        .map((r) => [r.id, r]),
+    );
+    const reminderPrefsRaw = parsed.data.reminderPrefs[0];
+    const reminderPrefs = reminderPrefsRaw ? normalizeReminderPrefs(reminderPrefsRaw, this.userId) : null;
+
     const tables = [
       this.db.dailyLogs,
       this.db.settings,
@@ -1042,6 +1150,9 @@ export class IndexedDbStore implements DataStore {
       this.db.mindPrefs,
       this.db.mindSessions,
       this.db.journalEntries,
+      this.db.reminders,
+      this.db.reminderLog,
+      this.db.reminderPrefs,
     ];
     await this.db.transaction('rw', tables, async () => {
       await this.db.dailyLogs.where('userId').equals(this.userId).delete();
@@ -1090,6 +1201,13 @@ export class IndexedDbStore implements DataStore {
         await this.db.mindSessions.bulkPut([...mindSessions.values()]);
         if (mindPrefs) await this.db.mindPrefs.put(mindPrefs);
       }
+      if (hasReminders) {
+        await this.db.reminders.where('userId').equals(this.userId).delete();
+        await this.db.reminders.bulkPut([...reminders.values()]);
+        await this.db.reminderLog.where('userId').equals(this.userId).delete();
+        await this.db.reminderLog.bulkPut([...reminderLog.values()]);
+        if (reminderPrefs) await this.db.reminderPrefs.put(reminderPrefs);
+      }
       if (hasFood) {
         await this.db.mealEntries.where('userId').equals(this.userId).delete();
         await this.db.mealEntries.bulkPut([...mealEntries.values()]);
@@ -1118,6 +1236,9 @@ export class IndexedDbStore implements DataStore {
         'mindPrefs',
         'mindSessions',
         'journalEntries',
+        'reminders',
+        'reminderLog',
+        'reminderPrefs',
       ] as const
     ).forEach((c) => this.emit(c));
     return {
@@ -1135,6 +1256,7 @@ export class IndexedDbStore implements DataStore {
       runSessions: hasRuns ? runSessions.size : 0,
       mindSessions: hasMind ? mindSessions.size : 0,
       journalEntries: hasJournal ? journalEntries.size : 0,
+      reminders: hasReminders ? reminders.size : 0,
     };
   }
 
@@ -1163,6 +1285,8 @@ interface RawBackup {
   hasMind: boolean;
   /** False for backups made before the journal existed. */
   hasJournal: boolean;
+  /** False for backups made before Reminders existed. */
+  hasReminders: boolean;
   data: {
     dailyLogs: Rows;
     settings: Rows;
@@ -1184,6 +1308,9 @@ interface RawBackup {
     mindPrefs: Rows;
     mindSessions: Rows;
     journalEntries: Rows;
+    reminders: Rows;
+    reminderLog: Rows;
+    reminderPrefs: Rows;
   };
 }
 
@@ -1220,6 +1347,9 @@ function parseBackup(file: unknown): RawBackup {
     mindPrefs,
     mindSessions,
     journalEntries,
+    reminders,
+    reminderLog,
+    reminderPrefs,
   } = file.data;
   const rows = (v: unknown): Rows => (Array.isArray(v) ? v.filter(isObject) : []);
   if (!Array.isArray(dailyLogs)) {
@@ -1234,6 +1364,7 @@ function parseBackup(file: unknown): RawBackup {
     hasRuns: Array.isArray(runSessions),
     hasMind: Array.isArray(mindSessions) || Array.isArray(mindPrefs),
     hasJournal: Array.isArray(journalEntries),
+    hasReminders: Array.isArray(reminders),
     hasQuotes: Array.isArray(quotePrefs) || Array.isArray(quoteDays) || Array.isArray(quoteFavorites),
     data: {
       dailyLogs: rows(dailyLogs),
@@ -1256,6 +1387,9 @@ function parseBackup(file: unknown): RawBackup {
       mindPrefs: rows(mindPrefs),
       mindSessions: rows(mindSessions),
       journalEntries: rows(journalEntries),
+      reminders: rows(reminders),
+      reminderLog: rows(reminderLog),
+      reminderPrefs: rows(reminderPrefs),
     },
   };
 }
