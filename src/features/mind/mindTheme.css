@@ -82,3 +82,6 @@ html.mind-page[data-theme='dark'] { --bg: #12102a;
     --muted: #b6b0d4;
     --text: #f4f2fb;
   }
+
+/* How I feel on Today wears Mind's colors (Dec 6, 2026): the card itself carries .mind-theme. */
+.card.mind-theme { background: var(--mind-card); }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import '../mind/mindTheme.css';
 import { data, useSettings, type DailyLogFields, type FeelItemId, type GutTag, type Rating } from '../../data';
 import { feelItem } from './items';
 import { addFeelUpdate, feelItemsOrDefault, firstLog, pickScore, toggleGutTag, type FeelPatch } from './feel';
@@ -50,7 +51,7 @@ export function HowIFeelCard({
   const saveItems = (next: FeelItemId[]) => void data.updateSettings({ feelItems: next });
 
   return (
-    <section className={`card feel-card${open ? '' : ' feel-card--closed'}${sick.on ? ' is-sick' : ''}`} aria-label="How I feel">
+    <section className={`card feel-card mind-theme${open ? '' : ' feel-card--closed'}${sick.on ? ' is-sick' : ''}`} aria-label="How I feel">
       <div className="feel-head">
         <button
           type="button"

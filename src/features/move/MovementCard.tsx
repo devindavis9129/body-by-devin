@@ -1,6 +1,7 @@
 // Movement card on Today (and on past days). One line per thing done,
 // with total minutes at the top. Details like sets and reps live in the Move tab.
 import { useMemo, useState } from "react";
+import './moveTheme.css';
 import { Link } from "react-router-dom";
 import {
   useDailyLogs,
@@ -121,12 +122,12 @@ export function MovementCard({ date }: { date: string }) {
 
   if (all === undefined)
     return (
-      <section className="card movement movement--loading" aria-hidden="true" />
+      <section className="card movement movement--loading move-theme" aria-hidden="true" />
     );
 
   return (
     <section
-      className={open ? "card movement" : "card movement movement--closed"}
+      className={open ? "card movement move-theme" : "card movement movement--closed move-theme"}
       aria-labelledby={`movement-${date}`}
     >
       <div className="movement__head">

@@ -10,6 +10,7 @@ import { ScoreChips } from '../feel-better/ScoreChips';
 import { FACTOR_LABELS, foodFactors, formatHours, hoursSlept, tipsFor, type SleepTip } from './sleep';
 import '../feel-better/feel-better.css';
 import './sleep.css';
+import '../trends/trendsTheme.css';
 
 const OPEN_KEY = 'bbd.sleepOpen';
 const readOpen = () => {
@@ -71,7 +72,7 @@ export function SleepCard({
   const summary = hours !== null ? `${formatHours(hours)} · aim ${target}+` : 'Not logged yet';
 
   return (
-    <section className={open ? 'card feel-card sleep-card' : 'card feel-card feel-card--closed sleep-card'} aria-label="Sleep">
+    <section className={open ? 'card feel-card sleep-card trends-theme' : 'card feel-card feel-card--closed sleep-card trends-theme'} aria-label="Sleep">
       <div className="feel-head">
         <button type="button" className="feel-title" aria-expanded={open} onClick={toggleOpen}>
           <h2 className="card__title">Sleep</h2>

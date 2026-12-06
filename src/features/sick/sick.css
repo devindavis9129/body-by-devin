@@ -35,7 +35,7 @@
 
 /* How I feel title row when sick */
 .feel-card.is-sick .card__title { color: var(--sick-ink); }
-.feel-card.is-sick,
+.card.feel-card.is-sick,
 .sick-card.is-sick { border-color: var(--sick-line); background: color-mix(in srgb, var(--sick-soft) 55%, var(--surface)); }
 
 .sick-card__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

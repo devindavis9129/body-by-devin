@@ -14,3 +14,6 @@ Rule: in dark mode each tab's page, cards, buttons AND the nav bar take the tab'
 | Reminders | #0b0d26 | #151a3d | #f4c430 | | #eef0ff / #a6abd6 | #2a3166 |
 
 Files: src/styles.css (Today), src/features/move/moveTheme.css, mind/mindTheme.css, trends/trendsTheme.css, food/citrus.css (small tune), reminders/midnight.css (unchanged).
+
+## Today cards wear their tab's colors (Dec 6, 2026)
+- Movement card: Move berry (.move-theme on the card). How I feel: Mind lavender/sky (.mind-theme, card gradient). Sleep card: Trends coral/aqua (.trends-theme; Devin's pick). What I ate: Citrus (already). Check-in card: Midnight and gold (already). Water and body map stay Today green. Works in light and dark.
