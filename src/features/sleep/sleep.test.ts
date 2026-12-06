@@ -53,3 +53,10 @@ describe('sleep goal', () => {
     expect(steadyLine(75)).toMatch(/1 h 15 m/);
   });
 });
+
+describe('older logs (Dec 6 crash fix)', () => {
+  it('handles logs saved before the sleep fields existed', () => {
+    const old = { date: '2026-12-03', sleepHours: 7, feel: {} } as never;
+    expect(() => sleepView([old], [], '2026-12-05', 7, 7)).not.toThrow();
+  });
+});

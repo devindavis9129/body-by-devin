@@ -10,6 +10,7 @@ import { FoodTrends } from './FoodTrends';
 import { InsightTrends } from './InsightTrends';
 import { MindTrends } from './MindTrends';
 import { SleepTrends } from './SleepTrends';
+import { SectionBoundary } from './SectionBoundary';
 import { MoveTrends } from './MoveTrends';
 import { TrendsSummary } from './TrendsSummary';
 import { RANGES } from './feelPatterns';
@@ -108,7 +109,9 @@ export function TrendsScreen() {
           ))}
         </nav>
 
-        <TrendsSummary range={range} />
+        <SectionBoundary name="the summary">
+          <TrendsSummary range={range} />
+        </SectionBoundary>
 
         {SECTIONS.map((s) => (
           <div key={s.id} id={`trends-${s.id}`} className="trends-group">
@@ -122,7 +125,11 @@ export function TrendsScreen() {
               <span className="trends-section">{s.title}</span>
               <ChevronRightIcon size={22} />
             </button>
-            {open[s.id] && <div className="stack">{body[s.id]}</div>}
+            {open[s.id] && (
+              <div className="stack">
+                <SectionBoundary name={s.title}>{body[s.id]}</SectionBoundary>
+              </div>
+            )}
           </div>
         ))}
       </div>

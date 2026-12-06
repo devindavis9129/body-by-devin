@@ -83,6 +83,14 @@ import {
 import { isValidISODate } from '../lib/dates';
 
 /** The on-device database. Nothing outside this file touches Dexie. */
+/**
+ * Logs saved before a field existed (e.g. sleepFactors, added Dec 5, 2026) are missing it.
+ * Fill every DailyLog field's empty value on read so features never see undefined.
+ */
+function withLogDefaults(log: DailyLog): DailyLog {
+  return { ...emptyDailyLogFields(), ...log };
+}
+
 class BodyByDevinDB extends Dexie {
   dailyLogs!: Table<DailyLog, string>;
   settings!: Table<UserSettings, string>;
@@ -244,7 +252,8 @@ export class IndexedDbStore implements DataStore {
   // ---------- Daily logs ----------
 
   async getDailyLog(date: ISODate): Promise<DailyLog | undefined> {
-    return this.db.dailyLogs.where('[userId+date]').equals([this.userId, date]).first();
+    const log = await this.db.dailyLogs.where('[userId+date]').equals([this.userId, date]).first();
+    return log && withLogDefaults(log);
   }
 
   async saveDailyLog(date: ISODate, fields: Partial<DailyLogFields>): Promise<DailyLog> {
@@ -271,7 +280,7 @@ export class IndexedDbStore implements DataStore {
   }
 
   async listDailyLogs(): Promise<DailyLog[]> {
-    const logs = await this.db.dailyLogs.where('userId').equals(this.userId).toArray();
+    const logs = (await this.db.dailyLogs.where('userId').equals(this.userId).toArray()).map(withLogDefaults);
     return logs.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   }
 

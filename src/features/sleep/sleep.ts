@@ -77,7 +77,7 @@ const localHour = (iso: string) => new Date(iso).getHours();
  */
 export function foodFactors(meals: Pick<MealEntry, 'date' | 'slot' | 'tags' | 'createdAt'>[], wakeDate: string): SleepFactor[] {
   const dayBefore = daysBefore(wakeDate, 1);
-  const prev = meals.filter((m) => m.date === dayBefore);
+  const prev = meals.filter((m) => m.date === dayBefore && Array.isArray(m.tags));
   const out: SleepFactor[] = [];
   if (prev.some((m) => m.tags.includes('caffeine') && (m.slot === 'dinner' || localHour(m.createdAt) >= 14))) out.push('caffeine');
   if (prev.some((m) => m.tags.includes('alcohol') && (m.slot === 'dinner' || localHour(m.createdAt) >= 17))) out.push('alcohol');
@@ -86,7 +86,7 @@ export function foodFactors(meals: Pick<MealEntry, 'date' | 'slot' | 'tags' | 'c
 
 /** Tapped factors plus the ones from the Food log. */
 export function allFactors(log: Pick<DailyLog, 'sleepFactors' | 'date'>, meals: Parameters<typeof foodFactors>[0]): SleepFactor[] {
-  return [...new Set([...log.sleepFactors, ...foodFactors(meals, log.date)])];
+  return [...new Set([...(log.sleepFactors ?? []), ...foodFactors(meals, log.date)])];
 }
 
 // ---------- Have you tried? ----------
@@ -228,7 +228,7 @@ export function sleepView(
   const start = daysBefore(today, range);
   const nights = logs.filter((l) => l.date > start && l.date <= today && sleepLogged(l));
   const hours = nights.map((l) => l.sleepHours).filter((h): h is number => h !== null);
-  const wakes = nights.filter((l) => l.wakeTime).map((l) => toMin(l.wakeTime));
+  const wakes = nights.filter((l) => /^\d\d:\d\d$/.test(l.wakeTime ?? '')).map((l) => toMin(l.wakeTime));
   const median = (xs: number[]) => {
     const s = [...xs].sort((a, b) => a - b);
     const mid = Math.floor(s.length / 2);
