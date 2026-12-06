@@ -29,15 +29,15 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .trends-theme {
-    --surface: #1a2c2c;
-    --surface-2: #233a3a;
-    --field: #142524;
-    --text: #eef6f5;
-    --muted: #a3b9b8;
-    --border: #2c4443;
+    --surface: #13293a;
+    --surface-2: #1c3549;
+    --field: #0f2231;
+    --text: #eef6f8;
+    --muted: #a6c0ce;
+    --border: #27465d;
     --accent: #7fd6d1;
-    --accent-text: #0e2120;
-    --accent-soft: #1f3a39;
+    --accent-text: #0b1b26;
+    --accent-soft: #1c3549;
     --danger: #f7a493;
     --danger-soft: #33241f;
     --t-good: #6fc9c3;
@@ -54,15 +54,15 @@
   }
 }
 :root[data-theme='dark'] .trends-theme {
-  --surface: #1a2c2c;
-  --surface-2: #233a3a;
-  --field: #142524;
-  --text: #eef6f5;
-  --muted: #a3b9b8;
-  --border: #2c4443;
+  --surface: #13293a;
+  --surface-2: #1c3549;
+  --field: #0f2231;
+  --text: #eef6f8;
+  --muted: #a6c0ce;
+  --border: #27465d;
   --accent: #7fd6d1;
-  --accent-text: #0e2120;
-  --accent-soft: #1f3a39;
+  --accent-text: #0b1b26;
+  --accent-soft: #1c3549;
   --danger: #f7a493;
   --danger-soft: #33241f;
   --t-good: #6fc9c3;
@@ -83,6 +83,20 @@
 /* Page background on the Trends tab: a very pale coral. */
 html.trends-page { --bg: #fff2ee; }
 @media (prefers-color-scheme: dark) {
-  html.trends-page:not([data-theme='light']) { --bg: #10201f; }
+  html.trends-page:not([data-theme='light']) { --bg: #0b1b26;
+    --surface: #13293a;
+    --border: #27465d;
+    --accent: #7fd6d1;
+    --accent-text: #0b1b26;
+    --muted: #a6c0ce;
+    --text: #eef6f8;
+  }
 }
-html.trends-page[data-theme='dark'] { --bg: #10201f; }
+html.trends-page[data-theme='dark'] { --bg: #0b1b26;
+    --surface: #13293a;
+    --border: #27465d;
+    --accent: #7fd6d1;
+    --accent-text: #0b1b26;
+    --muted: #a6c0ce;
+    --text: #eef6f8;
+  }

@@ -26,12 +26,12 @@
   :root.citrus:not([data-theme='light']),
   :root:not([data-theme='light']) .food.citrus {
     --bg: #121826;
-    --surface: #1b2233;
+    --surface: #1b2336;
     --surface-2: #242d42;
     --field: #151c2b;
     --text: #f4f6fa;
     --muted: #a4aec3;
-    --border: #2b3549;
+    --border: #323f5c;
     --accent: #ffa53b;
     --accent-text: #1a1206;
     --accent-soft: #3a2a17;
@@ -46,12 +46,12 @@
 :root.citrus[data-theme='dark'],
 :root[data-theme='dark'] .food.citrus {
   --bg: #121826;
-  --surface: #1b2233;
+  --surface: #1b2336;
   --surface-2: #242d42;
   --field: #151c2b;
   --text: #f4f6fa;
   --muted: #a4aec3;
-  --border: #2b3549;
+  --border: #323f5c;
   --accent: #ffa53b;
   --accent-text: #1a1206;
   --accent-soft: #3a2a17;

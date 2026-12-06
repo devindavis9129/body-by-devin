@@ -13,24 +13,28 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .move-theme {
-    --accent: #e07aa6;
+    --accent: #ff7fb0;
     --accent-text: #2a0f1b;
-    --accent-soft: #3a2130;
-    --surface: #2a1c23;
-    --field: #21161b;
-    --border: #48303c;
-    --move-link: #f0a6c4;
+    --accent-soft: #3a1d2c;
+    --surface: #2b1621;
+    --field: #21101a;
+    --border: #52293e;
+    --move-link: #ffa3c7;
+    --text: #fbeef4;
+    --muted: #d1a9bc;
   }
 }
 :root[data-theme='dark'] .move-theme {
-  --accent: #e07aa6;
+  --accent: #ff7fb0;
   --accent-text: #2a0f1b;
-  --accent-soft: #3a2130;
-  --surface: #2a1c23;
-  --field: #21161b;
-  --border: #48303c;
-  --move-link: #f0a6c4;
-}
+  --accent-soft: #3a1d2c;
+  --surface: #2b1621;
+  --field: #21101a;
+  --border: #52293e;
+  --move-link: #ffa3c7;
+    --text: #fbeef4;
+    --muted: #d1a9bc;
+  }
 .move-theme .link-btn,
 .move-theme .card a:not(.btn):not(.move-row) { color: var(--move-link); }
 .move-theme .segmented { background: var(--accent-soft); }
@@ -38,6 +42,20 @@
 /* Page background on Move screens: a very pale berry-gray. */
 html.move-page { --bg: #f5eff2; }
 @media (prefers-color-scheme: dark) {
-  html.move-page:not([data-theme='light']) { --bg: #1a1317; }
+  html.move-page:not([data-theme='light']) { --bg: #1a0d14;
+    --surface: #2b1621;
+    --border: #52293e;
+    --accent: #ff7fb0;
+    --accent-text: #2a0f1b;
+    --muted: #d1a9bc;
+    --text: #fbeef4;
+  }
 }
-html.move-page[data-theme='dark'] { --bg: #1a1317; }
+html.move-page[data-theme='dark'] { --bg: #1a0d14;
+    --surface: #2b1621;
+    --border: #52293e;
+    --accent: #ff7fb0;
+    --accent-text: #2a0f1b;
+    --muted: #d1a9bc;
+    --text: #fbeef4;
+  }

@@ -24,36 +24,36 @@
   :root:not([data-theme='light']) .mind-theme {
     --accent: #c6b6ea;
     --accent-text: #1d1830;
-    --accent-soft: #2d2742;
-    --surface: #1f1c2c;
-    --surface-2: #29243a;
-    --field: #1a1726;
+    --accent-soft: #2e2856;
+    --surface: #221d42;
+    --surface-2: #2e2856;
+    --field: #1b1736;
     --text: #f4f2fb;
-    --muted: #a9a3c0;
-    --border: #302b42;
-    --mind-lav: #29243a;
-    --mind-sky: #22395a;
+    --muted: #b6b0d4;
+    --border: #3d3670;
+    --mind-lav: #2e2856;
+    --mind-sky: #1f3557;
     --mind-sky-strong: #a9d3f2;
     --mind-link: #d6c9f2;
-    --mind-card: #1f1c2c;
+    --mind-card: linear-gradient(165deg, #272046 0%, #1f2a4c 100%);
     --mind-warn: #f4b7c5;
   }
 }
 :root[data-theme='dark'] .mind-theme {
   --accent: #c6b6ea;
   --accent-text: #1d1830;
-  --accent-soft: #2d2742;
-  --surface: #1f1c2c;
-  --surface-2: #29243a;
-  --field: #1a1726;
+  --accent-soft: #2e2856;
+  --surface: #221d42;
+  --surface-2: #2e2856;
+  --field: #1b1736;
   --text: #f4f2fb;
-  --muted: #a9a3c0;
-  --border: #302b42;
-  --mind-lav: #29243a;
-  --mind-sky: #22395a;
+  --muted: #b6b0d4;
+  --border: #3d3670;
+  --mind-lav: #2e2856;
+  --mind-sky: #1f3557;
   --mind-sky-strong: #a9d3f2;
   --mind-link: #d6c9f2;
-  --mind-card: #1f1c2c;
+  --mind-card: linear-gradient(165deg, #272046 0%, #1f2a4c 100%);
   --mind-warn: #f4b7c5;
 }
 .mind-theme { color: var(--text); }
@@ -65,6 +65,20 @@
 /* Page background on Mind screens. */
 html.mind-page { --bg: #d9e9f8; }
 @media (prefers-color-scheme: dark) {
-  html.mind-page:not([data-theme='light']) { --bg: #16141f; }
+  html.mind-page:not([data-theme='light']) { --bg: #12102a;
+    --surface: #221d42;
+    --border: #3d3670;
+    --accent: #c6b6ea;
+    --accent-text: #1d1830;
+    --muted: #b6b0d4;
+    --text: #f4f2fb;
+  }
 }
-html.mind-page[data-theme='dark'] { --bg: #16141f; }
+html.mind-page[data-theme='dark'] { --bg: #12102a;
+    --surface: #221d42;
+    --border: #3d3670;
+    --accent: #c6b6ea;
+    --accent-text: #1d1830;
+    --muted: #b6b0d4;
+    --text: #f4f2fb;
+  }
