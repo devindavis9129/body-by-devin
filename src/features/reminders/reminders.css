@@ -222,3 +222,39 @@
   font-size: 1rem;
   color: #f4c430;
 }
+
+/* Check-in card on Today (Dec 6, 2026). Midnight and gold, like the banner. */
+.rm-checkin {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  border-radius: var(--radius);
+  background: #191970;
+  color: #ffffff;
+}
+.rm-checkin__title { font-size: 1.05rem; color: #f4c430; }
+.rm-checkin__how { margin: 0; font-size: 0.92rem; line-height: 1.4; }
+.rm-checkin__actions { display: flex; gap: 10px; margin-top: 6px; }
+.rm-checkin__done {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: #f4c430;
+  color: #191970;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.rm-checkin__later {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  background: none;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
