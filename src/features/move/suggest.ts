@@ -14,6 +14,8 @@ export interface MoveContext {
   mood: Rating | null;
   /** Days since each zone was stretched (null = not in the last month). Optional. */
   stretchDays?: Record<ZoneId, number | null>;
+  /** "I'm sick" is on: rest or very gentle only. */
+  sick?: boolean;
 }
 
 export interface Suggestion {
@@ -48,6 +50,10 @@ export function suggest(ctx: MoveContext): Suggestion {
   const hurting = (Object.keys(ctx.checkIns) as ZoneId[]).filter((z) => hurts(ctx.checkIns[z]));
 
   let level: DayLevel = 1;
+  if (ctx.sick) {
+    level = 0;
+    reasons.push("You're sick, so rest is the plan. If you move, keep it very gentle");
+  }
   if (ctx.mood !== null && ctx.mood <= 2) {
     level = 0;
     reasons.push('Mood is low, so keeping it gentle');

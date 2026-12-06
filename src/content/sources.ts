@@ -8,7 +8,7 @@
  * `rules` is how the app must handle the source, in plain words.
  */
 
-export type SourceCategory = 'movement' | 'food' | 'digestion' | 'sleep' | 'mindset';
+export type SourceCategory = 'movement' | 'food' | 'digestion' | 'sleep' | 'sick' | 'mindset';
 
 export interface TrustedSource {
   id: string;
@@ -190,6 +190,32 @@ export const SOURCES = [
     use: 'Morning bright light tip. Added Dec 5',
     rules: READ_ONLY,
     lastChecked: '2026-12-05',
+  },
+
+  // ---------- Feeling sick (added Dec 6, 2026) ----------
+  {
+    id: 'cdc-cold',
+    name: 'CDC, "Manage Common Cold"',
+    shortName: 'CDC',
+    url: 'https://www.cdc.gov/common-cold/treatment/',
+    category: 'sick',
+    canFetchData: false,
+    license: 'US gov, cite it. Use its "seek medical care" list as an in-app guardrail',
+    use: 'Self-care steps (rest, fluids, humidifier, saline, steam, lozenges, honey) and when to see a provider, for the "I\'m sick" card. Added Dec 6',
+    rules: READ_ONLY,
+    lastChecked: '2026-12-06',
+  },
+  {
+    id: 'cdc-flu-signs',
+    name: 'CDC, "Signs and Symptoms of Flu"',
+    shortName: 'CDC',
+    url: 'https://www.cdc.gov/flu/signs-symptoms/',
+    category: 'sick',
+    canFetchData: false,
+    license: 'US gov, cite it',
+    use: 'Emergency warning signs in adults ("get care right away") for the "I\'m sick" card. Added Dec 6',
+    rules: READ_ONLY,
+    lastChecked: '2026-12-06',
   },
 
   // ---------- Mindset ----------

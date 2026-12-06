@@ -1,0 +1,43 @@
+/* "I'm sick" (Dec 6, 2026). Warm red that reads in light and dark. */
+:root { --sick: #c2603f; --sick-ink: #7f3420; --sick-soft: #f7e6e0; --sick-line: #e8c2b4; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) { --sick: #e8876a; --sick-ink: #f6b8a3; --sick-soft: #3a2420; --sick-line: #5a3329; }
+}
+:root[data-theme='dark'] { --sick: #e8876a; --sick-ink: #f6b8a3; --sick-soft: #3a2420; --sick-line: #5a3329; }
+
+.sick-switch { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 0.82rem; font-weight: 700; color: var(--muted); cursor: pointer; }
+.sick-switch__track { width: 38px; height: 22px; border-radius: 999px; background: var(--border); display: flex; align-items: center; padding: 2px; box-sizing: border-box; transition: background 0.15s; }
+.sick-switch__dot { width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.sick-switch.is-on { color: var(--sick-ink); }
+.sick-switch.is-on .sick-switch__track { background: var(--sick); }
+.sick-switch.is-on .sick-switch__dot { transform: translateX(16px); }
+
+.sick-body { display: grid; gap: 8px; padding: 4px 0 12px; border-bottom: 1px solid var(--sick-line); margin-bottom: 8px; }
+.sick-hint { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.sick-label { font-size: 0.85rem; font-weight: 700; }
+.sick-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sick-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.sick-chip { min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: none; color: var(--text); font: inherit; font-size: 0.88rem; cursor: pointer; }
+.sick-chip.is-on { background: var(--sick); border-color: var(--sick); color: #fff; font-weight: 700; }
+.sick-link { justify-self: start; min-height: 40px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
+.sick-help { display: grid; gap: 6px; font-size: 0.9rem; }
+.sick-help ul { margin: 0 0 6px; padding-left: 1.2em; display: grid; gap: 3px; }
+.sick-urgent { border-radius: 12px; padding: 10px 12px; background: var(--sick-soft); border: 1px solid var(--sick-line); color: var(--text); }
+
+.sick-still { display: grid; gap: 8px; padding: 12px; margin: 4px 0 10px; border-radius: 14px; background: var(--sick-soft); border: 1px solid var(--sick-line); }
+.sick-still b { color: var(--sick-ink); font-size: 1rem; }
+.sick-still span { font-size: 0.88rem; color: var(--muted); }
+.sick-still__btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.sick-btn { min-height: 44px; border-radius: 999px; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+.sick-btn--sick { border: 0; background: var(--sick); color: #fff; }
+.sick-btn--better { border: 1px solid var(--sick); background: none; color: var(--sick-ink); }
+.sick-btn--good { border: 0; background: var(--accent); color: var(--accent-text); }
+
+/* How I feel title row when sick */
+.feel-card.is-sick .card__title { color: var(--sick-ink); }
+.feel-card.is-sick,
+.sick-card.is-sick { border-color: var(--sick-line); background: color-mix(in srgb, var(--sick-soft) 55%, var(--surface)); }
+
+.sick-card__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sick-card__title { font-weight: 800; }
+.sick-card.is-sick .sick-card__title { color: var(--sick-ink); }

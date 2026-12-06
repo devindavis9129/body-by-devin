@@ -5,6 +5,8 @@ import type {
   FeelItemId,
   FeelUpdate,
   SleepFactor,
+  SickDay,
+  SickSymptom,
   GutTag,
   Feeling,
   FollowUpKey,
@@ -45,7 +47,7 @@ import type {
   WorkoutRecord,
   ZoneId,
 } from './types';
-import { SLEEP_FACTOR_IDS } from './types';
+import { SICK_SYMPTOM_IDS, SLEEP_FACTOR_IDS } from './types';
 
 /** Bump this when the shape of stored records changes, and add a migration. */
 export const SCHEMA_VERSION = 13;
@@ -65,6 +67,7 @@ export function emptyDailyLogFields(): DailyLogFields {
     bedtime: '',
     wakeTime: '',
     sleepFactors: [],
+    sick: null,
     cpapHours: null,
     meals: '',
     waterCups: 0,
@@ -120,6 +123,7 @@ export function normalizeDailyLog(raw: Record<string, unknown>, userId: string):
     sleepFactors: Array.isArray(raw.sleepFactors)
       ? [...new Set(raw.sleepFactors.filter((f): f is SleepFactor => SLEEP_FACTOR_IDS.includes(f as SleepFactor)))]
       : [],
+    sick: normalizeSick(raw.sick),
     cpapHours: asNumberOrNull(raw.cpapHours),
     meals: asString(raw.meals),
     waterCups: asNumberOrNull(raw.waterCups) ?? 0,
@@ -190,6 +194,7 @@ export function defaultSettings(userId: string): UserSettings {
     sleepTargetHours: DEFAULT_SLEEP_TARGET_HOURS,
     sleepWakeBy: '',
     sleepWindDownMin: 0,
+    sickSince: '',
   };
 }
 
@@ -216,7 +221,16 @@ export function normalizeSettings(raw: Record<string, unknown>, userId: string):
     })(),
     sleepWakeBy: asHHMM(raw.sleepWakeBy),
     sleepWindDownMin: [0, 30, 45, 60].includes(Number(raw.sleepWindDownMin)) ? Number(raw.sleepWindDownMin) : 0,
+    sickSince: typeof raw.sickSince === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.sickSince) ? raw.sickSince : '',
   };
+}
+
+function normalizeSick(v: unknown): SickDay | null {
+  if (!v || typeof v !== 'object') return null;
+  const r = v as Record<string, unknown>;
+  const symptoms = Array.isArray(r.symptoms) ? [...new Set(r.symptoms.filter((x): x is SickSymptom => SICK_SYMPTOM_IDS.includes(x as SickSymptom)))] : [];
+  const level = r.level === 'mild' || r.level === 'moderate' || r.level === 'bad' ? r.level : '';
+  return { symptoms, level, better: r.better === true };
 }
 
 /** "HH:MM" (24h) or ''. */

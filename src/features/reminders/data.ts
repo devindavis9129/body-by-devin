@@ -5,6 +5,7 @@ import {
   useReminderLog,
   useReminderPrefs,
   useReminders,
+  useSettings,
   DEFAULT_NAG_EVERY_MIN,
   DEFAULT_NAG_MAX_TIMES,
   type Reminder,
@@ -69,7 +70,14 @@ export function useNow(): Date {
 
 /** Everything the Reminders screens need, plus what's due now. */
 export function useRemindersState() {
-  const reminders = useReminders();
+  const stored = useReminders();
+  const settings = useSettings();
+  // "I'm sick" on: check-ins still show once, but don't nag (Dec 6, 2026).
+  const sick = !!settings?.sickSince;
+  const reminders = useMemo(
+    () => (stored && sick ? stored.map((r) => (r.kind === 'checkin' ? { ...r, bugMe: false } : r)) : stored),
+    [stored, sick],
+  );
   const log = useReminderLog();
   const prefs = useReminderPrefs();
   const now = useNow();
@@ -102,5 +110,7 @@ export function useRemindersState() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reminders, log, nag.nagEveryMin, nag.nagMaxTimes]);
 
-  return { reminders, log, nag, now, due, loading: !reminders || !log };
+
+  // Screens get the saved reminders (so edits never save the sick-day tweak); due list and buzzes use the tweaked ones.
+  return { reminders: stored, log, nag, now, due, loading: !reminders || !log };
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { bodyMapStore, type BodyMapStore } from './data';
+import { adjustForSick } from '../sick/sick';
 import { SAMPLE_DAYS, daysSinceWorked, localDay, stretchStatus, todaysFocus, zoneStatus, ZONE_IDS, type StretchStatus } from './logic';
 import type { BodyCheckIn, SpotCheckIn, SpotId, ZoneId, ZoneStatus } from './types';
 
@@ -23,19 +24,21 @@ export function useBodyMap(userId: string, opts: { store?: BodyMapStore; sample?
 
   const load = useCallback(async () => {
     const since = new Date(); since.setDate(since.getDate() - LOOKBACK_DAYS);
-    const [ci, wk, sp, st] = await Promise.all([
+    const [ci, wk, sp, st, sick] = await Promise.all([
       store.getCheckIns(userId, today).catch(() => []),
       store.getWorkouts(userId, localDay(since)).catch(() => []),
       store.getSpotCheckIns?.(userId, today).catch(() => []) ?? Promise.resolve([]),
       store.getStretches?.(userId, localDay(since)).catch(() => []) ?? Promise.resolve([]),
+      store.getSickDates?.(userId).catch(() => new Set<string>()) ?? Promise.resolve(new Set<string>()),
     ]);
     setSpots(sp.filter((s) => s.fine || Object.keys(s.feel).length > 0));
     setCheckIns(Object.fromEntries(ci.map(c => [c.zone, c])));
     // Sample colors only until the first real workout is logged.
     const sample = !!opts.sample && wk.length === 0;
     setUsingSample(sample);
-    setDays(sample ? SAMPLE_DAYS : daysSinceWorked(wk, today));
-    setStretchDays(daysSinceWorked(st, today));
+    // Sick days don't count toward "neglected" or "needs a stretch" (Dec 6, 2026).
+    setDays(sample ? SAMPLE_DAYS : adjustForSick(daysSinceWorked(wk, today), today, sick));
+    setStretchDays(adjustForSick(daysSinceWorked(st, today), today, sick));
     setLoading(false);
   }, [store, userId, today, opts.sample]);
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { data, useSettings, type DailyLogFields, type FeelItemId, type GutTag, type Rating } from '../../data';
 import { feelItem } from './items';
 import { addFeelUpdate, feelItemsOrDefault, firstLog, pickScore, toggleGutTag, type FeelPatch } from './feel';
@@ -7,6 +7,7 @@ import { FeelItemsEditor } from './FeelItemsEditor';
 import { MindSuggest } from './MindSuggest';
 import { todayISO } from '../../lib/dates';
 import { isGoalOn, PLANNED_GOAL_IDS, useGoals } from '../goals';
+import { SickBody, SickSwitch, StillSick, useSickActions } from '../sick/SickPanel';
 import './feel-better.css';
 
 const timeLabel = (iso: string) =>
@@ -32,6 +33,14 @@ export function HowIFeelCard({
   const [adding, setAdding] = useState(false);
 
   const goals = useGoals();
+  const sickProps = { fields, date, onChange };
+  const sick = useSickActions(sickProps);
+  // Open the card when sick gets switched on, so the details show right away.
+  const wasSick = useRef(sick.on);
+  useEffect(() => {
+    if (sick.on && !wasSick.current) setOpen(true);
+    wasSick.current = sick.on;
+  }, [sick.on]);
   // The Sleep goal's card asks how you slept, so Sleep leaves this card while it's on.
   const sleepGoal = isGoalOn(goals ?? null, PLANNED_GOAL_IDS.sleep);
   const allItems = feelItemsOrDefault(settings?.feelItems);
@@ -41,7 +50,7 @@ export function HowIFeelCard({
   const saveItems = (next: FeelItemId[]) => void data.updateSettings({ feelItems: next });
 
   return (
-    <section className={open ? 'card feel-card' : 'card feel-card feel-card--closed'} aria-label="How I feel">
+    <section className={`card feel-card${open ? '' : ' feel-card--closed'}${sick.on ? ' is-sick' : ''}`} aria-label="How I feel">
       <div className="feel-head">
         <button
           type="button"
@@ -52,9 +61,10 @@ export function HowIFeelCard({
             if (open) setEditing(false);
           }}
         >
-          <h2 className="card__title">How I feel</h2>
+          <h2 className="card__title">{sick.on ? `How I feel · Sick, day ${sick.day}` : 'How I feel'}</h2>
           <span className="feel-chevron" aria-hidden="true" />
         </button>
+        <SickSwitch {...sickProps} />
         <button
           type="button"
           className="feel-link"
@@ -67,6 +77,8 @@ export function HowIFeelCard({
         </button>
       </div>
 
+      <StillSick {...sickProps} />
+      {open && !editing && <SickBody {...sickProps} />}
       {open && editing && <FeelItemsEditor items={allItems} onChange={saveItems} />}
 
       {open && !editing && (

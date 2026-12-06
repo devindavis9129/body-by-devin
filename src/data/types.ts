@@ -34,6 +34,8 @@ export interface DailyLog extends BaseRecord {
   wakeTime: string;
   /** Sleep goal: what might have affected last night's sleep. */
   sleepFactors: SleepFactor[];
+  /** Sick that day ("I'm sick" switch, Dec 6, 2026). null = not sick. */
+  sick: SickDay | null;
   /** No longer shown in the app (removed Dec 2026). Kept so older logs and backups still load. */
   cpapHours: number | null;
   /** Free text: what I ate today. */
@@ -68,6 +70,17 @@ export interface DailyLog extends BaseRecord {
   gutTags: GutTag[];
   /** "Something changed?" entries, oldest first. The day's first log stays as is. */
   feelUpdates: FeelUpdate[];
+}
+
+/** "I'm sick" (src/features/sick). */
+export type SickSymptom = 'cold' | 'fever' | 'stomach' | 'headache' | 'aches' | 'wiped' | 'other';
+export const SICK_SYMPTOM_IDS: SickSymptom[] = ['cold', 'fever', 'stomach', 'headache', 'aches', 'wiped', 'other'];
+export type SickLevel = 'mild' | 'moderate' | 'bad';
+export interface SickDay {
+  symptoms: SickSymptom[];
+  level: SickLevel | '';
+  /** Picked "Getting better" that morning. */
+  better: boolean;
 }
 
 /** Things that might have affected a night's sleep (Sleep goal, src/features/sleep). */
@@ -114,6 +127,8 @@ export interface UserSettings extends BaseRecord {
   sleepTargetHours: number;
   sleepWakeBy: string;
   sleepWindDownMin: number;
+  /** Date the "I'm sick" switch went on ("YYYY-MM-DD"), or '' when not sick. Added Dec 6, 2026. */
+  sickSince: string;
 }
 
 /** The settings a screen can change. */

@@ -30,6 +30,12 @@ Every feature chat pulls health and fitness facts from this list. Anything not o
 | AASM, "Healthy Sleep Habits" (sleepeducation.org) | The 14 healthy sleep habits behind "Have you tried?" (steady wake time, get up after 20 min awake, screens off 30 min before bed, etc.); notes habits are a core part of CBT-I. Added Dec 5 | No | Read only. Paraphrase and link, don't copy |
 | CDC NIOSH, "Improve Sleep" (cdc.gov/niosh) | Morning bright light tip. Added Dec 5 | No | US gov, cite it |
 
+## Feeling sick
+| Source | Use | Can the app pull data? | License / rules |
+|---|---|---|---|
+| CDC, "Manage Common Cold" (cdc.gov/common-cold/treatment) | Self-care steps (rest, fluids, humidifier, saline, steam, lozenges, honey) and when to see a provider, for the "I'm sick" card. Added Dec 6 | No | US gov, cite it. Use its "seek medical care" list as an in-app guardrail |
+| CDC, "Signs and Symptoms of Flu" (cdc.gov/flu/signs-symptoms) | Emergency warning signs in adults ("get care right away") for the "I'm sick" card. Added Dec 6 | No | US gov, cite it |
+
 ## Mindset
 | Source | Use | Can the app pull data? | License / rules |
 |---|---|---|---|
@@ -52,6 +58,6 @@ Every feature chat pulls health and fitness facts from this list. Anything not o
 ## Ground rules
 - Paraphrase in the app's own voice. Always show the source name and link.
 - Never copy text or images from read-only sources.
-- No crash diets, no extreme restriction, no medical diagnosis. Point to a doctor when NIDDK's red flags apply.
+- No crash diets, no extreme restriction, no medical diagnosis. Point to a doctor when NIDDK's red flags, CDC's sleep line, or CDC's sick-day lists apply.
 - Mind tools are self-help, not therapy. 988 stays one tap away. Cautions only where there's real physical risk (e.g., TIPP cold water); no generic warning lines on each skill (Devin's call, Dec 4).
 - Skipped on purpose: paid/influencer mobility programs (e.g., GMB). Hip and shoulder progressions are built in-house using ACE and wger as references.

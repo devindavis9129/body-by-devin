@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   useDailyLogs,
+  useSettings,
   useFoodPrefs,
   useMealEntries,
   type FoodTag,
@@ -112,6 +113,7 @@ export function FoodCard({ date }: { date: string }) {
   const all = useMealEntries();
   const prefs = useFoodPrefs();
   const logs = useDailyLogs();
+  const settings = useSettings();
   const [draft, setDraft] = useState<Draft>(() => freshDraft(slotForHour(new Date().getHours())));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -172,7 +174,7 @@ export function FoodCard({ date }: { date: string }) {
     try {
       const entry = await logMeal({ date, slot: d.slot, name, tags: d.tags, portion: d.portion, proteinGrams, feel: d.feel });
       const savedNew = await saveMeal({ name, tags: d.tags, proteinGrams }, typing && d.keep);
-      setNod({ text: nodText([...meals, entry], savedNew), entry, savedNew });
+      setNod({ text: nodText([...meals, entry], savedNew, !!settings?.sickSince), entry, savedNew });
       setDraft(freshDraft(d.slot));
     } catch {
       setError("Couldn't save that. Try again.");

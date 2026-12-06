@@ -14,6 +14,7 @@ import { fromOldSlider, HowIFeelCard, setBloat } from '../feel-better';
 import { useAutoSave, type SaveStatus } from './useAutoSave';
 import { SmartField } from '../smart-entry';
 import { SleepCard } from '../sleep/SleepCard';
+import { SickCard } from '../sick/SickPanel';
 
 /** Just the editable fields of a saved log (falls back to blanks for anything missing). */
 function pickFields(log: DailyLog): DailyLogFields {
@@ -98,6 +99,8 @@ export function DailyLogEditor({
   return (
     <div className="stack">
       {/* Feel better goal on: the How I feel chips card. Off: the older Mood and Bloat sliders. */}
+      {/* Feel better goal off: the "I'm sick" switch gets its own card. */}
+      {!feelBetterOn && <SickCard fields={draft} date={date} onChange={setMany} />}
       {feelBetterOn ? (
         <HowIFeelCard fields={draft} date={date} onChange={setMany} />
       ) : (

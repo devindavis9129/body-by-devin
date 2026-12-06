@@ -39,7 +39,7 @@ export interface Insight {
 
 interface Inputs {
   logs: (Pick<DailyLog, 'date' | 'feel' | 'gutTags' | 'feelUpdates' | 'mood' | 'stiffness' | 'bloat'> &
-    Partial<Pick<DailyLog, 'bedtime' | 'wakeTime' | 'sleepHours' | 'sleepFactors'>>)[];
+    Partial<Pick<DailyLog, 'bedtime' | 'wakeTime' | 'sleepHours' | 'sleepFactors' | 'sick'>>)[];
   meals: (Pick<MealEntry, 'date' | 'tags' | 'portion'> & Partial<Pick<MealEntry, 'slot' | 'createdAt'>>)[];
   movement: Pick<MovementEntry, 'date' | 'type' | 'minutes'>[];
   runs: Pick<RunSession, 'date'>[];
@@ -229,7 +229,9 @@ function buildFactors(x: Inputs): Factor[] {
 export function findInsights(x: Inputs, today: string): Insight[] {
   const start = daysBefore(today, INSIGHT_DAYS);
   const scoresByDay = new Map<string, Partial<Record<FeelItemId, Rating>>>();
-  for (const l of x.logs) if (l.date > start && l.date <= today) scoresByDay.set(l.date, latest(l).scores);
+  // Sick days ("I'm sick") are left out, both as the outcome day and as the choice day (Dec 6, 2026).
+  const sick = new Set(x.logs.filter((l) => l.sick).map((l) => l.date));
+  for (const l of x.logs) if (l.date > start && l.date <= today && !sick.has(l.date)) scoresByDay.set(l.date, latest(l).scores);
   const days = [...scoresByDay.keys()];
 
   const found = new Map<string, Insight>();
@@ -241,6 +243,7 @@ export function findInsights(x: Inputs, today: string): Insight[] {
         const score = scoresByDay.get(outcomeDay)![item];
         if (!score) continue;
         const choiceDay = lag === 1 ? daysBefore(outcomeDay, 1) : outcomeDay;
+        if (sick.has(choiceDay)) continue;
         const on = f.on(choiceDay);
         if (on === undefined) continue;
         const side = on ? withF : without;

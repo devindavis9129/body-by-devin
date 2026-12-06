@@ -187,9 +187,11 @@ export function summary(meals: Counted[]): string {
  * The straight-talk line shown right after logging. `meals` is the day so far,
  * including the one just logged (last). No cushioning, no shaming.
  */
-export function nodText(meals: (Counted & Pick<MealEntry, 'portion'>)[], savedNew: boolean): string {
+export function nodText(meals: (Counted & Pick<MealEntry, 'portion'>)[], savedNew: boolean, sick = false): string {
   const m = meals[meals.length - 1];
   if (!m) return 'Logged.';
+  // Sick: no nudges, just credit for eating (Dec 6, 2026).
+  if (sick) return `Logged. Anything you can keep down counts. Keep the fluids going.${savedNew ? ' Saved to your meals.' : ''}`;
   const count = (t: FoodTag) => meals.filter((x) => x.tags.includes(t)).length;
   const culprits = m.tags.filter((t) => CULPRIT_TAGS.includes(t));
   let line: string;
