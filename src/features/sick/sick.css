@@ -41,3 +41,10 @@
 .sick-card__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .sick-card__title { font-weight: 800; }
 .sick-card.is-sick .sick-card__title { color: var(--sick-ink); }
+
+/* How I feel title: "Sick, day N" on its own small line so the row doesn't wrap (Dec 7, 2026). */
+.feel-title__text { display: grid; gap: 0; text-align: left; }
+.feel-title__sick { font-size: 0.8rem; font-weight: 700; color: var(--sick-ink); }
+.feel-head .sick-switch { flex-shrink: 0; }
+.feel-head .feel-link { white-space: nowrap; flex-shrink: 0; }
+.feel-head .feel-title { flex: 1; min-width: 0; }

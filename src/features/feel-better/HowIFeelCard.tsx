@@ -62,7 +62,10 @@ export function HowIFeelCard({
             if (open) setEditing(false);
           }}
         >
-          <h2 className="card__title">{sick.on ? `How I feel · Sick, day ${sick.day}` : 'How I feel'}</h2>
+          <span className="feel-title__text">
+            <h2 className="card__title">How I feel</h2>
+            {sick.on && <span className="feel-title__sick">Sick, day {sick.day}</span>}
+          </span>
           <span className="feel-chevron" aria-hidden="true" />
         </button>
         <SickSwitch {...sickProps} />
