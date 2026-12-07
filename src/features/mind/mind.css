@@ -229,7 +229,10 @@ a.mind-opt { text-decoration: none; }
 .mind-q.is-away { background: color-mix(in srgb, #f4b7c5 22%, var(--surface-2)); }
 .mind-q.is-toward { background: var(--mind-sky); }
 .mind-q.is-lit { outline: 2px solid #e6a578; }
-.mind-me { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; text-align: center; font-size: 0.72rem; font-weight: 700; background: var(--accent); color: var(--accent-text); border: 3px solid var(--mind-lav); pointer-events: none; }
+.mind-me { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; text-align: center; font-size: 0.68rem; line-height: 1.15; font-weight: 700; background: var(--accent); color: var(--accent-text); border: 3px solid var(--mind-lav); pointer-events: none; }
+/* Keep the "Me, noticing" circle off the box titles and lists (Dec 7, 2026). */
+.mind-mx > .mind-q:nth-child(1), .mind-mx > .mind-q:nth-child(2) { padding-bottom: 36px; }
+.mind-mx > .mind-q:nth-child(3), .mind-mx > .mind-q:nth-child(4) { padding-top: 36px; }
 @media (prefers-reduced-motion: reduce) { .mind-q { transition: none; } }
 
 /* Journal */
