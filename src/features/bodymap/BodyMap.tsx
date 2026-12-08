@@ -5,6 +5,7 @@ import { TypedCheckIn } from './TypedCheckIn';
 import { geometry } from './geometry';
 import { BACK, FRONT, STATUS_INFO, ZONES } from './logic';
 import { useBodyMap } from './useBodyMap';
+import { ChronicLegend, ChronicMarkers } from './ChronicLayer';
 import type { BodyMapStore } from './data';
 import type { BodyCheckIn, SpotCheckIn, SpotId, View, ZoneId, ZoneStatus } from './types';
 import './bodymap.css';
@@ -75,6 +76,7 @@ export function BodyMap({ userId, sample = false, store }: Props) {
             <path className="bm-det" d={g.detail[view].on} />
             <g className="bm-dots" dangerouslySetInnerHTML={{ __html: g.detail[view].dots }} />
             <path className="bm-det2" d={g.detail[view].off} />
+            <ChronicMarkers view={view} />
             <text className="bm-view" x="100" y="392" textAnchor="middle">{view.toUpperCase()}</text>
           </svg>
         </div>
@@ -86,6 +88,7 @@ export function BodyMap({ userId, sample = false, store }: Props) {
         ) : (
           <p className="bm-tap">Tap any area to check in, or Pick several.</p>
         )}
+        <ChronicLegend view={view} />
       </section>
 
       <Focus focus={bm.focus} />

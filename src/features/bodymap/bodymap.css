@@ -106,3 +106,12 @@
 .bm-pick-bar span{flex:1;font-size:.9rem;color:var(--bm-ink)}
 .bm-pick-bar .bm-save{flex:0 0 auto;width:auto;padding:0 22px;margin:0}
 .bm-optional{font-weight:500;font-size:12px;color:var(--bm-mute)}
+/* Chronic pain markers (Dec 8, 2026) */
+.bm-cp{pointer-events:none}
+.bm-cp__m circle{fill:var(--bm-ink);stroke:var(--bm-card);stroke-width:1.5}
+.bm-cp__m text{fill:var(--bm-card);font-size:9px;font-weight:800}
+.bm-cp__m.is-high circle{fill:var(--bm-hurt)}
+.bm-cp__m.is-high text{fill:#fff}
+.bm-cp-legend{margin:8px 4px 0;font-size:13px;color:var(--bm-mute);display:flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline}
+.bm-cp-legend__dot{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--bm-ink);color:var(--bm-card);font-size:10px;font-weight:800;flex:none}
+.bm-cp-legend small{flex-basis:100%;font-size:12px}

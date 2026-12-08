@@ -19,6 +19,7 @@ From tester feedback (low back and right hip issues; wants to track ups and down
 - Worth noticing: each spot's 0 to 10 is an outcome. Compares the average on days with vs without each factor (movement, stretching, runs, sleep, food tags, water, coping skills next day), same day and next day. Needs 4 days each side and a 1.5 point gap. Text: "Days with stretching, your lower back averaged 3 out of 10. Otherwise, 6." Also "Days your lower back was 7+" as a factor against mood, stress, energy, next-night sleep. Sick days skipped. Food stays data-only, no diet claims.
 - Rough pain day (any spot 7+ or flare, today only): Mind box with Long-exhale breathing, Body scan, Dropping anchor, Solve it (plan a lighter day). Source: NCCIH.
 - "What helps, and when to call a doctor" (tap to open on the card): general long-term pain tips, then one block per kind of spot (back, neck, shoulder, hip, knee, head, other) with tips, "Call a doctor if" and "Get help right away" lists. Labeled general info, not a diagnosis. Sources: NIAMS back pain, ACP 2017 low back guideline, MedlinePlus pages, NCCIH chronic pain digest (trusted-sources v11).
+- Body map markers (Devin said yes Dec 8): with the goal on, each chronic spot gets a small dark circle on the mannequin with today's number ("?" if not rated), red at 7+ or a flare-up. Placed by side (your right hip is on the viewer's left from the front, right from the back). Back spots show on Back only, jaw and feet on Front only, own spots have no marker. Line under the map: "Pain spots today: Lower back 6, Right hip not rated", plus "Flip to Back to see ..." when needed. Markers don't block taps. Code: bodymap/chronicMarkers.ts (+ test), ChronicLayer.tsx.
 
 ## Data
 - DailyLog.chronic: { [spotId]: { pain 0-10 | null, flare, helped[], note } }. UserSettings.chronicSpots [{id, label}] (built-in ids like lower-back, hip-r; own = c:<name>), chronicDaily (true). No new table; old logs, settings and backups load with empties.
@@ -27,5 +28,4 @@ From tester feedback (low back and right hip issues; wants to track ups and down
 - src/features/chronic/: chronic.ts (+ test), ChronicSettings.tsx (SpotPicker, DailyToggle), ChronicCard.tsx, ReportScreen.tsx, pdf.ts, goal.ts, index.tsx, chronic.css. Trends: PainTrends.tsx. v2: tips.ts and PainHelp.tsx (chronic), SPOT_ZONE + chronic in move/suggest.ts and useMoveContext.ts, pain outcome in trends/insights.ts and useInsights.ts.
 
 ## Later
-- Body map marker for chronic spots (offered, not picked yet).
 - Health app connections (Health Connect, Apple Health, Fitbit) need the real-app (Capacitor) step. Start with activity and sleep, not medical records.
