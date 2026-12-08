@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { adjustForSick, sickDates } from '../sick/sick';
 import { data, type BodyCheckIn, type ZoneId } from '../../data';
 import { daysSinceWorked } from '../bodymap';
-import type { MoveContext } from './suggest';
+import { SPOT_ZONE, type MoveContext } from './suggest';
 import { BODY_PART_ZONE } from './bodyParts';
 
 const LOOKBACK_DAYS = 30;
@@ -40,6 +40,9 @@ export function useMoveContext(today: string): MoveContext | undefined {
         mood: log?.mood ?? null,
         stretchDays: adjustForSick(daysSinceWorked(stretches, today), today, sickSet),
         sick: !!log?.sick || !!settings.sickSince,
+        chronic: (settings.chronicSpots ?? [])
+          .filter((sp) => SPOT_ZONE[sp.id])
+          .map((sp) => ({ zone: SPOT_ZONE[sp.id], label: sp.label, pain: log?.chronic?.[sp.id]?.pain ?? null, flare: !!log?.chronic?.[sp.id]?.flare })),
       });
     };
     load();

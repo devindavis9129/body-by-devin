@@ -4,6 +4,9 @@ import { Link } from 'react-router-dom';
 import { useDailyLogs, useSettings, type ChronicEntry, type DailyLogFields } from '../../data';
 import { changeText, emptyEntry, HELPED, lastPain } from './chronic';
 import { DailyToggle, SpotPicker } from './ChronicSettings';
+import { PainSkills, WhatHelps } from './PainHelp';
+import { isRoughPainDay } from './tips';
+import { todayISO } from '../../lib/dates';
 import '../feel-better/feel-better.css';
 import './chronic.css';
 
@@ -18,6 +21,7 @@ export function ChronicCard({ fields, date, onChange }: Props) {
   const anyToday = spots.some((s) => fields.chronic?.[s.id]?.pain != null);
   const [open, setOpen] = useState<boolean | null>(null);
   const [picking, setPicking] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const isOpen = open ?? (daily || anyToday);
   if (!settings) return null;
 
@@ -97,6 +101,11 @@ export function ChronicCard({ fields, date, onChange }: Props) {
               </div>
             );
           })}
+          {date === todayISO() && isRoughPainDay(spots.map((s) => entry(s.id))) && <PainSkills />}
+          <button type="button" className="cp-help__toggle" aria-expanded={helpOpen} onClick={() => setHelpOpen(!helpOpen)}>
+            {helpOpen ? 'Hide what helps' : 'What helps, and when to call a doctor'}
+          </button>
+          {helpOpen && <WhatHelps spotIds={spots.map((s) => s.id)} />}
           <div className="cp-links">
             <button type="button" className="feel-link" onClick={() => setPicking(true)}>
               Change spots

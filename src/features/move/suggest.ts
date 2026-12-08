@@ -16,7 +16,28 @@ export interface MoveContext {
   stretchDays?: Record<ZoneId, number | null>;
   /** "I'm sick" is on: rest or very gentle only. */
   sick?: boolean;
+  /** Ease chronic pain spots that map to a zone, with today's rating (Dec 8, 2026). */
+  chronic?: ChronicToday[];
 }
+
+export interface ChronicToday {
+  zone: ZoneId;
+  label: string;
+  /** Today's 0 to 10 rating, null = not rated yet. */
+  pain: number | null;
+  flare: boolean;
+}
+
+/** Chronic spot ids to Body Map zones. Head, jaw, and own spots have no zone. */
+export const SPOT_ZONE: Record<string, ZoneId> = {
+  neck: 'neck',
+  'shoulder-l': 'shoulders', 'shoulder-r': 'shoulders',
+  elbows: 'arms', 'wrists-hands': 'arms',
+  'upper-back': 'back', 'mid-back': 'back', 'lower-back': 'back',
+  'hip-l': 'hips', 'hip-r': 'hips',
+  'knee-l': 'quads', 'knee-r': 'quads',
+  ankles: 'calves', feet: 'calves',
+};
 
 export interface Suggestion {
   level: DayLevel;
@@ -67,8 +88,24 @@ export function suggest(ctx: MoveContext): Suggestion {
     reasons.push(`${list(hurting)} ${hurting.length === 1 ? 'hurts' : 'hurt'} today, so leaving ${hurting.length === 1 ? 'it' : 'them'} out`);
   }
 
+  // Chronic pain spots: 7+ or a flare-up = floor and leave it out; 4 to 6 or
+  // not rated = gentle loosening; 0 to 3 = a good day for gentle strength around it.
+  const chronic = ctx.chronic ?? [];
+  const rough = chronic.filter((c) => c.flare || (c.pain ?? 0) >= 7);
+  for (const c of rough) {
+    level = 0;
+    if (!hurting.includes(c.zone)) hurting.push(c.zone);
+    reasons.push(c.flare ? `${c.label}: flare-up today, so floor level and leaving it out` : `${c.label} is at ${c.pain} today, so floor level and leaving it out`);
+  }
+  const roughZones = rough.map((c) => c.zone);
+  const easy = chronic.filter((c) => !roughZones.includes(c.zone) && (c.pain === null || c.pain >= 4));
+  const good = chronic.filter((c) => !roughZones.includes(c.zone) && !easy.some((e) => e.zone === c.zone) && c.pain !== null && c.pain <= 3);
+  for (const c of easy) {
+    reasons.push(c.pain === null ? `${c.label}: gentle loosening, it's one of your pain spots` : `${c.label} is at ${c.pain}, so gentle loosening there`);
+  }
+
   const goals: Goal[] = [];
-  const stiff = focus.stretch.filter((z) => !hurting.includes(z));
+  const stiff = [...new Set([...easy.map((c) => c.zone), ...focus.stretch])].filter((z) => !hurting.includes(z));
   // Not stretched in 5+ days (up to 2 areas, hips and shoulders first).
   const STRETCH_FIRST: ZoneId[] = ['hips', 'shoulders', 'back', 'hamstrings', 'glutes', 'quads', 'calves', 'neck', 'chest', 'core', 'arms'];
   const due = ctx.stretchDays
@@ -76,13 +113,20 @@ export function suggest(ctx: MoveContext): Suggestion {
     : [];
   if (stiff.length || due.length) {
     goals.push({ kind: 'loosen', parts: [...stiff, ...due].flatMap((z) => ZONE_PARTS[z]).slice(0, 4) });
-    if (stiff.length) reasons.unshift(`${list(stiff)} ${stiff.length === 1 ? 'feels' : 'feel'} stiff or sore`);
+    const sore = stiff.filter((z) => focus.stretch.includes(z));
+    if (sore.length) reasons.unshift(`${list(sore)} ${sore.length === 1 ? 'feels' : 'feel'} stiff or sore`);
     for (const z of due) reasons.push(`${ZONES[z]}: ${ctx.stretchDays![z]} days since stretched`);
   }
-  const stale = focus.train.filter((z) => !hurting.includes(z)).slice(0, 2);
+  const goodZones = [...new Set(good.map((c) => c.zone))].filter((z) => !hurting.includes(z) && !stiff.includes(z));
+  const stale = [...goodZones, ...focus.train.filter((z) => !hurting.includes(z) && !easy.some((c) => c.zone === z) && !goodZones.includes(z))].slice(0, 2);
   if (stale.length && level > 0) {
     goals.push({ kind: 'strength', parts: stale.flatMap((z) => ZONE_PARTS[z]).slice(0, 4) });
     for (const z of stale) {
+      const g = good.find((c) => c.zone === z);
+      if (g) {
+        reasons.push(`${g.label} is at ${g.pain}, a good day for gentle strength around it`);
+        continue;
+      }
       const d = ctx.days[z];
       reasons.push(d === null ? `${ZONES[z]}: not worked in a while` : `${ZONES[z]}: ${d} days since worked`);
     }

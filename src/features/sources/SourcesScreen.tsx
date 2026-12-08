@@ -8,6 +8,7 @@ const SECTIONS: { category: SourceCategory; title: string }[] = [
   { category: 'digestion', title: 'Bloating and digestion' },
   { category: 'sleep', title: 'Sleep' },
   { category: 'sick', title: 'Feeling sick' },
+  { category: 'pain', title: 'Chronic pain' },
   { category: 'mindset', title: 'Mindset' },
 ];
 

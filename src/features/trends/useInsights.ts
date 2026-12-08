@@ -43,6 +43,7 @@ export function useInsights(): Insight[] | undefined {
         waterGoalMl: waterOn ? toMl(s.cupSize, s.unit) * s.goalCups : null,
         mind,
         movementTracked: isGoalOn(goals, PLANNED_GOAL_IDS.moveMore) || movement.length > 0,
+        chronicSpots: isGoalOn(goals, PLANNED_GOAL_IDS.chronicPain) || logs.some((l) => Object.keys(l.chronic ?? {}).length) ? (settings?.chronicSpots ?? []) : [],
         sleepTarget: isGoalOn(goals, PLANNED_GOAL_IDS.sleep) ? (settings?.sleepTargetHours ?? 7) : null,
       },
       today,

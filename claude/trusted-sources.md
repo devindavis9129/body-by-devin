@@ -36,6 +36,14 @@ Every feature chat pulls health and fitness facts from this list. Anything not o
 | CDC, "Manage Common Cold" (cdc.gov/common-cold/treatment) | Self-care steps (rest, fluids, humidifier, saline, steam, lozenges, honey) and when to see a provider, for the "I'm sick" card. Added Dec 6 | No | US gov, cite it. Use its "seek medical care" list as an in-app guardrail |
 | CDC, "Signs and Symptoms of Flu" (cdc.gov/flu/signs-symptoms) | Emergency warning signs in adults ("get care right away") for the "I'm sick" card. Added Dec 6 | No | US gov, cite it |
 
+## Chronic pain
+| Source | Use | Can the app pull data? | License / rules |
+|---|---|---|---|
+| NIAMS (NIH), "Living With Back Pain" (niams.nih.gov) | Back tips (heat or cold, stay active and ease back in, move often when sitting, sleep positions, carry less) and when to see a doctor, for the chronic pain "What helps" panel. Added Dec 8 | No | US gov, cite it. Use its "see a doctor" list as an in-app guardrail |
+| American College of Physicians, low back pain guideline (2017, Annals of Internal Medicine) | Backs up heat, exercise, yoga, tai chi, mindfulness and relaxation for long-term low back pain. Added Dec 8 | No | Read only. Cite and link, don't copy |
+| MedlinePlus (NLM, medlineplus.gov) | Neck, shoulder, hip, knee and headache self-care and "when to contact a provider" lists for the "What helps" panel. Added Dec 8 | No | US gov site. Encyclopedia text is A.D.A.M. copyrighted: paraphrase and link, don't copy |
+| NCCIH (NIH), "Mind and Body Approaches for Chronic Pain" | Mind and body practices (yoga, tai chi, mindfulness, relaxation) may modestly help day-to-day chronic pain. Added Dec 8 | No | US gov, cite it |
+
 ## Mindset
 | Source | Use | Can the app pull data? | License / rules |
 |---|---|---|---|

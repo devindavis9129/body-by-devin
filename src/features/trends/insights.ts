@@ -25,6 +25,10 @@ export const INSIGHT_DAYS = 90;
 export const MIN_EACH = 4;
 /** How far apart the rough rates need to be (0.3 = 30 points). */
 export const MIN_GAP = 0.3;
+/** Chronic pain (Dec 8, 2026): how far apart the 0 to 10 averages need to be. */
+export const MIN_PAIN_GAP = 1.5;
+/** A high-pain day, for "Days your X was 7+". */
+export const HIGH_PAIN = 7;
 
 export interface Insight {
   text: string;
@@ -39,7 +43,7 @@ export interface Insight {
 
 interface Inputs {
   logs: (Pick<DailyLog, 'date' | 'feel' | 'gutTags' | 'feelUpdates' | 'mood' | 'stiffness' | 'bloat'> &
-    Partial<Pick<DailyLog, 'bedtime' | 'wakeTime' | 'sleepHours' | 'sleepFactors' | 'sick'>>)[];
+    Partial<Pick<DailyLog, 'bedtime' | 'wakeTime' | 'sleepHours' | 'sleepFactors' | 'sick' | 'chronic'>>)[];
   meals: (Pick<MealEntry, 'date' | 'tags' | 'portion'> & Partial<Pick<MealEntry, 'slot' | 'createdAt'>>)[];
   movement: Pick<MovementEntry, 'date' | 'type' | 'minutes'>[];
   runs: Pick<RunSession, 'date'>[];
@@ -51,6 +55,8 @@ interface Inputs {
   movementTracked: boolean;
   /** Sleep goal's hours target, or null when the goal is off. Added Dec 5, 2026. */
   sleepTarget?: number | null;
+  /** Chronic pain spots (Ease chronic pain goal). Each becomes an outcome and a factor. */
+  chronicSpots?: { id: string; label: string }[];
 }
 
 /** A thing you did (or not) on a day. undefined = not known that day, so it's left out. */
@@ -63,6 +69,12 @@ interface Factor {
   on: (date: string) => boolean | undefined;
   /** Which outcomes to check, and on which day: 0 = same day, 1 = next day. */
   checks: { item: FeelItemId; lag: 0 | 1 }[];
+  /** Check chronic pain averages too, on these days. Default same day and next day. */
+  painLags?: (0 | 1)[];
+  /** Don't check pain (the pain factors themselves). */
+  noPain?: boolean;
+  /** Own wording instead of "Days with ..." / "The day after ...". */
+  leads?: [string, string];
 }
 
 const FOOD_NOUN: Partial<Record<FoodTag, string>> = {
@@ -215,10 +227,33 @@ function buildFactors(x: Inputs): Factor[] {
     factors.push({
       id: 'mind:skill',
       noun: 'using a coping skill',
+      painLags: [1],
       on: (d) => mindDays.has(d),
       checks: [
         { item: 'mood', lag: 1 },
         { item: 'stress', lag: 1 },
+      ],
+    });
+  }
+  // Chronic pain (Dec 8, 2026): a high-pain day as a factor, checked against how the rest of you felt.
+  for (const spot of x.chronicSpots ?? []) {
+    const painByDay = new Map<string, number>();
+    for (const l of x.logs) {
+      const p = l.chronic?.[spot.id]?.pain;
+      if (p !== null && p !== undefined) painByDay.set(l.date, p);
+    }
+    if (!painByDay.size) continue;
+    factors.push({
+      id: `pain:${spot.id}`,
+      noun: `${spot.label.toLowerCase()} pain at ${HIGH_PAIN}+`,
+      leads: [`Days your ${spot.label.toLowerCase()} was ${HIGH_PAIN}+`, `The day after your ${spot.label.toLowerCase()} was ${HIGH_PAIN}+`],
+      noPain: true,
+      on: (d) => (painByDay.has(d) ? painByDay.get(d)! >= HIGH_PAIN : undefined),
+      checks: [
+        { item: 'mood', lag: 0 },
+        { item: 'stress', lag: 0 },
+        { item: 'energy', lag: 0 },
+        { item: 'sleep', lag: 1 },
       ],
     });
   }
@@ -255,7 +290,7 @@ export function findInsights(x: Inputs, today: string): Insight[] {
       if (Math.abs(diff) < MIN_GAP) continue;
 
       const name = feelItem(item).name;
-      const lead = lag === 1 ? `The day after ${f.noun}` : f.night ? `Nights with ${f.noun}` : `Days with ${f.noun}`;
+      const lead = f.leads ? f.leads[lag] : lag === 1 ? `The day after ${f.noun}` : f.night ? `Nights with ${f.noun}` : `Days with ${f.noun}`;
       const text = `${lead}, ${name} was rough ${withF.rough} of ${withF.n} times. Otherwise, ${without.rough} of ${without.n}.`;
       const insight: Insight = {
         text,
@@ -268,9 +303,44 @@ export function findInsights(x: Inputs, today: string): Insight[] {
       const prev = found.get(insight.key);
       if (!prev || score(insight) > score(prev)) found.set(insight.key, insight);
     }
+    // Chronic pain as the outcome: compare 0 to 10 averages (Dec 8, 2026).
+    if (f.noPain) continue;
+    for (const spot of x.chronicSpots ?? []) {
+      for (const lag of f.painLags ?? [0, 1]) {
+        const withF: number[] = [];
+        const without: number[] = [];
+        for (const l of x.logs) {
+          const pain = l.chronic?.[spot.id]?.pain;
+          if (pain === null || pain === undefined || l.date <= start || l.date > today || sick.has(l.date)) continue;
+          const choiceDay = lag === 1 ? daysBefore(l.date, 1) : l.date;
+          if (sick.has(choiceDay)) continue;
+          const on = f.on(choiceDay);
+          if (on === undefined) continue;
+          (on ? withF : without).push(pain);
+        }
+        if (withF.length < MIN_EACH || without.length < MIN_EACH) continue;
+        const a = mean(withF);
+        const b = mean(without);
+        if (Math.abs(a - b) < MIN_PAIN_GAP) continue;
+        const lead = f.leads ? f.leads[lag] : lag === 1 ? `The day after ${f.noun}` : f.night ? `Nights with ${f.noun}` : `Days with ${f.noun}`;
+        const insight: Insight = {
+          text: `${lead}, your ${spot.label.toLowerCase()} averaged ${fmt(a)} out of 10. Otherwise, ${fmt(b)}.`,
+          kind: a > b ? 'off' : 'good',
+          // A 1.5 point gap ranks like a 30-point rough-rate gap.
+          gap: Math.min(1, Math.abs(a - b) / 5),
+          days: Math.min(withF.length, without.length),
+          key: `${f.id}>pain:${spot.id}`,
+        };
+        const prev = found.get(insight.key);
+        if (!prev || score(insight) > score(prev)) found.set(insight.key, insight);
+      }
+    }
   }
   return [...found.values()].sort((a, b) => score(b) - score(a));
 }
+
+const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+const fmt = (n: number) => String(Math.round(n * 10) / 10);
 
 /** Bigger gaps backed by more days rank higher. */
 const score = (i: Insight) => i.gap * Math.sqrt(i.days);

@@ -100,4 +100,20 @@ describe('for you today', () => {
     expect(s.goals).toContainEqual({ kind: 'strength', parts: ['shoulders', 'upper-back', 'lats', 'lower-back'] });
     expect(s.reasons.join(' ')).toMatch(/6 days since worked/);
   });
+
+  it('works around chronic pain spots by today\'s rating', () => {
+    const back = (pain: number | null, flare = false) => ({ zone: 'back' as const, label: 'Lower back', pain, flare });
+    const rough = suggest({ ...noData(), chronic: [back(8)] });
+    expect(rough.level).toBe(0);
+    expect(rough.avoid).toContain('lower-back');
+    expect(rough.reasons.join(' ')).toMatch(/Lower back is at 8 today/);
+    expect(suggest({ ...noData(), chronic: [back(2, true)] }).avoid).toContain('lower-back');
+    const mid = suggest({ ...noData(), chronic: [back(5)] });
+    expect(mid.level).toBe(1);
+    expect(mid.goals[0]).toMatchObject({ kind: 'loosen' });
+    expect(mid.goals[0].parts).toContain('lower-back');
+    const good = suggest({ ...noData(), chronic: [back(2)] });
+    expect(good.goals.some((g) => g.kind === 'strength' && g.parts.includes('lower-back'))).toBe(true);
+    expect(good.reasons.join(' ')).toMatch(/good day for gentle strength/);
+  });
 });

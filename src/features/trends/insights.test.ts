@@ -75,3 +75,41 @@ describe('findInsights: sick days (Dec 6)', () => {
     expect(out.find((i) => i.key === 'sleep:screens>sleep')).toBeUndefined();
   });
 });
+
+describe('findInsights: chronic pain (Dec 8)', () => {
+  const spot = { id: 'lower-back', label: 'Lower back' };
+  const withPain = (date: string, feel: Record<string, number>, pain: number) =>
+    ({ ...(log(date, feel) as object), chronic: { 'lower-back': { pain, flare: false, helped: [], note: '' } } }) as never;
+
+  it('compares pain averages on days you stretched vs not', () => {
+    const logs = [];
+    const movement = [];
+    for (let i = 0; i < 10; i++) {
+      const stretched = i % 2 === 0;
+      if (stretched) movement.push({ date: day(i), type: 'stretch', minutes: 10 } as never);
+      logs.push(withPain(day(i), {}, stretched ? 3 : 6));
+    }
+    const out = findInsights({ ...base, logs, movement, movementTracked: true, chronicSpots: [spot] }, TODAY);
+    expect(out.find((i) => i.key === 'move:stretch>pain:lower-back')).toMatchObject({
+      kind: 'good',
+      text: 'Days with stretching, your lower back averaged 3 out of 10. Otherwise, 6.',
+    });
+  });
+
+  it('flags high-pain days that go with a rough mood', () => {
+    const logs = Array.from({ length: 10 }, (_, i) => withPain(day(i), { mood: i < 5 ? 1 : 4 }, i < 5 ? 8 : 3));
+    const out = findInsights({ ...base, logs, chronicSpots: [spot] }, TODAY);
+    expect(out.find((i) => i.key === 'pain:lower-back>mood')?.text).toMatch(/^Days your lower back was 7\+, Mood was rough/);
+  });
+
+  it('needs a 1.5 point gap', () => {
+    const logs = [];
+    const movement = [];
+    for (let i = 0; i < 10; i++) {
+      if (i % 2 === 0) movement.push({ date: day(i), type: 'stretch', minutes: 10 } as never);
+      logs.push(withPain(day(i), {}, i % 2 === 0 ? 5 : 6));
+    }
+    const out = findInsights({ ...base, logs, movement, movementTracked: true, chronicSpots: [spot] }, TODAY);
+    expect(out.filter((i) => i.key.includes('>pain:'))).toEqual([]);
+  });
+});

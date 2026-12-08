@@ -34,3 +34,18 @@ describe('chronic pain', () => {
     expect(customSpot(' Tail bone ')).toEqual({ id: 'c:tail-bone', label: 'Tail bone' });
   });
 });
+
+describe('what helps (Dec 8)', () => {
+  it('groups spots into one tips block per kind, with a source on each', async () => {
+    const { tipsFor, TIPS, isRoughPainDay } = await import('./tips');
+    const { getSource } = await import('../../content/sources');
+    expect(tipsFor(['lower-back', 'hip-r', 'hip-l', 'jaw']).map((t) => t.group)).toEqual(['back', 'hip', 'other']);
+    for (const t of Object.values(TIPS)) {
+      expect(t.cite.sourceIds.length).toBeGreaterThan(0);
+      for (const id of t.cite.sourceIds) expect(getSource(id)).toBeDefined();
+    }
+    expect(isRoughPainDay([{ pain: 6, flare: false }])).toBe(false);
+    expect(isRoughPainDay([{ pain: 3, flare: true }])).toBe(true);
+    expect(isRoughPainDay([{ pain: 7, flare: false }])).toBe(true);
+  });
+});

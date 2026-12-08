@@ -8,7 +8,7 @@
  * `rules` is how the app must handle the source, in plain words.
  */
 
-export type SourceCategory = 'movement' | 'food' | 'digestion' | 'sleep' | 'sick' | 'mindset';
+export type SourceCategory = 'movement' | 'food' | 'digestion' | 'sleep' | 'sick' | 'pain' | 'mindset';
 
 export interface TrustedSource {
   id: string;
@@ -218,6 +218,55 @@ export const SOURCES = [
     lastChecked: '2026-12-06',
   },
 
+  // ---------- Chronic pain (Dec 8, 2026) ----------
+  {
+    id: 'niams-back',
+    name: 'NIAMS (NIH), "Living With Back Pain"',
+    shortName: 'NIAMS',
+    url: 'https://www.niams.nih.gov/community-outreach-initiative/understanding-muscle-health/living-with-back-pain',
+    category: 'pain',
+    canFetchData: false,
+    license: 'US gov, cite it. Use its "see a doctor" list as an in-app guardrail',
+    use: 'Back tips (heat or cold, stay active and ease back in, move often when sitting, sleep positions, carry less) and when to see a doctor, for the chronic pain "What helps" panel. Added Dec 8',
+    rules: `${READ_ONLY} Show its "see a doctor" signs with the back tips.`,
+    lastChecked: '2026-12-08',
+  },
+  {
+    id: 'acp-lbp',
+    name: 'American College of Physicians, low back pain guideline (2017, Annals of Internal Medicine)',
+    shortName: 'ACP guideline',
+    url: 'https://www.acpjournals.org/doi/10.7326/M16-2367',
+    category: 'pain',
+    canFetchData: false,
+    license: "Read only. Cite and link, don't copy",
+    use: 'Backs up heat, exercise, yoga, tai chi, mindfulness and relaxation for long-term low back pain. Added Dec 8',
+    rules: `${READ_ONLY}`,
+    lastChecked: '2026-12-08',
+  },
+  {
+    id: 'medlineplus',
+    name: 'MedlinePlus (NLM)',
+    shortName: 'MedlinePlus',
+    url: 'https://medlineplus.gov/',
+    category: 'pain',
+    canFetchData: false,
+    license: "US gov site. Encyclopedia text is A.D.A.M. copyrighted: paraphrase and link, don't copy",
+    use: 'Neck, shoulder, hip, knee and headache self-care and "when to contact a provider" lists for the "What helps" panel. Added Dec 8',
+    rules: `${READ_ONLY} Link the exact page used.`,
+    lastChecked: '2026-12-08',
+  },
+  {
+    id: 'nccih-pain',
+    name: 'NCCIH (NIH), "Mind and Body Approaches for Chronic Pain"',
+    shortName: 'NCCIH',
+    url: 'https://www.nccih.nih.gov/health/providers/digest/mind-and-body-approaches-for-chronic-pain',
+    category: 'pain',
+    canFetchData: false,
+    license: 'US gov, cite it',
+    use: 'Mind and body practices (yoga, tai chi, mindfulness, relaxation) may modestly help day-to-day chronic pain. Added Dec 8',
+    rules: `${READ_ONLY} Say "may help a little", not "treats".`,
+    lastChecked: '2026-12-08',
+  },
   // ---------- Mindset ----------
   {
     id: 'va-whole-health',
