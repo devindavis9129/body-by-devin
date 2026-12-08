@@ -42,6 +42,8 @@ export const PLANNED_GOAL_IDS = {
   copingSkills: 'coping-skills',
   // Sleep card on Today (Dec 5, 2026). Takes the Sleep item out of How I feel while it's on.
   sleep: 'sleep',
+  // Chronic pain card on Today (Dec 8, 2026).
+  chronicPain: 'chronic-pain',
 } as const;
 
 /** For tests only. */

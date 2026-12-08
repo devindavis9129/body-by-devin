@@ -46,17 +46,17 @@ export function useBodyMap(userId: string, opts: { store?: BodyMapStore; sample?
   // Reload when check-ins or workouts are saved from elsewhere in the app.
   useEffect(() => store.subscribe?.(() => { void load(); }), [store, load]);
 
-  const save = useCallback(async (zone: ZoneId, draft: Pick<BodyCheckIn, 'fine' | 'feel' | 'followUps'>) => {
+  const save = useCallback(async (zone: ZoneId, draft: Pick<BodyCheckIn, 'fine' | 'feel' | 'followUps' | 'parts'>) => {
     const saved = await store.saveCheckIn(userId, {
-      date: today, zone, fine: draft.fine, feel: draft.feel, followUps: draft.followUps,
+      date: today, zone, fine: draft.fine, feel: draft.feel, followUps: draft.followUps, parts: draft.parts,
       savedAt: new Date().toISOString(),
     });
     setCheckIns(prev => ({ ...prev, [zone]: saved }));
   }, [store, userId, today]);
 
-  const saveSpot = useCallback(async (spot: SpotId, draft: Pick<BodyCheckIn, 'fine' | 'feel' | 'followUps'>) => {
+  const saveSpot = useCallback(async (spot: SpotId, draft: Pick<BodyCheckIn, 'fine' | 'feel' | 'followUps' | 'parts'>) => {
     await store.saveSpotCheckIn?.(userId, {
-      date: today, spot, fine: draft.fine, feel: draft.feel, followUps: draft.followUps,
+      date: today, spot, fine: draft.fine, feel: draft.feel, followUps: draft.followUps, parts: draft.parts,
       savedAt: new Date().toISOString(),
     });
     await load();

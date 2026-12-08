@@ -17,6 +17,7 @@ import { foodFeature } from '../features/food';
 import { mindFeature } from '../features/mind';
 import { remindersFeature } from '../features/reminders';
 import { lockFeature } from '../features/lock';
+import { chronicFeature } from '../features/chronic';
 
 export const features: FeatureManifest[] = [
   todayFeature,
@@ -32,6 +33,7 @@ export const features: FeatureManifest[] = [
   mindFeature,
   remindersFeature,
   lockFeature,
+  chronicFeature,
 ];
 
 export const navItems = features

@@ -6,10 +6,12 @@ import { FOLLOW_UPS, ZONES, adviceFor, isConcerning } from './logic';
 import { SourceBadge } from '../../content/SourceBadge';
 import { SPOTS } from './spots';
 import { isComplete, readTyped, type Target, type TypedItem } from './textCheck';
+import { partName } from './parts';
 import type { BodyCheckIn } from './types';
 
-type Draft = Pick<BodyCheckIn, 'fine' | 'feel' | 'followUps'>;
-const nameOf = (t: Target) => ('zone' in t ? ZONES[t.zone] : SPOTS[t.spot]);
+type Draft = Pick<BodyCheckIn, 'fine' | 'feel' | 'followUps' | 'parts'>;
+const nameOf = (t: Target, parts?: TypedItem['parts']) =>
+  'zone' in t ? partName(t.zone, ZONES[t.zone], parts) : partName(t.spot, SPOTS[t.spot], parts);
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 function summary(i: TypedItem): string {
@@ -43,9 +45,9 @@ export function TypedCheckIn({
     try {
       for (const i of items) {
         // Same rule as tapping: follow-ups only stick when it's pain or bad.
-        await onSave(i.target, { fine: i.fine, feel: i.feel, followUps: isConcerning(i.feel) ? i.followUps : {} });
+        await onSave(i.target, { fine: i.fine, feel: i.feel, followUps: isConcerning(i.feel) ? i.followUps : {}, parts: i.parts });
       }
-      setDone(`Saved ${items.length} check-in${items.length === 1 ? '' : 's'}: ${items.map((i) => nameOf(i.target)).join(', ')}.`);
+      setDone(`Saved ${items.length} check-in${items.length === 1 ? '' : 's'}: ${items.map((i) => nameOf(i.target, i.parts)).join(', ')}.`);
       setItems(null);
       setText('');
     } finally {
@@ -103,7 +105,7 @@ export function TypedCheckIn({
             return (
               <div key={i} className="bm-type__item">
                 <div className="bm-type__top">
-                  <b>{nameOf(it.target)}</b>
+                  <b>{nameOf(it.target, it.parts)}</b>
                   <span>{summary(it)}</span>
                   <button type="button" className="bm-type__fix" onClick={() => setFixing(i)}>
                     Fix
@@ -158,11 +160,11 @@ export function TypedCheckIn({
       {fix && fixing !== null && (
         <CheckInSheet
           key={fixing}
-          {...('zone' in fix.target ? { zone: fix.target.zone } : { name: SPOTS[fix.target.spot] })}
+          {...('zone' in fix.target ? { zone: fix.target.zone } : { name: SPOTS[fix.target.spot], spot: fix.target.spot })}
           existing={{ ...fix, id: '', userId: '', date: '', zone: 'zone' in fix.target ? fix.target.zone : 'neck', savedAt: '', createdAt: '', updatedAt: '' }}
           onClose={() => setFixing(null)}
           onSave={(d) => {
-            update(fixing, { fine: d.fine, feel: d.feel, followUps: d.followUps });
+            update(fixing, { fine: d.fine, feel: d.feel, followUps: d.followUps, parts: d.parts });
             setFixing(null);
           }}
         />

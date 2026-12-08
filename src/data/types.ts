@@ -36,6 +36,8 @@ export interface DailyLog extends BaseRecord {
   sleepFactors: SleepFactor[];
   /** Sick that day ("I'm sick" switch, Dec 6, 2026). null = not sick. */
   sick: SickDay | null;
+  /** Chronic pain check, by chronic spot id (Dec 8, 2026). */
+  chronic: Record<string, ChronicEntry>;
   /** No longer shown in the app (removed Dec 2026). Kept so older logs and backups still load. */
   cpapHours: number | null;
   /** Free text: what I ate today. */
@@ -70,6 +72,20 @@ export interface DailyLog extends BaseRecord {
   gutTags: GutTag[];
   /** "Something changed?" entries, oldest first. The day's first log stays as is. */
   feelUpdates: FeelUpdate[];
+}
+
+/** Chronic pain (src/features/chronic). One entry per chronic spot per day. */
+export interface ChronicEntry {
+  /** 0 (none) to 10 (worst). null = not rated yet. */
+  pain: number | null;
+  flare: boolean;
+  helped: string[];
+  note: string;
+}
+/** A spot someone tracks as chronic. Built-in ids like "lower-back", or "c:<name>" for their own. */
+export interface ChronicSpot {
+  id: string;
+  label: string;
 }
 
 /** "I'm sick" (src/features/sick). */
@@ -129,6 +145,9 @@ export interface UserSettings extends BaseRecord {
   sleepWindDownMin: number;
   /** Date the "I'm sick" switch went on ("YYYY-MM-DD"), or '' when not sick. Added Dec 6, 2026. */
   sickSince: string;
+  /** Ease chronic pain goal (Dec 8, 2026): the spots tracked, and whether Today asks every day. */
+  chronicSpots: ChronicSpot[];
+  chronicDaily: boolean;
 }
 
 /** The settings a screen can change. */
@@ -156,7 +175,12 @@ export interface BodyCheckIn extends BaseRecord {
   followUps: Partial<Record<FollowUpKey, number>>;
   /** ISO time the user tapped Save. */
   savedAt: string;
+  /** Which part, when the area has parts: back → upper/mid/lower, hips etc. → left/right. Added Dec 8, 2026. */
+  parts?: AreaPart[];
 }
+
+/** Finer parts of a body map area or spot (Dec 8, 2026). */
+export type AreaPart = 'upper' | 'mid' | 'lower' | 'left' | 'right';
 
 /** Spots that aren't Body Map areas (they stay near-white on the figure). */
 export type SpotId = 'head' | 'elbows' | 'wrists' | 'hands' | 'knees' | 'ankles' | 'feet';
@@ -171,6 +195,7 @@ export interface SpotCheckIn extends BaseRecord {
   feel: Partial<Record<Feeling, Level>>;
   followUps: Partial<Record<FollowUpKey, number>>;
   savedAt: string;
+  parts?: AreaPart[];
 }
 
 /** A workout. Written by the future workout check-in feature; the Body Map only reads these. */

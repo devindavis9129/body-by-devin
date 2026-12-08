@@ -351,7 +351,7 @@ export class IndexedDbStore implements DataStore {
   }
 
   async saveBodyCheckIn(
-    entry: Pick<BodyCheckIn, 'date' | 'zone' | 'fine' | 'feel' | 'followUps' | 'savedAt'>,
+    entry: Pick<BodyCheckIn, 'date' | 'zone' | 'fine' | 'feel' | 'followUps' | 'savedAt' | 'parts'>,
   ): Promise<BodyCheckIn> {
     if (!isValidISODate(entry.date)) throw new Error(`Invalid date: ${entry.date}`);
     const id = bodyCheckInId(this.userId, entry.date, entry.zone);
@@ -369,6 +369,7 @@ export class IndexedDbStore implements DataStore {
         feel: { ...entry.feel },
         followUps: { ...entry.followUps },
         savedAt: entry.savedAt,
+        ...(entry.parts?.length ? { parts: [...entry.parts] } : {}),
       };
       await this.db.bodyCheckIns.put(record);
       return record;
@@ -382,7 +383,7 @@ export class IndexedDbStore implements DataStore {
   }
 
   async saveSpotCheckIn(
-    entry: Pick<SpotCheckIn, 'date' | 'spot' | 'fine' | 'feel' | 'followUps' | 'savedAt'>,
+    entry: Pick<SpotCheckIn, 'date' | 'spot' | 'fine' | 'feel' | 'followUps' | 'savedAt' | 'parts'>,
   ): Promise<SpotCheckIn> {
     if (!isValidISODate(entry.date)) throw new Error(`Invalid date: ${entry.date}`);
     const id = spotCheckInId(this.userId, entry.date, entry.spot);
@@ -400,6 +401,7 @@ export class IndexedDbStore implements DataStore {
         feel: { ...entry.feel },
         followUps: { ...entry.followUps },
         savedAt: entry.savedAt,
+        ...(entry.parts?.length ? { parts: [...entry.parts] } : {}),
       };
       await this.db.spotCheckIns.put(record);
       return record;

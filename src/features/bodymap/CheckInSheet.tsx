@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { FEELINGS, FOLLOW_UPS, LEVELS, STATUS_INFO, ZONES, adviceFor, isConcerning, trainStatus } from './logic';
-import type { BodyCheckIn, Feeling, ZoneId } from './types';
+import type { AreaPart, BodyCheckIn, Feeling, SpotId, ZoneId } from './types';
+import { PARTS_OF, PART_LABEL } from './parts';
 import { SourceBadge } from '../../content/SourceBadge';
 
-type Draft = Pick<BodyCheckIn, 'fine' | 'feel' | 'followUps'>;
+type Draft = Pick<BodyCheckIn, 'fine' | 'feel' | 'followUps' | 'parts'>;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 interface Props {
@@ -11,6 +12,8 @@ interface Props {
   zone?: ZoneId;
   /** Title when there's no zone. */
   name?: string;
+  /** A spot (knees, feet...) when there's no zone, so it can ask left or right. */
+  spot?: SpotId;
   /** Days since last worked. Leave out to hide the training line (other spots, past days). */
   days?: number | null;
   existing?: BodyCheckIn;
@@ -18,10 +21,12 @@ interface Props {
   onClose: () => void;
 }
 
-export function CheckInSheet({ zone, name, days, existing, onSave, onClose }: Props) {
+export function CheckInSheet({ zone, name, spot, days, existing, onSave, onClose }: Props) {
   const [d, setD] = useState<Draft>(() =>
-    existing ? structuredClone({ fine: existing.fine, feel: existing.feel, followUps: existing.followUps })
-             : { fine: false, feel: {}, followUps: {} });
+    existing ? structuredClone({ fine: existing.fine, feel: existing.feel, followUps: existing.followUps, parts: existing.parts ?? [] })
+             : { fine: false, feel: {}, followUps: {}, parts: [] });
+  const partOptions = PARTS_OF[(zone ?? spot) as ZoneId] ?? [];
+  const togglePart = (pt: AreaPart) => setD(p => ({ ...p, parts: (p.parts ?? []).includes(pt) ? (p.parts ?? []).filter(x => x !== pt) : [...(p.parts ?? []), pt] }));
   const closeBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -37,7 +42,7 @@ export function CheckInSheet({ zone, name, days, existing, onSave, onClose }: Pr
   const advice = adviceFor(d.feel, d.followUps);
   const canSave = d.fine || Object.keys(d.feel).length > 0;
 
-  const toggleFine = () => setD(p => (p.fine ? { ...p, fine: false } : { fine: true, feel: {}, followUps: {} }));
+  const toggleFine = () => setD(p => (p.fine ? { ...p, fine: false } : { fine: true, feel: {}, followUps: {}, parts: p.parts }));
   const toggleFeel = (f: Feeling) => setD(p => {
     const feel = { ...p.feel };
     if (feel[f]) delete feel[f]; else feel[f] = 'mild';
@@ -56,6 +61,18 @@ export function CheckInSheet({ zone, name, days, existing, onSave, onClose }: Pr
         </div>
         {days !== undefined && <div className="bm-status"><span className="bm-dot" style={{ background: t.color }} />{t.label}, {when}</div>}
 
+        {partOptions.length > 0 && (
+          <>
+            <h3>Which part? <small className="bm-optional">optional, pick any</small></h3>
+            <div className="bm-chips">
+              {partOptions.map(pt => (
+                <button key={pt} type="button" className="bm-chip" aria-pressed={(d.parts ?? []).includes(pt)} onClick={() => togglePart(pt)}>
+                  {PART_LABEL[pt]}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         <h3>How does it feel right now?</h3>
         <div className="bm-chips">
           <button className="bm-chip bm-fine" aria-pressed={d.fine} onClick={toggleFine}>Fine</button>

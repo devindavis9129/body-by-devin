@@ -1,12 +1,15 @@
 // Body map: type (or dictate) what's going on, e.g. "hip's been tight since Tuesday and my lower back is sore".
 // Reads key words on the phone. Nothing leaves the device, nothing typed is saved (Devin, Dec 5, 2026).
 // The result is shown to confirm before it becomes a regular check-in.
-import type { BodyCheckIn, Feeling, FollowUpKey, Level, SpotId, ZoneId } from './types';
+import type { AreaPart, BodyCheckIn, Feeling, FollowUpKey, Level, SpotId, ZoneId } from './types';
+import { PARTS_OF } from './parts';
 import { isConcerning } from './logic';
 
 export type Target = { zone: ZoneId } | { spot: SpotId };
 export interface TypedItem {
   target: Target;
+  /** Which part, when the words say so: "lower back" → lower, "left hip" → left. */
+  parts?: AreaPart[];
   fine: boolean;
   feel: BodyCheckIn['feel'];
   followUps: BodyCheckIn['followUps'];
@@ -79,13 +82,28 @@ export function readTyped(text: string, today = new Date()): TypedItem[] {
     .map((c) => c.trim())
     .filter(Boolean);
 
-  type Parsed = { parts: Target[]; feel: BodyCheckIn['feel']; fine: boolean; fu: Partial<Record<FollowUpKey, number>> };
+  type Parsed = { parts: Target[]; sub: Map<Target, AreaPart[]>; feel: BodyCheckIn['feel']; fine: boolean; fu: Partial<Record<FollowUpKey, number>> };
   const parsed: Parsed[] = clauses.map((c) => {
     let rest = ` ${c} `;
     const parts: Target[] = [];
+    const sub = new Map<Target, AreaPart[]>();
     for (const [re, target] of PARTS) {
-      if (re.test(rest)) {
+      const m = re.exec(rest);
+      if (m) {
         parts.push(target);
+        const area = ('zone' in target ? target.zone : target.spot) as ZoneId;
+        const opts = PARTS_OF[area] ?? [];
+        const found: AreaPart[] = [];
+        const word = m[0].trim();
+        const back = /^(upper|mid|middle|lower)\b/.exec(word);
+        if (back && opts.includes('upper')) found.push(back[1] === 'middle' ? 'mid' : (back[1] as AreaPart));
+        if (opts.includes('left')) {
+          const esc = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const side = new RegExp(`\\b(left|right|both)\\s+(?:\\w+\\s+)?${esc}`).exec(rest);
+          if (side?.[1] === 'both') found.push('left', 'right');
+          else if (side) found.push(side[1] as AreaPart);
+        }
+        if (found.length) sub.set(target, found);
         rest = rest.replace(new RegExp(re.source, 'g'), ' ');
       }
     }
@@ -93,7 +111,7 @@ export function readTyped(text: string, today = new Date()): TypedItem[] {
     const feel: BodyCheckIn['feel'] = {};
     for (const [re, f] of FEELS) if (re.test(c)) feel[f] = level;
     const fine = Object.keys(feel).length === 0 && FINE.test(c);
-    return { parts, feel, fine, fu: followUpsFrom(c, today) };
+    return { parts, sub, feel, fine, fu: followUpsFrom(c, today) };
   });
 
   const hasFeel = (p: Parsed) => p.fine || Object.keys(p.feel).length > 0;
@@ -109,7 +127,8 @@ export function readTyped(text: string, today = new Date()): TypedItem[] {
       const feel = { ...(prev?.feel ?? {}), ...(src?.feel ?? {}) };
       const fine = !Object.keys(feel).length && !!src?.fine;
       const followUps = isConcerning(feel) ? { ...whole, ...p.fu, ...(src?.fu ?? {}) } : {};
-      out.set(key(target), { target, fine, feel, followUps });
+      const sub = [...new Set([...(prev?.parts ?? []), ...(p.sub.get(target) ?? [])])];
+      out.set(key(target), { target, fine, feel, followUps, ...(sub.length ? { parts: sub } : {}) });
     }
   });
   return [...out.values()];

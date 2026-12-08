@@ -110,7 +110,7 @@ export function BodyMap({ userId, sample = false, store }: Props) {
       {bm.usingSample && <p className="bm-note">Training colors are sample data until you log a workout. Add weights on the Movement card, or type what you did and tap Enter.</p>}
 
       {openSpot && (
-        <CheckInSheet key={openSpot} name={SPOTS[openSpot]} existing={toCheckIn(bm.spots.find(x => x.spot === openSpot))}
+        <CheckInSheet key={openSpot} name={SPOTS[openSpot]} spot={openSpot} existing={toCheckIn(bm.spots.find(x => x.spot === openSpot))}
           onClose={() => setOpenSpot(null)}
           onSave={draft => {
             bm.saveSpot(openSpot, draft).catch(err => console.error('Body Map: save failed', err));

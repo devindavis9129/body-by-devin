@@ -15,6 +15,7 @@ import { useAutoSave, type SaveStatus } from './useAutoSave';
 import { SmartField } from '../smart-entry';
 import { SleepCard } from '../sleep/SleepCard';
 import { SickCard } from '../sick/SickPanel';
+import { ChronicCard } from '../chronic/ChronicCard';
 
 /** Just the editable fields of a saved log (falls back to blanks for anything missing). */
 function pickFields(log: DailyLog): DailyLogFields {
@@ -121,6 +122,8 @@ export function DailyLogEditor({
         />
       </Card>
       )}
+
+      {isGoalOn(goals ?? null, PLANNED_GOAL_IDS.chronicPain) && <ChronicCard fields={draft} date={date} onChange={setMany} />}
 
       {/* Sleep goal on: the Sleep card. Off: the plain hours box. */}
       {isGoalOn(goals ?? null, PLANNED_GOAL_IDS.sleep) ? (

@@ -10,6 +10,7 @@ import { FoodTrends } from './FoodTrends';
 import { InsightTrends } from './InsightTrends';
 import { MindTrends } from './MindTrends';
 import { SleepTrends } from './SleepTrends';
+import { PainTrends } from './PainTrends';
 import { SectionBoundary } from './SectionBoundary';
 import { MoveTrends } from './MoveTrends';
 import { TrendsSummary } from './TrendsSummary';
@@ -21,6 +22,7 @@ import './trendsTheme.css';
 const SECTIONS: { id: SectionId; label: string; title: string }[] = [
   { id: 'why', label: 'Why', title: 'Worth noticing' },
   { id: 'feel', label: 'Feel', title: 'How you felt' },
+  { id: 'pain', label: 'Pain', title: 'Chronic pain' },
   { id: 'sleep', label: 'Sleep', title: 'Sleep' },
   { id: 'food', label: 'Food', title: 'Food' },
   { id: 'move', label: 'Move', title: 'Movement' },
@@ -72,6 +74,7 @@ export function TrendsScreen() {
     ) : (
       <Hint>Turn on Eat better in Settings, Your goals, then log meals on Today. Patterns show up here.</Hint>
     ),
+    pain: <PainTrends range={range} />,
     sleep:
       isGoalOn(goals ?? null, PLANNED_GOAL_IDS.sleep) || (logs ?? []).some((l) => l.bedtime || l.wakeTime) ? (
         <SleepTrends range={range} />

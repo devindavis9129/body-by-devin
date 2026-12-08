@@ -12,3 +12,4 @@ import '../features/food/goal';
 import '../features/feel-better/goal';
 import '../features/mind/goal';
 import '../features/sleep/goal';
+import '../features/chronic/goal';

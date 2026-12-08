@@ -6,6 +6,8 @@ import type {
   FeelUpdate,
   SleepFactor,
   SickDay,
+  ChronicEntry,
+  AreaPart,
   SickSymptom,
   GutTag,
   Feeling,
@@ -68,6 +70,7 @@ export function emptyDailyLogFields(): DailyLogFields {
     wakeTime: '',
     sleepFactors: [],
     sick: null,
+    chronic: {},
     cpapHours: null,
     meals: '',
     waterCups: 0,
@@ -124,6 +127,7 @@ export function normalizeDailyLog(raw: Record<string, unknown>, userId: string):
       ? [...new Set(raw.sleepFactors.filter((f): f is SleepFactor => SLEEP_FACTOR_IDS.includes(f as SleepFactor)))]
       : [],
     sick: normalizeSick(raw.sick),
+    chronic: normalizeChronic(raw.chronic),
     cpapHours: asNumberOrNull(raw.cpapHours),
     meals: asString(raw.meals),
     waterCups: asNumberOrNull(raw.waterCups) ?? 0,
@@ -195,6 +199,8 @@ export function defaultSettings(userId: string): UserSettings {
     sleepWakeBy: '',
     sleepWindDownMin: 0,
     sickSince: '',
+    chronicSpots: [],
+    chronicDaily: true,
   };
 }
 
@@ -222,7 +228,30 @@ export function normalizeSettings(raw: Record<string, unknown>, userId: string):
     sleepWakeBy: asHHMM(raw.sleepWakeBy),
     sleepWindDownMin: [0, 30, 45, 60].includes(Number(raw.sleepWindDownMin)) ? Number(raw.sleepWindDownMin) : 0,
     sickSince: typeof raw.sickSince === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.sickSince) ? raw.sickSince : '',
+    chronicSpots: Array.isArray(raw.chronicSpots)
+      ? raw.chronicSpots
+          .filter((x): x is Record<string, unknown> => isRecord(x) && !!asString(x.id) && !!asString(x.label))
+          .map((x) => ({ id: asString(x.id).slice(0, 60), label: asString(x.label).slice(0, 40) }))
+          .slice(0, 20)
+      : base.chronicSpots,
+    chronicDaily: typeof raw.chronicDaily === 'boolean' ? raw.chronicDaily : base.chronicDaily,
   };
+}
+
+function normalizeChronic(v: unknown): Record<string, ChronicEntry> {
+  if (!isRecord(v)) return {};
+  const out: Record<string, ChronicEntry> = {};
+  for (const [k, e] of Object.entries(v)) {
+    if (!isRecord(e)) continue;
+    const pain = asNumberOrNull(e.pain);
+    out[k.slice(0, 60)] = {
+      pain: pain !== null && pain >= 0 && pain <= 10 ? Math.round(pain) : null,
+      flare: e.flare === true,
+      helped: Array.isArray(e.helped) ? e.helped.filter((h): h is string => typeof h === 'string').slice(0, 12) : [],
+      note: asString(e.note).slice(0, 300),
+    };
+  }
+  return out;
 }
 
 function normalizeSick(v: unknown): SickDay | null {
@@ -287,7 +316,13 @@ export function normalizeBodyCheckIn(raw: Record<string, unknown>, userId: strin
     feel,
     followUps,
     savedAt: asString(raw.savedAt) || now,
+    ...(normalizeParts(raw.parts).length ? { parts: normalizeParts(raw.parts) } : {}),
   };
+}
+
+const AREA_PARTS: AreaPart[] = ['upper', 'mid', 'lower', 'left', 'right'];
+function normalizeParts(v: unknown): AreaPart[] {
+  return Array.isArray(v) ? [...new Set(v.filter((p): p is AreaPart => AREA_PARTS.includes(p as AreaPart)))] : [];
 }
 
 /** Clean up an imported workout. Returns null if it can't be used. */
@@ -516,6 +551,7 @@ export function normalizeSpotCheckIn(raw: Record<string, unknown>, userId: strin
     feel: asZone.feel,
     followUps: asZone.followUps,
     savedAt: asZone.savedAt,
+    ...(asZone.parts ? { parts: asZone.parts } : {}),
   };
 }
 

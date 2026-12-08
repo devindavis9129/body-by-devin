@@ -7,7 +7,7 @@ import { sickDates } from '../sick/sick';
 import type { BodyCheckIn, SpotCheckIn, WorkoutRecord, ZoneId } from './types';
 
 /** What the Body Map needs to save when you tap "Save check-in". */
-export type CheckInInput = Pick<BodyCheckIn, 'date' | 'zone' | 'fine' | 'feel' | 'followUps' | 'savedAt'>;
+export type CheckInInput = Pick<BodyCheckIn, 'date' | 'zone' | 'fine' | 'feel' | 'followUps' | 'savedAt' | 'parts'>;
 
 export interface BodyMapStore {
   /** Body check-ins for one user on one local day. */

@@ -131,3 +131,14 @@
 .trends-bar__fill--okay { background: var(--t-okay); }
 .trends-bar__fill--rough { background: var(--t-rough); }
 .trends-bars.trends-note { margin-top: 12px; }
+
+/* Chronic pain (Dec 8, 2026) */
+.pain-bars { height: 140px; display: flex; align-items: flex-end; gap: 2px; padding: 0 2px; border-bottom: 1px solid var(--border); margin-top: 6px; }
+.pain-bar { flex: 1; min-width: 1px; border-radius: 3px 3px 0 0; background: var(--t-good, var(--accent)); }
+.pain-bar.is-high { background: var(--t-rough, #f7a493); }
+.pain-bar.is-empty { background: transparent; }
+.pain-axis { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); }
+.pain-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; font-size: 0.8rem; }
+.pain-tiles span { border-radius: 10px; background: var(--surface-2); padding: 8px; display: grid; }
+.pain-tiles b { font-size: 1.1rem; }
+.pain-report-link { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px; background: var(--accent); color: var(--accent-text); font-weight: 800; text-decoration: none; }

@@ -88,13 +88,13 @@ export interface DataStore {
   getBodyCheckIns(date: ISODate): Promise<BodyCheckIn[]>;
   /** Save (or replace) one zone's check-in for its day. Bookkeeping fields are filled in. */
   saveBodyCheckIn(
-    entry: Pick<BodyCheckIn, 'date' | 'zone' | 'fine' | 'feel' | 'followUps' | 'savedAt'>,
+    entry: Pick<BodyCheckIn, 'date' | 'zone' | 'fine' | 'feel' | 'followUps' | 'savedAt' | 'parts'>,
   ): Promise<BodyCheckIn>;
   /** Check-ins for spots that aren't body map areas (knees, feet...), for one day. */
   getSpotCheckIns(date: ISODate): Promise<SpotCheckIn[]>;
   /** Save (or replace) one spot's check-in for its day. */
   saveSpotCheckIn(
-    entry: Pick<SpotCheckIn, 'date' | 'spot' | 'fine' | 'feel' | 'followUps' | 'savedAt'>,
+    entry: Pick<SpotCheckIn, 'date' | 'spot' | 'fine' | 'feel' | 'followUps' | 'savedAt' | 'parts'>,
   ): Promise<SpotCheckIn>;
   /** Workouts on or after a date, oldest first. */
   listWorkouts(sinceDate: ISODate): Promise<WorkoutRecord[]>;

@@ -32,3 +32,15 @@ describe('typing into the body map', () => {
     expect(readTyped('long day at work', SAT)).toEqual([]);
   });
 });
+
+describe('which part (Dec 8)', () => {
+  it('reads lower back and sides', () => {
+    const out = readTyped('lower back is sore and my right hip hurts, both knees are stiff', SAT);
+    expect(out.find((i) => 'zone' in i.target && i.target.zone === 'back')?.parts).toEqual(['lower']);
+    expect(out.find((i) => 'zone' in i.target && i.target.zone === 'hips')?.parts).toEqual(['right']);
+    expect(out.find((i) => 'spot' in i.target && i.target.spot === 'knees')?.parts).toEqual(['left', 'right']);
+  });
+  it('"right now" is not a side', () => {
+    expect(readTyped('my hip hurts right now', SAT)[0].parts).toBeUndefined();
+  });
+});
