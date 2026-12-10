@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { cue, keepAwake, unlockAudio } from './cues';
 import { phaseAt, phaseLabel, totalSeconds, type Phase, type RunMode } from './runner';
 import { sendRunCues, type RunCue } from '../reminders';
+import type { RunClock } from './activeRun';
 
 const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
 
@@ -23,12 +24,18 @@ export function upcomingCues(phases: Phase[], mode: RunMode, elapsed: number, no
 
 export type TimerStatus = 'ready' | 'running' | 'paused' | 'done';
 
-export function useRunTimer(phases: Phase[], mode: RunMode, voice: boolean) {
-  const [status, setStatus] = useState<TimerStatus>('ready');
+/** Pick up a run the phone closed in the background (Dec 10). */
+export interface TimerRestore { status: Exclude<TimerStatus, 'ready'>; clock: RunClock }
+
+export function useRunTimer(phases: Phase[], mode: RunMode, voice: boolean, restore?: TimerRestore | null) {
+  const [status, setStatus] = useState<TimerStatus>(restore?.status ?? 'ready');
   const [now, setNow] = useState(() => Date.now());
   /** When it started, when it was paused, and how long it's been paused in all (ms). */
-  const [clock, setClock] = useState({ startedAt: 0, pausedAt: 0, pausedTotal: 0 });
-  const lastIndex = useRef(-1);
+  const [clock, setClock] = useState<RunClock>(restore?.clock ?? { startedAt: 0, pausedAt: 0, pausedTotal: 0 });
+  // Coming back mid-run: don't replay the cue for the phase you're already in.
+  const lastIndex = useRef(
+    restore?.status === 'running' ? phaseAt(phases, ((Date.now() - restore.clock.startedAt - restore.clock.pausedTotal) / 1000)).index : -1,
+  );
   const release = useRef<(() => void) | null>(null);
   const total = totalSeconds(phases);
 
@@ -122,5 +129,5 @@ export function useRunTimer(phases: Phase[], mode: RunMode, voice: boolean) {
     setStatus('done');
   };
 
-  return { status, elapsed, total, index: at.index, left: at.left, start, pause, resume, skip, finish };
+  return { status, clock, elapsed, total, index: at.index, left: at.left, start, pause, resume, skip, finish };
 }

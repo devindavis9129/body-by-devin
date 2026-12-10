@@ -1,6 +1,7 @@
 // Runner timer: big countdown, what's next, then a quick "how did it feel?"
-import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { clearActiveRun, loadActiveRun, saveActiveRun } from './activeRun';
 import type { RunEffort, RunSoreSpot } from '../../data';
 import { todayISO } from '../../lib/dates';
 import { PageHeader } from '../../ui/PageHeader';
@@ -23,8 +24,24 @@ export function RunTimerScreen() {
   const mode: RunMode = params.get('mode') === 'elliptical' ? 'elliptical' : 'run';
   const extra = params.get('extra') === '1';
   const phases = useMemo(() => sessionPhases(week, session), [week, session]);
-  const [voice, setVoice] = useState(true);
-  const t = useRunTimer(phases, mode, voice);
+  const { pathname, search } = useLocation();
+  const url = pathname + search;
+  // A run the phone closed in the background comes back where it was (Dec 10).
+  const [restore] = useState(() => {
+    const run = loadActiveRun();
+    return run && run.url === url ? run : null;
+  });
+  const [voice, setVoice] = useState(restore?.voice ?? true);
+  const t = useRunTimer(phases, mode, voice, restore);
+
+  // Keep the run on the phone while it's going, so it survives the app being closed.
+  useEffect(() => {
+    if (t.status === 'ready') return;
+    saveActiveRun({ url, status: t.status, clock: t.clock, voice });
+  }, [url, t.status, t.clock, voice]);
+  // Leaving the screen inside the app (back, End and save) ends it for good.
+  // A phone closing the app doesn't run this, so the saved run stays.
+  useEffect(() => () => clearActiveRun(), []);
   const [effort, setEffort] = useState<RunEffort | null>(null);
   const [sore, setSore] = useState<RunSoreSpot[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -47,6 +64,7 @@ export function RunTimerScreen() {
         effort,
         sore,
       });
+      clearActiveRun();
       navigate('/move/run', { replace: true });
     } catch {
       setError("Couldn't save that. Try again.");

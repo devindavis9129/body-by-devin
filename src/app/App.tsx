@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { HashRouter, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { loadActiveRun } from '../features/move/activeRun';
 import { useSettings, type ThemePreference } from '../data';
 import { QuoteSetup, useDailyQuotePrefs } from '../features/daily-quote';
 import { GoalSetup, listGoals, useGoals } from '../features/goals';
@@ -31,6 +32,19 @@ function ScrollToTop() {
   return null;
 }
 
+/** Reopened mid-run after the phone closed the app? Go back to the timer (Dec 10). */
+function ResumeRun() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const run = loadActiveRun();
+    if (run && !pathname.startsWith('/move/run/go')) navigate(run.url, { replace: true });
+    // Only on launch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
+}
+
 function BottomNav() {
   const { pathname } = useLocation();
   return (
@@ -56,6 +70,7 @@ function Shell() {
   return (
     <div className="app">
       <ScrollToTop />
+      <ResumeRun />
       <main className="app__main">
         <Routes>
           <Route path="/" element={<Navigate to="/today" replace />} />
